@@ -15,10 +15,18 @@ const ENDPOINTS = {
 
 type EndpointKey = keyof typeof ENDPOINTS;
 
-async function callPartner(key: EndpointKey, payload: unknown) {
+type Json = null | string | number | boolean | Json[] | { [k: string]: Json };
+export type PartnerResult = {
+  ok: boolean;
+  status: number;
+  error?: string;
+  data?: Json;
+};
+
+async function callPartner(key: EndpointKey, payload: unknown): Promise<PartnerResult> {
   const apiKey = process.env.WWL_PARTNER_API_KEY;
   if (!apiKey) {
-    return { ok: false as const, status: 500, error: "WWL_PARTNER_API_KEY is not configured" };
+    return { ok: false, status: 500, error: "WWL_PARTNER_API_KEY is not configured" };
   }
   try {
     const res = await fetch(`${BASE}${ENDPOINTS[key]}`, {
@@ -31,18 +39,21 @@ async function callPartner(key: EndpointKey, payload: unknown) {
       body: JSON.stringify(payload ?? {}),
     });
     const text = await res.text();
-    let data: unknown = null;
+    let data: Json = null;
     try {
-      data = text ? JSON.parse(text) : null;
+      data = text ? (JSON.parse(text) as Json) : null;
     } catch {
       data = { raw: text };
     }
     if (!res.ok) {
-      return { ok: false as const, status: res.status, error: (data as { message?: string })?.message ?? `Request failed (${res.status})`, data };
+      const msg = (data && typeof data === "object" && !Array.isArray(data) && typeof (data as Record<string, Json>).message === "string")
+        ? String((data as Record<string, Json>).message)
+        : `Request failed (${res.status})`;
+      return { ok: false, status: res.status, error: msg, data };
     }
-    return { ok: true as const, status: res.status, data };
+    return { ok: true, status: res.status, data };
   } catch (err) {
-    return { ok: false as const, status: 0, error: err instanceof Error ? err.message : "Network error" };
+    return { ok: false, status: 0, error: err instanceof Error ? err.message : "Network error" };
   }
 }
 
