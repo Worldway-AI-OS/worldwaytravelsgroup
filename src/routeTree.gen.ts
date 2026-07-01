@@ -9,12 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TripBuilderRouteImport } from './routes/trip-builder'
 import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as IndexRouteImport } from './routes/index'
 
+const TripBuilderRoute = TripBuilderRouteImport.update({
+  id: '/trip-builder',
+  path: '/trip-builder',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TransfersRoute = TransfersRouteImport.update({
   id: '/transfers',
   path: '/transfers',
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/transfers': typeof TransfersRoute
+  '/trip-builder': typeof TripBuilderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/transfers': typeof TransfersRoute
+  '/trip-builder': typeof TripBuilderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,33 @@ export interface FileRoutesById {
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/transfers': typeof TransfersRoute
+  '/trip-builder': typeof TripBuilderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/activities' | '/flights' | '/hotels' | '/transfers'
+  fullPaths:
+    | '/'
+    | '/activities'
+    | '/flights'
+    | '/hotels'
+    | '/transfers'
+    | '/trip-builder'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/activities' | '/flights' | '/hotels' | '/transfers'
-  id: '__root__' | '/' | '/activities' | '/flights' | '/hotels' | '/transfers'
+  to:
+    | '/'
+    | '/activities'
+    | '/flights'
+    | '/hotels'
+    | '/transfers'
+    | '/trip-builder'
+  id:
+    | '__root__'
+    | '/'
+    | '/activities'
+    | '/flights'
+    | '/hotels'
+    | '/transfers'
+    | '/trip-builder'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,10 +105,18 @@ export interface RootRouteChildren {
   FlightsRoute: typeof FlightsRoute
   HotelsRoute: typeof HotelsRoute
   TransfersRoute: typeof TransfersRoute
+  TripBuilderRoute: typeof TripBuilderRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/trip-builder': {
+      id: '/trip-builder'
+      path: '/trip-builder'
+      fullPath: '/trip-builder'
+      preLoaderRoute: typeof TripBuilderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/transfers': {
       id: '/transfers'
       path: '/transfers'
@@ -125,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   FlightsRoute: FlightsRoute,
   HotelsRoute: HotelsRoute,
   TransfersRoute: TransfersRoute,
+  TripBuilderRoute: TripBuilderRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
