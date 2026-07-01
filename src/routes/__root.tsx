@@ -80,9 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Worldway Travels Group — Bespoke Luxury Travel" },
       { name: "description", content: "Private jets, five-star residences, curated activities, and 24/7 AI concierge — bespoke luxury travel by Worldway." },
       { property: "og:title", content: "Worldway Travels Group — Bespoke Luxury Travel" },
-      { property: "og:description", content: "Private jets, five-star residences, curated activities, and 24/7 AI concierge." },
+      { property: "og:description", content: "Private jets, five-star residences, curated activities, and 24/7 AI concierge — bespoke luxury travel by Worldway." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Worldway Travels Group — Bespoke Luxury Travel" },
+      { name: "twitter:description", content: "Private jets, five-star residences, curated activities, and 24/7 AI concierge — bespoke luxury travel by Worldway." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/c280a092-0020-42a3-ad46-61df39bde8b1/id-preview-bfb8d3cc--54fe99db-a75c-48cc-a941-91d99a577a32.lovable.app-1782896678882.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/c280a092-0020-42a3-ad46-61df39bde8b1/id-preview-bfb8d3cc--54fe99db-a75c-48cc-a941-91d99a577a32.lovable.app-1782896678882.png" },
     ],
     links: [
       {
