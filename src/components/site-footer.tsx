@@ -3,7 +3,7 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-border/60 bg-background">
       <div className="mx-auto grid max-w-7xl gap-8 px-6 py-14 md:grid-cols-4">
         <div>
-          <div className="font-serif text-lg tracking-widest text-primary">WORLDWAY LUXE</div>
+          <div className="font-serif text-lg tracking-widest text-primary">WORLDWAY TRAVELS GROUP</div>
           <p className="mt-3 text-sm text-muted-foreground">
             Discreet, bespoke luxury travel — curated flights, residences, and experiences on six continents.
           </p>

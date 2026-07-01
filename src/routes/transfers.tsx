@@ -6,7 +6,7 @@ import { searchTransfers } from "@/lib/wwl.functions";
 export const Route = createFileRoute("/transfers")({
   head: () => ({
     meta: [
-      { title: "Transfers — Worldway Luxe" },
+      { title: "Transfers — Worldway Travels Group" },
       { name: "description", content: "Chauffeured black-car and armored transfers, city to tarmac." },
     ],
   }),
