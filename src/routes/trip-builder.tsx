@@ -1,0 +1,58 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { PageShell, PageHero } from "@/components/search-shell";
+import { SearchForm, Field, inputClass } from "@/components/search-form";
+import { buildTrip } from "@/lib/wwl.functions";
+
+export const Route = createFileRoute("/trip-builder")({
+  head: () => ({
+    meta: [
+      { title: "Trip Builder — Worldway Luxe" },
+      { name: "description", content: "Compose a bespoke multi-city itinerary in minutes." },
+    ],
+  }),
+  component: TripBuilderPage,
+});
+
+function TripBuilderPage() {
+  return (
+    <PageShell>
+      <PageHero
+        eyebrow="Trip Builder"
+        title="Compose a bespoke journey."
+        subtitle="Multi-city, multi-modal — orchestrated end to end."
+        image="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2000&q=80"
+      />
+      <SearchForm
+        title="Design your journey"
+        submitLabel="Build Trip"
+        fn={buildTrip}
+        buildPayload={(f) => ({
+          origin: f.get("origin"),
+          destinations: String(f.get("destinations") || "").split(",").map((s) => s.trim()).filter(Boolean),
+          start_date: f.get("start_date"),
+          end_date: f.get("end_date"),
+          travelers: Number(f.get("travelers") || 2),
+          style: f.get("style"),
+          budget: f.get("budget"),
+          notes: f.get("notes"),
+        })}
+      >
+        <Field label="Starting City"><input name="origin" required placeholder="New York" className={inputClass} /></Field>
+        <Field label="Destinations (comma separated)"><input name="destinations" required placeholder="Paris, Amalfi, Marrakech" className={inputClass} /></Field>
+        <Field label="Start"><input type="date" name="start_date" required className={inputClass} /></Field>
+        <Field label="End"><input type="date" name="end_date" required className={inputClass} /></Field>
+        <Field label="Travelers"><input type="number" min={1} defaultValue={2} name="travelers" className={inputClass} /></Field>
+        <Field label="Style">
+          <select name="style" className={inputClass} defaultValue="luxury">
+            <option value="luxury">Luxury</option>
+            <option value="ultra_luxury">Ultra Luxury</option>
+            <option value="adventure">Adventure</option>
+            <option value="wellness">Wellness</option>
+          </select>
+        </Field>
+        <Field label="Budget (USD)"><input name="budget" placeholder="50000" className={inputClass} /></Field>
+        <Field label="Notes"><input name="notes" placeholder="Anniversary trip…" className={inputClass} /></Field>
+      </SearchForm>
+    </PageShell>
+  );
+}
