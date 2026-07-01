@@ -6,7 +6,7 @@ import { quotePrivateJet } from "@/lib/wwl.functions";
 export const Route = createFileRoute("/private-jets")({
   head: () => ({
     meta: [
-      { title: "Private Jets — Worldway Luxe" },
+      { title: "Private Jets — Worldway Travels Group" },
       { name: "description", content: "Instant private aviation quotes across light jets, midsize, and heavy." },
     ],
   }),

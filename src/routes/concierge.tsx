@@ -7,7 +7,7 @@ import { conciergeChat } from "@/lib/wwl.functions";
 export const Route = createFileRoute("/concierge")({
   head: () => ({
     meta: [
-      { title: "AI Concierge — Worldway Luxe" },
+      { title: "AI Concierge — Worldway Travels Group" },
       { name: "description", content: "24/7 AI travel concierge for bespoke arrangements." },
     ],
   }),

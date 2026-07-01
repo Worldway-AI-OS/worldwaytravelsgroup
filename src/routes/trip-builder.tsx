@@ -6,7 +6,7 @@ import { buildTrip } from "@/lib/wwl.functions";
 export const Route = createFileRoute("/trip-builder")({
   head: () => ({
     meta: [
-      { title: "Trip Builder — Worldway Luxe" },
+      { title: "Trip Builder — Worldway Travels Group" },
       { name: "description", content: "Compose a bespoke multi-city itinerary in minutes." },
     ],
   }),

@@ -6,7 +6,7 @@ import { searchHotels } from "@/lib/wwl.functions";
 export const Route = createFileRoute("/hotels")({
   head: () => ({
     meta: [
-      { title: "Hotels — Worldway Luxe" },
+      { title: "Hotels — Worldway Travels Group" },
       { name: "description", content: "Five-star residences, private villas, and heritage estates." },
     ],
   }),
