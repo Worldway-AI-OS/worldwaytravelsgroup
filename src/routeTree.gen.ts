@@ -14,6 +14,7 @@ import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as PrivateJetsRouteImport } from './routes/private-jets'
 import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as FlightsRouteImport } from './routes/flights'
+import { Route as ConciergeRouteImport } from './routes/concierge'
 import { Route as BusesRouteImport } from './routes/buses'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as IndexRouteImport } from './routes/index'
@@ -43,6 +44,11 @@ const FlightsRoute = FlightsRouteImport.update({
   path: '/flights',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConciergeRoute = ConciergeRouteImport.update({
+  id: '/concierge',
+  path: '/concierge',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BusesRoute = BusesRouteImport.update({
   id: '/buses',
   path: '/buses',
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/buses': typeof BusesRoute
+  '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/private-jets': typeof PrivateJetsRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/buses': typeof BusesRoute
+  '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/private-jets': typeof PrivateJetsRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/buses': typeof BusesRoute
+  '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/private-jets': typeof PrivateJetsRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/buses'
+    | '/concierge'
     | '/flights'
     | '/hotels'
     | '/private-jets'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/buses'
+    | '/concierge'
     | '/flights'
     | '/hotels'
     | '/private-jets'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/buses'
+    | '/concierge'
     | '/flights'
     | '/hotels'
     | '/private-jets'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivitiesRoute: typeof ActivitiesRoute
   BusesRoute: typeof BusesRoute
+  ConciergeRoute: typeof ConciergeRoute
   FlightsRoute: typeof FlightsRoute
   HotelsRoute: typeof HotelsRoute
   PrivateJetsRoute: typeof PrivateJetsRoute
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FlightsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/concierge': {
+      id: '/concierge'
+      path: '/concierge'
+      fullPath: '/concierge'
+      preLoaderRoute: typeof ConciergeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/buses': {
       id: '/buses'
       path: '/buses'
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivitiesRoute: ActivitiesRoute,
   BusesRoute: BusesRoute,
+  ConciergeRoute: ConciergeRoute,
   FlightsRoute: FlightsRoute,
   HotelsRoute: HotelsRoute,
   PrivateJetsRoute: PrivateJetsRoute,
