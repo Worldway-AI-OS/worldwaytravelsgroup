@@ -1,10 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { portal, type PortalUser } from "@/lib/portal-store";
+import { PortalShell, PortalCard } from "@/components/portal-shell";
+import { Plane, Hotel, Compass, Car, Route as RouteIcon, PlaneTakeoff, Sparkles, Wallet, ShieldCheck, HeartPulse, Ticket, Headphones } from "lucide-react";
 
 export const Route = createFileRoute("/b2c")({
   head: () => ({
@@ -27,55 +25,67 @@ function B2CPortal() {
   if (!me) return null;
 
   const tiles = [
-    { t: "Flights", d: "Business & first class fares.", to: "/flights" as const },
-    { t: "Hotels", d: "Five-star & private residences.", to: "/hotels" as const },
-    { t: "Activities", d: "Curated by locals.", to: "/activities" as const },
-    { t: "Transfers", d: "Chauffeured arrivals.", to: "/transfers" as const },
-    { t: "Trip Builder", d: "Design a full itinerary.", to: "/trip-builder" as const },
-    { t: "Private Jets", d: "On-demand charter.", to: "/private-jets" as const },
-    { t: "AI Concierge", d: "24/7 assistant.", to: "/concierge" as const },
-    { t: "Wallet", d: "Balance & top-up.", to: "/wallet" as const },
+    { t: "Flights", d: "Business & first class fares.", to: "/flights" as const, i: <Plane className="h-5 w-5" /> },
+    { t: "Hotels", d: "Five-star & private residences.", to: "/hotels" as const, i: <Hotel className="h-5 w-5" /> },
+    { t: "Activities", d: "Curated by locals.", to: "/activities" as const, i: <Compass className="h-5 w-5" /> },
+    { t: "Transfers", d: "Chauffeured arrivals.", to: "/transfers" as const, i: <Car className="h-5 w-5" /> },
+    { t: "Trip Builder", d: "Design a full itinerary.", to: "/trip-builder" as const, i: <RouteIcon className="h-5 w-5" /> },
+    { t: "Private Jets", d: "On-demand charter.", to: "/private-jets" as const, i: <PlaneTakeoff className="h-5 w-5" /> },
+    { t: "AI Concierge", d: "24/7 assistant.", to: "/concierge" as const, i: <Sparkles className="h-5 w-5" /> },
+    { t: "Wallet", d: "Balance & top-up.", to: "/wallet" as const, i: <Wallet className="h-5 w-5" /> },
+  ];
+
+  const perks = [
+    { i: <Headphones className="h-4 w-4" />, t: "24/7 human + AI concierge" },
+    { i: <Ticket className="h-4 w-4" />, t: "Free cancellations on refundable inventory" },
+    { i: <ShieldCheck className="h-4 w-4" />, t: "Airport fast-track & lounge access" },
+    { i: <Sparkles className="h-4 w-4" />, t: "Loyalty points on every booking" },
+    { i: <Wallet className="h-4 w-4" />, t: "Multi-currency wallet · Razorpay & PayPal" },
+    { i: <HeartPulse className="h-4 w-4" />, t: "Trip protection & medical hotline" },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader />
-      <main className="mx-auto max-w-6xl px-6 py-16 space-y-10">
+    <PortalShell
+      user={me}
+      label="Guest · B2C"
+      hero={{
+        kicker: "Guest portal",
+        title: `Welcome back, ${me.name.split(" ")[0]}.`,
+        subtitle: "One wallet. One concierge. Every journey — flights, hotels, jets, and beyond — under one roof.",
+        actions: (
+          <Link
+            to="/trip-builder"
+            className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-primary-foreground"
+            style={{ background: "var(--gradient-gold)", boxShadow: "var(--shadow-glow)" }}
+          >
+            Build a trip
+          </Link>
+        ),
+      }}
+    >
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {tiles.map((t, idx) => (
+          <PortalCard key={t.to} title={t.t} description={t.d} to={t.to} icon={t.i} accent={idx === 4} />
+        ))}
+      </section>
+
+      <section className="mt-14 rounded-3xl border border-border/60 bg-card/60 p-8" style={{ boxShadow: "var(--shadow-portal)" }}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-xs uppercase tracking-[0.25em] text-primary">Guest portal · B2C</div>
-            <h1 className="font-serif text-4xl text-primary">Welcome, {me.name}</h1>
-            <p className="text-sm text-muted-foreground">{me.email}</p>
+            <div className="text-[0.65rem] uppercase tracking-[0.3em] text-primary">All-inclusive</div>
+            <h2 className="mt-2 font-serif text-3xl text-primary">Membership perks</h2>
           </div>
-          <Button variant="outline" onClick={() => { portal.signOut(); nav({ to: "/auth" }); }}>Sign out</Button>
+          <p className="max-w-sm text-sm text-muted-foreground">Included with every Worldway account, at no extra cost.</p>
         </div>
-
-        <section className="grid gap-4 md:grid-cols-4">
-          {tiles.map((t) => (
-            <Card key={t.to}>
-              <CardHeader><CardTitle className="text-base">{t.t}</CardTitle></CardHeader>
-              <CardContent className="text-sm text-muted-foreground">
-                {t.d}
-                <div className="mt-3"><Link to={t.to} className="text-primary">Open →</Link></div>
-              </CardContent>
-            </Card>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {perks.map((p) => (
+            <li key={p.t} className="flex items-center gap-3 rounded-xl border border-border/40 bg-background/40 px-4 py-3 text-sm text-muted-foreground">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">{p.i}</span>
+              {p.t}
+            </li>
           ))}
-        </section>
-
-        <section>
-          <h2 className="font-serif text-2xl text-primary">All-inclusive membership</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Included with every Worldway account:</p>
-          <ul className="mt-3 grid gap-2 text-sm text-muted-foreground md:grid-cols-2">
-            <li>• 24/7 human + AI concierge</li>
-            <li>• Free cancellations on refundable inventory</li>
-            <li>• Airport fast-track & lounge access</li>
-            <li>• Loyalty points on every booking</li>
-            <li>• Multi-currency wallet with Razorpay & PayPal</li>
-            <li>• Trip protection & emergency medical hotline</li>
-          </ul>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
+        </ul>
+      </section>
+    </PortalShell>
   );
 }
