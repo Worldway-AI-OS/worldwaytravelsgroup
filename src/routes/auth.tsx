@@ -125,7 +125,8 @@ function AuthPage() {
             <li>super@worldwaytravelsgroup.com — Super admin</li>
             <li>admin@worldwaytravelsgroup.com — Admin</li>
             <li>agent@worldwaytravelsgroup.com — Agent</li>
-            <li>client@worldwaytravelsgroup.com — Client</li>
+            <li>corp@worldwaytravelsgroup.com — B2B Corporate</li>
+            <li>client@worldwaytravelsgroup.com — B2C Guest</li>
           </ul>
           <Link to="/" className="mt-3 inline-block text-primary">← Back home</Link>
         </div>
