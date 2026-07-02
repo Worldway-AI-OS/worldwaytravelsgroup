@@ -41,7 +41,8 @@ function AuthPage() {
     if (r === "super_admin") return "/admin/super";
     if (r === "admin") return "/admin";
     if (r === "agent") return "/agent";
-    return "/account";
+    if (r === "b2b") return "/b2b";
+    return "/b2c";
   }
 
   function handleSubmit(e: React.FormEvent) {
