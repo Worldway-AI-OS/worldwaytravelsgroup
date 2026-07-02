@@ -32,7 +32,7 @@ function SocialRow({ onPick }: { onPick: (p: "google" | "apple" | "facebook") =>
 function AuthPage() {
   const nav = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [role, setRole] = useState<Role>("client");
+  const [role, setRole] = useState<Role>("b2c");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -91,7 +91,7 @@ function AuthPage() {
               <div>
                 <Label>Account type</Label>
                 <div className="mt-1 grid grid-cols-2 gap-2">
-                  {(["client", "agent"] as const).map((r) => (
+                  {(["b2c", "b2b", "agent"] as const).map((r) => (
                     <button type="button" key={r} onClick={() => setRole(r)}
                       className={`rounded-lg border px-3 py-2 text-sm capitalize ${role === r ? "border-primary text-primary" : "border-border/60 text-muted-foreground"}`}>
                       {r}

@@ -28,7 +28,7 @@ function seed(): PortalUser[] {
     { id: "u_super", email: "super@worldwaytravelsgroup.com", name: "Super Admin", role: "super_admin", provider: "email", createdAt: new Date().toISOString() },
     { id: "u_admin", email: "admin@worldwaytravelsgroup.com", name: "Admin", role: "admin", provider: "email", createdAt: new Date().toISOString() },
     { id: "u_agent", email: "agent@worldwaytravelsgroup.com", name: "Amelia Agent", role: "agent", provider: "email", createdAt: new Date().toISOString() },
-    { id: "u_client", email: "client@worldwaytravelsgroup.com", name: "Client", role: "client", provider: "email", createdAt: new Date().toISOString() },
+    { id: "u_client", email: "client@worldwaytravelsgroup.com", name: "Client", role: "b2c", provider: "email", createdAt: new Date().toISOString() },
   ];
   write(USERS_KEY, seeded);
   return seeded;
