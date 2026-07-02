@@ -31,12 +31,20 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Link
-          to="/concierge"
-          className="hidden rounded-full border border-primary/40 px-4 py-2 text-xs uppercase tracking-[0.2em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground md:inline-block"
-        >
-          Concierge
-        </Link>
+        <div className="hidden items-center gap-2 md:flex">
+          <Link
+            to="/auth"
+            className="rounded-full px-3 py-2 text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-primary"
+          >
+            Sign in
+          </Link>
+          <Link
+            to="/concierge"
+            className="rounded-full border border-primary/40 px-4 py-2 text-xs uppercase tracking-[0.2em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            Concierge
+          </Link>
+        </div>
       </div>
     </header>
   );
