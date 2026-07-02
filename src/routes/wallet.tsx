@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { portal, type PortalUser } from "@/lib/portal-store";
 import { walletBalance, walletTransactions, createTopup, verifyTopup, WALLET_LIMITS, WALLET_CURRENCIES } from "@/lib/wwl.functions";
+import { Wallet, ShieldCheck, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/wallet")({
   head: () => ({
@@ -96,24 +97,37 @@ function WalletPage() {
   if (!me) return null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen" style={{ background: "var(--gradient-portal)" }}>
       <SiteHeader />
-      <main className="mx-auto max-w-5xl px-6 py-16 space-y-8">
-        <div>
-          <h1 className="font-serif text-4xl text-primary">Wallet</h1>
-          <p className="text-sm text-muted-foreground">Funds and transactions sync with your worldwayluxe.com account.</p>
+      <main className="mx-auto max-w-5xl px-6 py-16 space-y-10">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.3em] text-primary">
+              <Sparkles className="h-3.5 w-3.5" /> Multi-currency wallet
+            </div>
+            <h1 className="mt-2 font-serif text-5xl text-primary">Wallet</h1>
+            <p className="mt-2 text-sm text-muted-foreground">Top up with Razorpay or PayPal. Funds sync live with your worldwayluxe.com account.</p>
+          </div>
+          <div className="flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-4 py-2 text-xs uppercase tracking-widest text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" /> PCI-secure gateways
+          </div>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <Card>
-            <CardHeader><CardTitle className="text-xs uppercase tracking-widest text-muted-foreground">Available balance</CardTitle></CardHeader>
-            <CardContent>
-              <div className="font-serif text-4xl text-primary">
-                {balance ? nf(balance.amount, balance.currency) : "—"}
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">{me.email}</p>
-            </CardContent>
-          </Card>
+          <div
+            className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card/70 p-8"
+            style={{ boxShadow: "var(--shadow-glow)" }}
+          >
+            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-30 blur-3xl" style={{ background: "var(--gradient-gold)" }} />
+            <div className="relative flex items-center justify-between">
+              <span className="text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">Available balance</span>
+              <Wallet className="h-5 w-5 text-primary" />
+            </div>
+            <div className="relative mt-6 font-serif text-5xl text-primary">
+              {balance ? nf(balance.amount, balance.currency) : "—"}
+            </div>
+            <p className="relative mt-3 text-xs text-muted-foreground">{me.email}</p>
+          </div>
 
           <Card>
             <CardHeader><CardTitle>Top up</CardTitle></CardHeader>
