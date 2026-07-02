@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 
 const BASE = "https://worldwayluxe.com/api/public/partner";
 
@@ -11,6 +12,11 @@ const ENDPOINTS = {
   buses: "/buses/search",
   privateJets: "/private-jets/quote",
   concierge: "/concierge/chat",
+  walletBalance: "/wallet/balance",
+  walletTransactions: "/wallet/transactions",
+  topupRazorpay: "/wallet/topup/razorpay/create",
+  topupPaypal: "/wallet/topup/paypal/create",
+  topupVerify: "/wallet/topup/verify",
 } as const;
 
 type EndpointKey = keyof typeof ENDPOINTS;
@@ -88,3 +94,56 @@ export const quotePrivateJet = createServerFn({ method: "POST" })
 export const conciergeChat = createServerFn({ method: "POST" })
   .inputValidator((d: Record<string, unknown>) => d)
   .handler(({ data }) => callPartner("concierge", data));
+
+// -------- Wallet (proxied to worldwayluxe.com partner API) --------
+// Cap: INR 200 crore (2,000,000,000) with per-currency equivalents.
+export const WALLET_LIMITS: Record<string, number> = {
+  INR: 2_000_000_000,
+  USD: 24_000_000,
+  EUR: 22_000_000,
+  GBP: 19_000_000,
+  AED: 88_000_000,
+  SGD: 32_000_000,
+  AUD: 36_000_000,
+};
+export const WALLET_CURRENCIES = Object.keys(WALLET_LIMITS);
+
+const topupSchema = z
+  .object({
+    amount: z.number().positive().finite(),
+    currency: z.enum(WALLET_CURRENCIES as [string, ...string[]]),
+    method: z.enum(["razorpay", "paypal"]),
+    clientEmail: z.string().email().max(255),
+    clientName: z.string().trim().min(1).max(120),
+  })
+  .refine((v) => v.amount <= (WALLET_LIMITS[v.currency] ?? 0), {
+    message: "Amount exceeds wallet limit",
+    path: ["amount"],
+  });
+
+const clientIdSchema = z.object({ clientEmail: z.string().email().max(255) });
+
+export const walletBalance = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => clientIdSchema.parse(d))
+  .handler(({ data }) => callPartner("walletBalance", data));
+
+export const walletTransactions = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => clientIdSchema.extend({ limit: z.number().int().min(1).max(100).optional() }).parse(d))
+  .handler(({ data }) => callPartner("walletTransactions", data));
+
+export const createTopup = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => topupSchema.parse(d))
+  .handler(({ data }) => {
+    const key = data.method === "razorpay" ? "topupRazorpay" : "topupPaypal";
+    return callPartner(key, data);
+  });
+
+export const verifyTopup = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      method: z.enum(["razorpay", "paypal"]),
+      reference: z.string().min(1).max(200),
+      clientEmail: z.string().email().max(255),
+    }).parse(d),
+  )
+  .handler(({ data }) => callPartner("topupVerify", data));
