@@ -17,10 +17,18 @@ import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as ConciergeRouteImport } from './routes/concierge'
 import { Route as BusesRouteImport } from './routes/buses'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AgentRouteImport } from './routes/agent'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ActivitiesRouteImport } from './routes/activities'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AgentIndexRouteImport } from './routes/agent.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AgentSignupRouteImport } from './routes/agent.signup'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminSuperRouteImport } from './routes/admin.super'
+import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
+import { Route as AdminAgentsRouteImport } from './routes/admin.agents'
 
 const TripBuilderRoute = TripBuilderRouteImport.update({
   id: '/trip-builder',
@@ -62,6 +70,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgentRoute = AgentRouteImport.update({
+  id: '/agent',
+  path: '/agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -72,21 +85,58 @@ const ActivitiesRoute = ActivitiesRouteImport.update({
   path: '/activities',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AgentIndexRoute = AgentIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AgentRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AgentSignupRoute = AgentSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => AgentRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSuperRoute = AdminSuperRouteImport.update({
+  id: '/super',
+  path: '/super',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBookingsRoute = AdminBookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAgentsRoute = AdminAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/activities': typeof ActivitiesRoute
   '/admin': typeof AdminRouteWithChildren
+  '/agent': typeof AgentRouteWithChildren
   '/auth': typeof AuthRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
@@ -95,10 +145,17 @@ export interface FileRoutesByFullPath {
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
+  '/admin/agents': typeof AdminAgentsRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/super': typeof AdminSuperRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/agent/signup': typeof AgentSignupRoute
   '/admin/': typeof AdminIndexRoute
+  '/agent/': typeof AgentIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
   '/buses': typeof BusesRoute
@@ -108,13 +165,21 @@ export interface FileRoutesByTo {
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
+  '/admin/agents': typeof AdminAgentsRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/super': typeof AdminSuperRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/agent/signup': typeof AgentSignupRoute
   '/admin': typeof AdminIndexRoute
+  '/agent': typeof AgentIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/activities': typeof ActivitiesRoute
   '/admin': typeof AdminRouteWithChildren
+  '/agent': typeof AgentRouteWithChildren
   '/auth': typeof AuthRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
@@ -123,14 +188,22 @@ export interface FileRoutesById {
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
+  '/admin/agents': typeof AdminAgentsRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/super': typeof AdminSuperRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/agent/signup': typeof AgentSignupRoute
   '/admin/': typeof AdminIndexRoute
+  '/agent/': typeof AgentIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/activities'
     | '/admin'
+    | '/agent'
     | '/auth'
     | '/buses'
     | '/concierge'
@@ -139,10 +212,17 @@ export interface FileRouteTypes {
     | '/private-jets'
     | '/transfers'
     | '/trip-builder'
+    | '/admin/agents'
+    | '/admin/bookings'
+    | '/admin/super'
+    | '/admin/users'
+    | '/agent/signup'
     | '/admin/'
+    | '/agent/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/activities'
     | '/auth'
     | '/buses'
@@ -152,12 +232,20 @@ export interface FileRouteTypes {
     | '/private-jets'
     | '/transfers'
     | '/trip-builder'
+    | '/admin/agents'
+    | '/admin/bookings'
+    | '/admin/super'
+    | '/admin/users'
+    | '/agent/signup'
     | '/admin'
+    | '/agent'
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/activities'
     | '/admin'
+    | '/agent'
     | '/auth'
     | '/buses'
     | '/concierge'
@@ -166,13 +254,21 @@ export interface FileRouteTypes {
     | '/private-jets'
     | '/transfers'
     | '/trip-builder'
+    | '/admin/agents'
+    | '/admin/bookings'
+    | '/admin/super'
+    | '/admin/users'
+    | '/agent/signup'
     | '/admin/'
+    | '/agent/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   ActivitiesRoute: typeof ActivitiesRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AgentRoute: typeof AgentRouteWithChildren
   AuthRoute: typeof AuthRoute
   BusesRoute: typeof BusesRoute
   ConciergeRoute: typeof ConciergeRoute
@@ -241,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agent': {
+      id: '/agent'
+      path: '/agent'
+      fullPath: '/agent'
+      preLoaderRoute: typeof AgentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -255,12 +358,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActivitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/agent/': {
+      id: '/agent/'
+      path: '/'
+      fullPath: '/agent/'
+      preLoaderRoute: typeof AgentIndexRouteImport
+      parentRoute: typeof AgentRoute
     }
     '/admin/': {
       id: '/admin/'
@@ -269,23 +386,80 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/agent/signup': {
+      id: '/agent/signup'
+      path: '/signup'
+      fullPath: '/agent/signup'
+      preLoaderRoute: typeof AgentSignupRouteImport
+      parentRoute: typeof AgentRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/super': {
+      id: '/admin/super'
+      path: '/super'
+      fullPath: '/admin/super'
+      preLoaderRoute: typeof AdminSuperRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/bookings': {
+      id: '/admin/bookings'
+      path: '/bookings'
+      fullPath: '/admin/bookings'
+      preLoaderRoute: typeof AdminBookingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/agents': {
+      id: '/admin/agents'
+      path: '/agents'
+      fullPath: '/admin/agents'
+      preLoaderRoute: typeof AdminAgentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
 interface AdminRouteChildren {
+  AdminAgentsRoute: typeof AdminAgentsRoute
+  AdminBookingsRoute: typeof AdminBookingsRoute
+  AdminSuperRoute: typeof AdminSuperRoute
+  AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAgentsRoute: AdminAgentsRoute,
+  AdminBookingsRoute: AdminBookingsRoute,
+  AdminSuperRoute: AdminSuperRoute,
+  AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface AgentRouteChildren {
+  AgentSignupRoute: typeof AgentSignupRoute
+  AgentIndexRoute: typeof AgentIndexRoute
+}
+
+const AgentRouteChildren: AgentRouteChildren = {
+  AgentSignupRoute: AgentSignupRoute,
+  AgentIndexRoute: AgentIndexRoute,
+}
+
+const AgentRouteWithChildren = AgentRoute._addFileChildren(AgentRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   ActivitiesRoute: ActivitiesRoute,
   AdminRoute: AdminRouteWithChildren,
+  AgentRoute: AgentRouteWithChildren,
   AuthRoute: AuthRoute,
   BusesRoute: BusesRoute,
   ConciergeRoute: ConciergeRoute,
