@@ -1,5 +1,5 @@
 // Demo portal store (localStorage). Replace with Lovable Cloud when enabled.
-export type Role = "client" | "agent" | "admin" | "super_admin";
+export type Role = "b2c" | "b2b" | "agent" | "admin" | "super_admin";
 export type PortalUser = {
   id: string;
   email: string;
