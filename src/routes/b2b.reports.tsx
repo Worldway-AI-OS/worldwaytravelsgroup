@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { StatTile } from "@/components/portal-shell";
 import { TrendingUp, TrendingDown } from "lucide-react";
 
 export const Route = createFileRoute("/b2b/reports")({ component: Reports });
@@ -37,5 +36,3 @@ function Reports() {
     </div>
   );
 }
-// Silence unused import when StatTile is not directly used
-void StatTile;
