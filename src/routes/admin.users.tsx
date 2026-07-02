@@ -11,8 +11,12 @@ function UsersPage() {
   const refresh = () => setUsers(portal.users());
   useEffect(refresh, []);
   return (
-    <div className="space-y-4">
-      <h1 className="font-serif text-3xl text-primary">Users</h1>
+    <div className="space-y-6">
+      <div>
+        <div className="text-[0.65rem] uppercase tracking-[0.3em] text-primary">Access control</div>
+        <h1 className="mt-2 font-serif text-3xl text-primary">Users · {users.length}</h1>
+      </div>
+      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/60" style={{ boxShadow: "var(--shadow-portal)" }}>
       <Table>
         <TableHeader>
           <TableRow><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Role</TableHead><TableHead>Provider</TableHead><TableHead /></TableRow>
@@ -38,6 +42,7 @@ function UsersPage() {
           ))}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }
