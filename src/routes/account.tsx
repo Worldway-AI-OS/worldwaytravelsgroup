@@ -33,9 +33,9 @@ function Account() {
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {[
+            { t: "Wallet", d: "Balance & top-up via Razorpay / PayPal.", to: "/wallet" as const },
             { t: "My trips", d: "View upcoming journeys.", to: "/trip-builder" as const },
             { t: "Concierge", d: "24/7 AI concierge.", to: "/concierge" as const },
-            { t: "Private jets", d: "Request a quote.", to: "/private-jets" as const },
           ].map((c) => (
             <Card key={c.to}>
               <CardHeader><CardTitle>{c.t}</CardTitle></CardHeader>
