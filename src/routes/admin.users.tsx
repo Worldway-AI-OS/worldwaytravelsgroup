@@ -25,7 +25,8 @@ function UsersPage() {
               <TableCell>
                 <select value={u.role} onChange={(e) => { portal.updateRole(u.id, e.target.value as Role); refresh(); }}
                   className="rounded-md border border-border/60 bg-background px-2 py-1 text-sm">
-                  <option value="client">client</option>
+                  <option value="b2c">b2c</option>
+                  <option value="b2b">b2b</option>
                   <option value="agent">agent</option>
                   <option value="admin">admin</option>
                   <option value="super_admin">super_admin</option>

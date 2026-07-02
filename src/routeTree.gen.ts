@@ -17,14 +17,20 @@ import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as ConciergeRouteImport } from './routes/concierge'
 import { Route as BusesRouteImport } from './routes/buses'
+import { Route as B2cRouteImport } from './routes/b2c'
+import { Route as B2bRouteImport } from './routes/b2b'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AgentRouteImport } from './routes/agent'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as B2bIndexRouteImport } from './routes/b2b.index'
 import { Route as AgentIndexRouteImport } from './routes/agent.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as B2bTeamRouteImport } from './routes/b2b.team'
+import { Route as B2bReportsRouteImport } from './routes/b2b.reports'
+import { Route as B2bPoliciesRouteImport } from './routes/b2b.policies'
 import { Route as AgentSignupRouteImport } from './routes/agent.signup'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSuperRouteImport } from './routes/admin.super'
@@ -71,6 +77,16 @@ const BusesRoute = BusesRouteImport.update({
   path: '/buses',
   getParentRoute: () => rootRouteImport,
 } as any)
+const B2cRoute = B2cRouteImport.update({
+  id: '/b2c',
+  path: '/b2c',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const B2bRoute = B2bRouteImport.update({
+  id: '/b2b',
+  path: '/b2b',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -101,6 +117,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const B2bIndexRoute = B2bIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => B2bRoute,
+} as any)
 const AgentIndexRoute = AgentIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -110,6 +131,21 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
+} as any)
+const B2bTeamRoute = B2bTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => B2bRoute,
+} as any)
+const B2bReportsRoute = B2bReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => B2bRoute,
+} as any)
+const B2bPoliciesRoute = B2bPoliciesRouteImport.update({
+  id: '/policies',
+  path: '/policies',
+  getParentRoute: () => B2bRoute,
 } as any)
 const AgentSignupRoute = AgentSignupRouteImport.update({
   id: '/signup',
@@ -144,6 +180,8 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/agent': typeof AgentRouteWithChildren
   '/auth': typeof AuthRoute
+  '/b2b': typeof B2bRouteWithChildren
+  '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
@@ -157,14 +195,19 @@ export interface FileRoutesByFullPath {
   '/admin/super': typeof AdminSuperRoute
   '/admin/users': typeof AdminUsersRoute
   '/agent/signup': typeof AgentSignupRoute
+  '/b2b/policies': typeof B2bPoliciesRoute
+  '/b2b/reports': typeof B2bReportsRoute
+  '/b2b/team': typeof B2bTeamRoute
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
+  '/b2b/': typeof B2bIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
+  '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
@@ -178,8 +221,12 @@ export interface FileRoutesByTo {
   '/admin/super': typeof AdminSuperRoute
   '/admin/users': typeof AdminUsersRoute
   '/agent/signup': typeof AgentSignupRoute
+  '/b2b/policies': typeof B2bPoliciesRoute
+  '/b2b/reports': typeof B2bReportsRoute
+  '/b2b/team': typeof B2bTeamRoute
   '/admin': typeof AdminIndexRoute
   '/agent': typeof AgentIndexRoute
+  '/b2b': typeof B2bIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -189,6 +236,8 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/agent': typeof AgentRouteWithChildren
   '/auth': typeof AuthRoute
+  '/b2b': typeof B2bRouteWithChildren
+  '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
@@ -202,8 +251,12 @@ export interface FileRoutesById {
   '/admin/super': typeof AdminSuperRoute
   '/admin/users': typeof AdminUsersRoute
   '/agent/signup': typeof AgentSignupRoute
+  '/b2b/policies': typeof B2bPoliciesRoute
+  '/b2b/reports': typeof B2bReportsRoute
+  '/b2b/team': typeof B2bTeamRoute
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
+  '/b2b/': typeof B2bIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -214,6 +267,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/agent'
     | '/auth'
+    | '/b2b'
+    | '/b2c'
     | '/buses'
     | '/concierge'
     | '/flights'
@@ -227,14 +282,19 @@ export interface FileRouteTypes {
     | '/admin/super'
     | '/admin/users'
     | '/agent/signup'
+    | '/b2b/policies'
+    | '/b2b/reports'
+    | '/b2b/team'
     | '/admin/'
     | '/agent/'
+    | '/b2b/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/account'
     | '/activities'
     | '/auth'
+    | '/b2c'
     | '/buses'
     | '/concierge'
     | '/flights'
@@ -248,8 +308,12 @@ export interface FileRouteTypes {
     | '/admin/super'
     | '/admin/users'
     | '/agent/signup'
+    | '/b2b/policies'
+    | '/b2b/reports'
+    | '/b2b/team'
     | '/admin'
     | '/agent'
+    | '/b2b'
   id:
     | '__root__'
     | '/'
@@ -258,6 +322,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/agent'
     | '/auth'
+    | '/b2b'
+    | '/b2c'
     | '/buses'
     | '/concierge'
     | '/flights'
@@ -271,8 +337,12 @@ export interface FileRouteTypes {
     | '/admin/super'
     | '/admin/users'
     | '/agent/signup'
+    | '/b2b/policies'
+    | '/b2b/reports'
+    | '/b2b/team'
     | '/admin/'
     | '/agent/'
+    | '/b2b/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -282,6 +352,8 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AgentRoute: typeof AgentRouteWithChildren
   AuthRoute: typeof AuthRoute
+  B2bRoute: typeof B2bRouteWithChildren
+  B2cRoute: typeof B2cRoute
   BusesRoute: typeof BusesRoute
   ConciergeRoute: typeof ConciergeRoute
   FlightsRoute: typeof FlightsRoute
@@ -350,6 +422,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/b2c': {
+      id: '/b2c'
+      path: '/b2c'
+      fullPath: '/b2c'
+      preLoaderRoute: typeof B2cRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/b2b': {
+      id: '/b2b'
+      path: '/b2b'
+      fullPath: '/b2b'
+      preLoaderRoute: typeof B2bRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -392,6 +478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/b2b/': {
+      id: '/b2b/'
+      path: '/'
+      fullPath: '/b2b/'
+      preLoaderRoute: typeof B2bIndexRouteImport
+      parentRoute: typeof B2bRoute
+    }
     '/agent/': {
       id: '/agent/'
       path: '/'
@@ -405,6 +498,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/b2b/team': {
+      id: '/b2b/team'
+      path: '/team'
+      fullPath: '/b2b/team'
+      preLoaderRoute: typeof B2bTeamRouteImport
+      parentRoute: typeof B2bRoute
+    }
+    '/b2b/reports': {
+      id: '/b2b/reports'
+      path: '/reports'
+      fullPath: '/b2b/reports'
+      preLoaderRoute: typeof B2bReportsRouteImport
+      parentRoute: typeof B2bRoute
+    }
+    '/b2b/policies': {
+      id: '/b2b/policies'
+      path: '/policies'
+      fullPath: '/b2b/policies'
+      preLoaderRoute: typeof B2bPoliciesRouteImport
+      parentRoute: typeof B2bRoute
     }
     '/agent/signup': {
       id: '/agent/signup'
@@ -474,6 +588,22 @@ const AgentRouteChildren: AgentRouteChildren = {
 
 const AgentRouteWithChildren = AgentRoute._addFileChildren(AgentRouteChildren)
 
+interface B2bRouteChildren {
+  B2bPoliciesRoute: typeof B2bPoliciesRoute
+  B2bReportsRoute: typeof B2bReportsRoute
+  B2bTeamRoute: typeof B2bTeamRoute
+  B2bIndexRoute: typeof B2bIndexRoute
+}
+
+const B2bRouteChildren: B2bRouteChildren = {
+  B2bPoliciesRoute: B2bPoliciesRoute,
+  B2bReportsRoute: B2bReportsRoute,
+  B2bTeamRoute: B2bTeamRoute,
+  B2bIndexRoute: B2bIndexRoute,
+}
+
+const B2bRouteWithChildren = B2bRoute._addFileChildren(B2bRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
@@ -481,6 +611,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AgentRoute: AgentRouteWithChildren,
   AuthRoute: AuthRoute,
+  B2bRoute: B2bRouteWithChildren,
+  B2cRoute: B2cRoute,
   BusesRoute: BusesRoute,
   ConciergeRoute: ConciergeRoute,
   FlightsRoute: FlightsRoute,

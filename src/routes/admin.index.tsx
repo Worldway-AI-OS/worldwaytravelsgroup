@@ -13,7 +13,7 @@ function AdminOverview() {
   const stats = [
     { label: "Total users", value: users.length },
     { label: "Agents", value: users.filter((u) => u.role === "agent").length },
-    { label: "Clients", value: users.filter((u) => u.role === "client").length },
+    { label: "Clients", value: users.filter((u) => u.role === "b2c" || u.role === "b2b").length },
     { label: "Admins", value: users.filter((u) => u.role === "admin" || u.role === "super_admin").length },
   ];
   return (
