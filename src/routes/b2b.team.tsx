@@ -12,11 +12,15 @@ const TEAM = [
 
 function Team() {
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="font-serif text-3xl text-primary">Team</h1>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="text-[0.65rem] uppercase tracking-[0.3em] text-primary">People</div>
+          <h1 className="mt-2 font-serif text-3xl text-primary">Team · {TEAM.length}</h1>
+        </div>
         <Button>Invite member</Button>
       </div>
+      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/60" style={{ boxShadow: "var(--shadow-portal)" }}>
       <Table>
         <TableHeader>
           <TableRow><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Role</TableHead><TableHead>Trips (YTD)</TableHead></TableRow>
@@ -32,6 +36,7 @@ function Team() {
           ))}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }

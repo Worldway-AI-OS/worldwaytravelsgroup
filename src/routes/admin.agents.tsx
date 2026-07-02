@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { portal, type PortalUser } from "@/lib/portal-store";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { UserCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/agents")({ component: AgentsPage });
 
@@ -10,22 +10,34 @@ function AgentsPage() {
   const [agents, setAgents] = useState<PortalUser[]>([]);
   useEffect(() => { setAgents(portal.users().filter((u) => u.role === "agent")); }, []);
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="font-serif text-3xl text-primary">Agents</h1>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="text-[0.65rem] uppercase tracking-[0.3em] text-primary">Network</div>
+          <h1 className="mt-2 font-serif text-3xl text-primary">Agents · {agents.length}</h1>
+        </div>
         <Button asChild><Link to="/agent/signup">Invite agent</Link></Button>
       </div>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {agents.map((a) => (
-          <Card key={a.id}>
-            <CardHeader><CardTitle>{a.name}</CardTitle></CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
-              <div>{a.email}</div>
-              <div className="mt-1 text-xs uppercase tracking-widest">Joined {new Date(a.createdAt).toLocaleDateString()}</div>
-            </CardContent>
-          </Card>
+          <div key={a.id} className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card/60 p-5">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
+              <UserCircle2 className="h-6 w-6" />
+            </span>
+            <div className="min-w-0">
+              <div className="font-serif text-lg text-primary">{a.name}</div>
+              <div className="truncate text-sm text-muted-foreground">{a.email}</div>
+              <div className="mt-2 text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
+                Joined {new Date(a.createdAt).toLocaleDateString()}
+              </div>
+            </div>
+          </div>
         ))}
-        {agents.length === 0 && <p className="text-sm text-muted-foreground">No agents yet.</p>}
+        {agents.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-border/60 p-6 text-sm text-muted-foreground">
+            No agents yet. Invite your first partner to get started.
+          </p>
+        )}
       </div>
     </div>
   );
