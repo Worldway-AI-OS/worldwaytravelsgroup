@@ -32,7 +32,8 @@ export type PartnerResult = {
 async function callPartner(key: EndpointKey, payload: unknown): Promise<PartnerResult> {
   const apiKey = process.env.WWL_PARTNER_API_KEY;
   if (!apiKey) {
-    return { ok: false, status: 500, error: "WWL_PARTNER_API_KEY is not configured" };
+    console.error("Missing partner API key configuration");
+    return { ok: false, status: 500, error: "Service temporarily unavailable" };
   }
   try {
     const res = await fetch(`${BASE}${ENDPOINTS[key]}`, {
@@ -63,36 +64,104 @@ async function callPartner(key: EndpointKey, payload: unknown): Promise<PartnerR
   }
 }
 
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date");
+const shortStr = (max = 120) => z.string().trim().min(1).max(max);
+
+const flightsSchema = z.object({
+  origin: shortStr(10),
+  destination: shortStr(10),
+  depart_date: isoDate,
+  return_date: isoDate.optional(),
+  passengers: z.number().int().min(1).max(9).optional(),
+  cabin: z.enum(["economy", "premium_economy", "business", "first"]).optional(),
+}).strict();
+
+const hotelsSchema = z.object({
+  destination: shortStr(120),
+  check_in: isoDate,
+  check_out: isoDate,
+  guests: z.number().int().min(1).max(20).optional(),
+  rooms: z.number().int().min(1).max(10).optional(),
+}).strict();
+
+const activitiesSchema = z.object({
+  destination: shortStr(120),
+  date: isoDate.optional(),
+  travelers: z.number().int().min(1).max(30).optional(),
+  category: shortStr(60).optional(),
+}).strict();
+
+const transfersSchema = z.object({
+  pickup: shortStr(200),
+  dropoff: shortStr(200),
+  date: isoDate,
+  time: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  passengers: z.number().int().min(1).max(50).optional(),
+  vehicle: shortStr(60).optional(),
+}).strict();
+
+const busesSchema = z.object({
+  origin: shortStr(120),
+  destination: shortStr(120),
+  date: isoDate,
+  passengers: z.number().int().min(1).max(50).optional(),
+}).strict();
+
+const privateJetsSchema = z.object({
+  origin: shortStr(20),
+  destination: shortStr(20),
+  depart_date: isoDate,
+  return_date: isoDate.optional(),
+  passengers: z.number().int().min(1).max(20),
+  aircraft: shortStr(60).optional(),
+}).strict();
+
+const tripBuilderSchema = z.object({
+  destination: shortStr(200),
+  start_date: isoDate,
+  end_date: isoDate,
+  travelers: z.number().int().min(1).max(30),
+  budget: z.number().nonnegative().max(1_000_000_000).optional(),
+  interests: z.array(shortStr(60)).max(20).optional(),
+  notes: z.string().max(2000).optional(),
+}).strict();
+
+const conciergeSchema = z.object({
+  message: z.string().trim().min(1).max(4000),
+  session_id: z.string().max(120).optional(),
+  context: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
+}).strict();
+
 export const searchFlights = createServerFn({ method: "POST" })
-  .inputValidator((d: Record<string, unknown>) => d)
+  .inputValidator((d: unknown) => flightsSchema.parse(d))
   .handler(({ data }) => callPartner("flights", data));
 
 export const searchHotels = createServerFn({ method: "POST" })
-  .inputValidator((d: Record<string, unknown>) => d)
+  .inputValidator((d: unknown) => hotelsSchema.parse(d))
   .handler(({ data }) => callPartner("hotels", data));
 
 export const searchActivities = createServerFn({ method: "POST" })
-  .inputValidator((d: Record<string, unknown>) => d)
+  .inputValidator((d: unknown) => activitiesSchema.parse(d))
   .handler(({ data }) => callPartner("activities", data));
 
 export const searchTransfers = createServerFn({ method: "POST" })
-  .inputValidator((d: Record<string, unknown>) => d)
+  .inputValidator((d: unknown) => transfersSchema.parse(d))
   .handler(({ data }) => callPartner("transfers", data));
 
 export const buildTrip = createServerFn({ method: "POST" })
-  .inputValidator((d: Record<string, unknown>) => d)
+  .inputValidator((d: unknown) => tripBuilderSchema.parse(d))
   .handler(({ data }) => callPartner("tripBuilder", data));
 
 export const searchBuses = createServerFn({ method: "POST" })
-  .inputValidator((d: Record<string, unknown>) => d)
+  .inputValidator((d: unknown) => busesSchema.parse(d))
   .handler(({ data }) => callPartner("buses", data));
 
 export const quotePrivateJet = createServerFn({ method: "POST" })
-  .inputValidator((d: Record<string, unknown>) => d)
+  .inputValidator((d: unknown) => privateJetsSchema.parse(d))
   .handler(({ data }) => callPartner("privateJets", data));
 
 export const conciergeChat = createServerFn({ method: "POST" })
-  .inputValidator((d: Record<string, unknown>) => d)
+  .inputValidator((d: unknown) => conciergeSchema.parse(d))
   .handler(({ data }) => callPartner("concierge", data));
 
 // -------- Wallet (proxied to worldwayluxe.com partner API) --------
