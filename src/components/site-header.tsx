@@ -9,6 +9,7 @@ const NAV = [
   { to: "/buses", label: "Buses" },
   { to: "/private-jets", label: "Private Jets" },
   { to: "/concierge", label: "AI Concierge" },
+  { to: "/membership", label: "Membership" },
 ] as const;
 
 export function SiteHeader() {
