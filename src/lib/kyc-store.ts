@@ -153,11 +153,68 @@ const IN_DOCS: KycDocType[] = ["pan", "aadhaar", "voter_in", "gst", "cin", "iec"
 
 function baseCheck(doc: KycDocument): KycAdapterResult {
   const rx = RX[doc.type];
-  if (rx && !rx.test(doc.number.replace(/\s+/g, "").toUpperCase())) {
+  const raw = doc.number.replace(/\s+/g, "").toUpperCase();
+  if (rx && !rx.test(raw)) {
     return { ok: false, msg: `Invalid ${doc.type.toUpperCase()} format.` };
+  }
+  // Offline checksum validators — reject bad entries before they hit the provider.
+  if (doc.type === "aadhaar" && !verhoeffValid(raw)) {
+    return { ok: false, msg: "Aadhaar failed Verhoeff checksum — number is invalid." };
+  }
+  if (doc.type === "gst" && !gstinChecksumValid(raw)) {
+    return { ok: false, msg: "GSTIN checksum digit is invalid." };
+  }
+  if (doc.type === "pan" && !panStructureValid(raw)) {
+    return { ok: false, msg: "PAN 4th character must be a valid holder-type code (P/C/H/F/A/T/B/L/J/G)." };
   }
   if (doc.number.trim().endsWith("0")) return { ok: false, msg: "Name on record does not match applicant." };
   return { ok: true, name: doc.holderName.toUpperCase(), ref: `ok_${Math.random().toString(36).slice(2, 8)}` };
+}
+
+// -----------------------------------------------------------------------------
+// Offline validators
+// -----------------------------------------------------------------------------
+
+// Verhoeff checksum used by UIDAI for Aadhaar.
+const V_D = [
+  [0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],
+  [3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],
+  [6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],
+  [9,8,7,6,5,4,3,2,1,0],
+];
+const V_P = [
+  [0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],
+  [8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],
+  [2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8],
+];
+export function verhoeffValid(num: string): boolean {
+  if (!/^\d+$/.test(num)) return false;
+  let c = 0;
+  const digits = num.split("").reverse().map((d) => parseInt(d, 10));
+  for (let i = 0; i < digits.length; i++) c = V_D[c][V_P[i % 8][digits[i]]];
+  return c === 0;
+}
+
+// GSTIN checksum: last char is mod-36 checksum over the first 14 chars.
+export function gstinChecksumValid(gstin: string): boolean {
+  if (gstin.length !== 15) return false;
+  const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let sum = 0;
+  for (let i = 0; i < 14; i++) {
+    const v = chars.indexOf(gstin[i]);
+    if (v < 0) return false;
+    const factor = i % 2 === 0 ? 1 : 2;
+    const p = v * factor;
+    sum += Math.floor(p / 36) + (p % 36);
+  }
+  const check = (36 - (sum % 36)) % 36;
+  return chars[check] === gstin[14];
+}
+
+// PAN structural rule: 4th char is holder-type; 5th is first letter of surname/entity name.
+export function panStructureValid(pan: string): boolean {
+  if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) return false;
+  return "PCHFATBLJG".includes(pan[3]);
 }
 
 export const KYC_ADAPTERS: KycAdapter[] = [
