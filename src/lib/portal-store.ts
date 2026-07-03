@@ -1,5 +1,6 @@
 // Demo portal store (localStorage). Replace with Lovable Cloud when enabled.
 export type Role = "b2c" | "b2b" | "agent" | "admin" | "super_admin";
+export type MemberTier = "traveler" | "travel_plus" | "elite";
 export type PortalUser = {
   id: string;
   email: string;
@@ -7,10 +8,12 @@ export type PortalUser = {
   role: Role;
   provider: "email" | "google" | "apple" | "facebook";
   createdAt: string;
+  tier?: MemberTier;
 };
 
 const USERS_KEY = "wwtg:users";
 const SESSION_KEY = "wwtg:session";
+const SEARCH_KEY = "wwtg:anonSearches";
 
 function read<T>(k: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -65,5 +68,35 @@ export const portal = {
   },
   remove(id: string) {
     write(USERS_KEY, seed().filter((u) => u.id !== id));
+  },
+  // ---- Search gate (anonymous users get 1 free search) ----
+  anonSearchCount(): number { return read<number>(SEARCH_KEY, 0); },
+  canSearch(): boolean {
+    if (this.session()) return true;
+    return this.anonSearchCount() < 1;
+  },
+  recordSearch(): void {
+    if (this.session()) return;
+    write(SEARCH_KEY, this.anonSearchCount() + 1);
+  },
+  resetAnonSearches(): void { write(SEARCH_KEY, 0); },
+  // ---- Membership tier ----
+  tier(): MemberTier | null {
+    const s = this.session();
+    if (!s) return null;
+    return s.tier ?? "traveler";
+  },
+  setTier(id: string, tier: MemberTier) {
+    const users = seed().map((u) => (u.id === id ? { ...u, tier } : u));
+    write(USERS_KEY, users);
+    const s = read<PortalUser | null>(SESSION_KEY, null);
+    if (s && s.id === id) write(SESSION_KEY, { ...s, tier });
+  },
+  hasAiAccess(): boolean {
+    const s = this.session();
+    if (!s) return false;
+    // Business roles keep existing access.
+    if (s.role === "agent" || s.role === "admin" || s.role === "super_admin" || s.role === "b2b") return true;
+    return (s.tier ?? "traveler") === "elite";
   },
 };
