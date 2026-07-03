@@ -14,6 +14,7 @@ import { Route as TripBuilderRouteImport } from './routes/trip-builder'
 import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as PrivateJetsRouteImport } from './routes/private-jets'
 import { Route as MembershipRouteImport } from './routes/membership'
+import { Route as KycRouteImport } from './routes/kyc'
 import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as ConciergeRouteImport } from './routes/concierge'
@@ -37,6 +38,7 @@ import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSuperRouteImport } from './routes/admin.super'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
+import { Route as AdminKycRouteImport } from './routes/admin.kyc'
 import { Route as AdminCrmRouteImport } from './routes/admin.crm'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
@@ -67,6 +69,11 @@ const PrivateJetsRoute = PrivateJetsRouteImport.update({
 const MembershipRoute = MembershipRouteImport.update({
   id: '/membership',
   path: '/membership',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KycRoute = KycRouteImport.update({
+  id: '/kyc',
+  path: '/kyc',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HotelsRoute = HotelsRouteImport.update({
@@ -184,6 +191,11 @@ const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
   path: '/payments',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminKycRoute = AdminKycRouteImport.update({
+  id: '/kyc',
+  path: '/kyc',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCrmRoute = AdminCrmRouteImport.update({
   id: '/crm',
   path: '/crm',
@@ -228,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
+  '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
@@ -239,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
+  '/admin/kyc': typeof AdminKycRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/super': typeof AdminSuperRoute
@@ -261,6 +275,7 @@ export interface FileRoutesByTo {
   '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
+  '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
@@ -272,6 +287,7 @@ export interface FileRoutesByTo {
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
+  '/admin/kyc': typeof AdminKycRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/super': typeof AdminSuperRoute
@@ -298,6 +314,7 @@ export interface FileRoutesById {
   '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
+  '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
@@ -309,6 +326,7 @@ export interface FileRoutesById {
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
+  '/admin/kyc': typeof AdminKycRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/super': typeof AdminSuperRoute
@@ -336,6 +354,7 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/flights'
     | '/hotels'
+    | '/kyc'
     | '/membership'
     | '/private-jets'
     | '/transfers'
@@ -347,6 +366,7 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/content'
     | '/admin/crm'
+    | '/admin/kyc'
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/super'
@@ -369,6 +389,7 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/flights'
     | '/hotels'
+    | '/kyc'
     | '/membership'
     | '/private-jets'
     | '/transfers'
@@ -380,6 +401,7 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/content'
     | '/admin/crm'
+    | '/admin/kyc'
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/super'
@@ -405,6 +427,7 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/flights'
     | '/hotels'
+    | '/kyc'
     | '/membership'
     | '/private-jets'
     | '/transfers'
@@ -416,6 +439,7 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/content'
     | '/admin/crm'
+    | '/admin/kyc'
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/super'
@@ -442,6 +466,7 @@ export interface RootRouteChildren {
   ConciergeRoute: typeof ConciergeRoute
   FlightsRoute: typeof FlightsRoute
   HotelsRoute: typeof HotelsRoute
+  KycRoute: typeof KycRoute
   MembershipRoute: typeof MembershipRoute
   PrivateJetsRoute: typeof PrivateJetsRoute
   TransfersRoute: typeof TransfersRoute
@@ -484,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/membership'
       fullPath: '/membership'
       preLoaderRoute: typeof MembershipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kyc': {
+      id: '/kyc'
+      path: '/kyc'
+      fullPath: '/kyc'
+      preLoaderRoute: typeof KycRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hotels': {
@@ -647,6 +679,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPaymentsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/kyc': {
+      id: '/admin/kyc'
+      path: '/kyc'
+      fullPath: '/admin/kyc'
+      preLoaderRoute: typeof AdminKycRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/crm': {
       id: '/admin/crm'
       path: '/crm'
@@ -699,6 +738,7 @@ interface AdminRouteChildren {
   AdminBookingsRoute: typeof AdminBookingsRoute
   AdminContentRoute: typeof AdminContentRoute
   AdminCrmRoute: typeof AdminCrmRoute
+  AdminKycRoute: typeof AdminKycRoute
   AdminPaymentsRoute: typeof AdminPaymentsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSuperRoute: typeof AdminSuperRoute
@@ -713,6 +753,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBookingsRoute: AdminBookingsRoute,
   AdminContentRoute: AdminContentRoute,
   AdminCrmRoute: AdminCrmRoute,
+  AdminKycRoute: AdminKycRoute,
   AdminPaymentsRoute: AdminPaymentsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSuperRoute: AdminSuperRoute,
@@ -763,6 +804,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConciergeRoute: ConciergeRoute,
   FlightsRoute: FlightsRoute,
   HotelsRoute: HotelsRoute,
+  KycRoute: KycRoute,
   MembershipRoute: MembershipRoute,
   PrivateJetsRoute: PrivateJetsRoute,
   TransfersRoute: TransfersRoute,
