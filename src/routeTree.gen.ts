@@ -35,7 +35,13 @@ import { Route as B2bPoliciesRouteImport } from './routes/b2b.policies'
 import { Route as AgentSignupRouteImport } from './routes/agent.signup'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSuperRouteImport } from './routes/admin.super'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
+import { Route as AdminCrmRouteImport } from './routes/admin.crm'
+import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
+import { Route as AdminAuditRouteImport } from './routes/admin.audit'
+import { Route as AdminApiRouteImport } from './routes/admin.api'
 import { Route as AdminAgentsRouteImport } from './routes/admin.agents'
 
 const WalletRoute = WalletRouteImport.update({
@@ -168,9 +174,39 @@ const AdminSuperRoute = AdminSuperRouteImport.update({
   path: '/super',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCrmRoute = AdminCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentRoute = AdminContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminBookingsRoute = AdminBookingsRouteImport.update({
   id: '/bookings',
   path: '/bookings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditRoute = AdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminApiRoute = AdminApiRouteImport.update({
+  id: '/api',
+  path: '/api',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAgentsRoute = AdminAgentsRouteImport.update({
@@ -198,7 +234,13 @@ export interface FileRoutesByFullPath {
   '/trip-builder': typeof TripBuilderRoute
   '/wallet': typeof WalletRoute
   '/admin/agents': typeof AdminAgentsRoute
+  '/admin/api': typeof AdminApiRoute
+  '/admin/audit': typeof AdminAuditRoute
   '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/crm': typeof AdminCrmRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/super': typeof AdminSuperRoute
   '/admin/users': typeof AdminUsersRoute
   '/agent/signup': typeof AgentSignupRoute
@@ -225,7 +267,13 @@ export interface FileRoutesByTo {
   '/trip-builder': typeof TripBuilderRoute
   '/wallet': typeof WalletRoute
   '/admin/agents': typeof AdminAgentsRoute
+  '/admin/api': typeof AdminApiRoute
+  '/admin/audit': typeof AdminAuditRoute
   '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/crm': typeof AdminCrmRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/super': typeof AdminSuperRoute
   '/admin/users': typeof AdminUsersRoute
   '/agent/signup': typeof AgentSignupRoute
@@ -256,7 +304,13 @@ export interface FileRoutesById {
   '/trip-builder': typeof TripBuilderRoute
   '/wallet': typeof WalletRoute
   '/admin/agents': typeof AdminAgentsRoute
+  '/admin/api': typeof AdminApiRoute
+  '/admin/audit': typeof AdminAuditRoute
   '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/crm': typeof AdminCrmRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/super': typeof AdminSuperRoute
   '/admin/users': typeof AdminUsersRoute
   '/agent/signup': typeof AgentSignupRoute
@@ -288,7 +342,13 @@ export interface FileRouteTypes {
     | '/trip-builder'
     | '/wallet'
     | '/admin/agents'
+    | '/admin/api'
+    | '/admin/audit'
     | '/admin/bookings'
+    | '/admin/content'
+    | '/admin/crm'
+    | '/admin/payments'
+    | '/admin/settings'
     | '/admin/super'
     | '/admin/users'
     | '/agent/signup'
@@ -315,7 +375,13 @@ export interface FileRouteTypes {
     | '/trip-builder'
     | '/wallet'
     | '/admin/agents'
+    | '/admin/api'
+    | '/admin/audit'
     | '/admin/bookings'
+    | '/admin/content'
+    | '/admin/crm'
+    | '/admin/payments'
+    | '/admin/settings'
     | '/admin/super'
     | '/admin/users'
     | '/agent/signup'
@@ -345,7 +411,13 @@ export interface FileRouteTypes {
     | '/trip-builder'
     | '/wallet'
     | '/admin/agents'
+    | '/admin/api'
+    | '/admin/audit'
     | '/admin/bookings'
+    | '/admin/content'
+    | '/admin/crm'
+    | '/admin/payments'
+    | '/admin/settings'
     | '/admin/super'
     | '/admin/users'
     | '/agent/signup'
@@ -561,11 +633,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSuperRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/crm': {
+      id: '/admin/crm'
+      path: '/crm'
+      fullPath: '/admin/crm'
+      preLoaderRoute: typeof AdminCrmRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content': {
+      id: '/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AdminContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/bookings': {
       id: '/admin/bookings'
       path: '/bookings'
       fullPath: '/admin/bookings'
       preLoaderRoute: typeof AdminBookingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit': {
+      id: '/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AdminAuditRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/api': {
+      id: '/admin/api'
+      path: '/api'
+      fullPath: '/admin/api'
+      preLoaderRoute: typeof AdminApiRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/agents': {
@@ -580,7 +694,13 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAgentsRoute: typeof AdminAgentsRoute
+  AdminApiRoute: typeof AdminApiRoute
+  AdminAuditRoute: typeof AdminAuditRoute
   AdminBookingsRoute: typeof AdminBookingsRoute
+  AdminContentRoute: typeof AdminContentRoute
+  AdminCrmRoute: typeof AdminCrmRoute
+  AdminPaymentsRoute: typeof AdminPaymentsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSuperRoute: typeof AdminSuperRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -588,7 +708,13 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAgentsRoute: AdminAgentsRoute,
+  AdminApiRoute: AdminApiRoute,
+  AdminAuditRoute: AdminAuditRoute,
   AdminBookingsRoute: AdminBookingsRoute,
+  AdminContentRoute: AdminContentRoute,
+  AdminCrmRoute: AdminCrmRoute,
+  AdminPaymentsRoute: AdminPaymentsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
   AdminSuperRoute: AdminSuperRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
