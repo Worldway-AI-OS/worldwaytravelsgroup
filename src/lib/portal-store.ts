@@ -1,6 +1,6 @@
 // Demo portal store (localStorage). Replace with Lovable Cloud when enabled.
 export type Role = "b2c" | "b2b" | "agent" | "admin" | "super_admin";
-export type MemberTier = "traveler" | "travel_plus" | "elite";
+export type MemberTier = "traveler" | "travel_plus" | "elite" | "elite_plus";
 export type PortalUser = {
   id: string;
   email: string;
@@ -97,6 +97,13 @@ export const portal = {
     if (!s) return false;
     // Business roles keep existing access.
     if (s.role === "agent" || s.role === "admin" || s.role === "super_admin" || s.role === "b2b") return true;
-    return (s.tier ?? "traveler") === "elite";
+    const t = s.tier ?? "traveler";
+    return t === "elite" || t === "elite_plus";
+  },
+  hasUnlimitedAi(): boolean {
+    const s = this.session();
+    if (!s) return false;
+    if (s.role === "admin" || s.role === "super_admin") return true;
+    return (s.tier ?? "traveler") === "elite_plus";
   },
 };
