@@ -25,15 +25,22 @@ const nf = (v: number, c: string) => new Intl.NumberFormat(undefined, { style: "
 // Standard gateway pricing (published rates; GST/VAT extra where applicable).
 type FeeRule = { key: string; label: string; icon: React.ReactNode; percent: number; flat?: number; note?: string };
 const RAZORPAY_FEES: FeeRule[] = [
-  { key: "upi", label: "UPI", icon: <Smartphone className="h-4 w-4" />, percent: 0, note: "Free on Razorpay Standard" },
-  { key: "card_dom", label: "Debit / Credit card (domestic)", icon: <CreditCard className="h-4 w-4" />, percent: 2 },
-  { key: "wallet", label: "Wallets (Paytm, PhonePe, Mobikwik)", icon: <WalletCards className="h-4 w-4" />, percent: 2 },
-  { key: "netbanking", label: "Net Banking", icon: <Landmark className="h-4 w-4" />, percent: 2 },
+  { key: "upi", label: "UPI", icon: <Smartphone className="h-4 w-4" />, percent: 0, note: "Zero fees on Razorpay Standard" },
+  { key: "rupay_debit", label: "RuPay Debit card", icon: <CreditCard className="h-4 w-4" />, percent: 0, note: "RBI mandate — no MDR" },
+  { key: "debit_dom", label: "Debit card (Visa / Mastercard, domestic)", icon: <CreditCard className="h-4 w-4" />, percent: 2 },
+  { key: "credit_dom", label: "Credit card (domestic)", icon: <CreditCard className="h-4 w-4" />, percent: 2 },
+  { key: "wallet", label: "Wallets (Paytm, PhonePe, Mobikwik, Freecharge)", icon: <WalletCards className="h-4 w-4" />, percent: 2 },
+  { key: "netbanking", label: "Net Banking (all major banks)", icon: <Landmark className="h-4 w-4" />, percent: 2 },
+  { key: "emi", label: "EMI (Credit card / Cardless)", icon: <CreditCard className="h-4 w-4" />, percent: 3 },
   { key: "intl", label: "International cards", icon: <Globe2 className="h-4 w-4" />, percent: 3 },
+  { key: "amex", label: "American Express (domestic)", icon: <CreditCard className="h-4 w-4" />, percent: 3 },
 ];
 const PAYPAL_FEES: FeeRule[] = [
-  { key: "paypal_dom", label: "PayPal balance / domestic card", icon: <CreditCard className="h-4 w-4" />, percent: 2.9, flat: 0.30 },
-  { key: "paypal_intl", label: "International card / cross-border", icon: <Globe2 className="h-4 w-4" />, percent: 4.4, flat: 0.30, note: "+ currency conversion 3–4%" },
+  { key: "paypal_balance", label: "PayPal balance (domestic)", icon: <WalletCards className="h-4 w-4" />, percent: 2.9, flat: 0.30 },
+  { key: "paypal_card_dom", label: "Debit / Credit card (domestic)", icon: <CreditCard className="h-4 w-4" />, percent: 2.9, flat: 0.30 },
+  { key: "paypal_intl_card", label: "International card", icon: <Globe2 className="h-4 w-4" />, percent: 4.4, flat: 0.30, note: "+ 3–4% currency conversion" },
+  { key: "paypal_xborder", label: "Cross-border PayPal transfer", icon: <Globe2 className="h-4 w-4" />, percent: 4.4, flat: 0.30, note: "Cross-border fee applies" },
+  { key: "paypal_amex", label: "American Express", icon: <CreditCard className="h-4 w-4" />, percent: 3.5, flat: 0.30 },
 ];
 const GST_PERCENT = 18; // India GST on gateway fee
 
