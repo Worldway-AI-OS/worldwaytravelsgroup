@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { portal, type PortalUser } from "@/lib/portal-store";
 import { walletBalance, walletTransactions, createTopup, verifyTopup, WALLET_LIMITS, WALLET_CURRENCIES } from "@/lib/wwl.functions";
-import { Wallet, ShieldCheck, Sparkles } from "lucide-react";
+import { Wallet, ShieldCheck, Sparkles, CreditCard, Smartphone, Landmark, Globe2, WalletCards } from "lucide-react";
 
 export const Route = createFileRoute("/wallet")({
   head: () => ({
@@ -22,6 +22,27 @@ export const Route = createFileRoute("/wallet")({
 
 const nf = (v: number, c: string) => new Intl.NumberFormat(undefined, { style: "currency", currency: c, maximumFractionDigits: 2 }).format(v);
 
+// Standard gateway pricing (published rates; GST/VAT extra where applicable).
+type FeeRule = { key: string; label: string; icon: React.ReactNode; percent: number; flat?: number; note?: string };
+const RAZORPAY_FEES: FeeRule[] = [
+  { key: "upi", label: "UPI", icon: <Smartphone className="h-4 w-4" />, percent: 0, note: "Free on Razorpay Standard" },
+  { key: "card_dom", label: "Debit / Credit card (domestic)", icon: <CreditCard className="h-4 w-4" />, percent: 2 },
+  { key: "wallet", label: "Wallets (Paytm, PhonePe, Mobikwik)", icon: <WalletCards className="h-4 w-4" />, percent: 2 },
+  { key: "netbanking", label: "Net Banking", icon: <Landmark className="h-4 w-4" />, percent: 2 },
+  { key: "intl", label: "International cards", icon: <Globe2 className="h-4 w-4" />, percent: 3 },
+];
+const PAYPAL_FEES: FeeRule[] = [
+  { key: "paypal_dom", label: "PayPal balance / domestic card", icon: <CreditCard className="h-4 w-4" />, percent: 2.9, flat: 0.30 },
+  { key: "paypal_intl", label: "International card / cross-border", icon: <Globe2 className="h-4 w-4" />, percent: 4.4, flat: 0.30, note: "+ currency conversion 3–4%" },
+];
+const GST_PERCENT = 18; // India GST on gateway fee
+
+function calcFee(rule: FeeRule, amount: number, currency: string) {
+  const base = (rule.percent / 100) * amount + (rule.flat ?? 0);
+  const tax = currency === "INR" ? base * (GST_PERCENT / 100) : 0;
+  return { base, tax, total: base + tax };
+}
+
 type Txn = { id?: string; amount?: number; currency?: string; method?: string; status?: string; createdAt?: string; description?: string };
 
 function WalletPage() {
@@ -32,6 +53,7 @@ function WalletPage() {
   const [txns, setTxns] = useState<Txn[]>([]);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<"razorpay" | "paypal">("razorpay");
+  const [feeKey, setFeeKey] = useState<string>("upi");
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -44,6 +66,13 @@ function WalletPage() {
 
   const limit = WALLET_LIMITS[currency] ?? 0;
   const limitLabel = useMemo(() => nf(limit, currency), [limit, currency]);
+  const activeFees = method === "razorpay" ? RAZORPAY_FEES : PAYPAL_FEES;
+  const activeRule = activeFees.find((f) => f.key === feeKey) ?? activeFees[0];
+  const amountNum = Number(amount) || 0;
+  const feeCalc = calcFee(activeRule, amountNum, currency);
+  const payable = amountNum + feeCalc.total;
+
+  useEffect(() => { setFeeKey(method === "razorpay" ? "upi" : "paypal_dom"); }, [method]);
 
   async function refresh(user: PortalUser) {
     try {
@@ -159,6 +188,41 @@ function WalletPage() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div>
+                  <Label>Payment option</Label>
+                  <div className="mt-1 grid gap-2">
+                    {activeFees.map((f) => {
+                      const c = calcFee(f, amountNum, currency);
+                      const selected = feeKey === f.key;
+                      return (
+                        <button key={f.key} type="button" onClick={() => setFeeKey(f.key)}
+                          className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition ${selected ? "border-primary text-primary" : "border-border/60 text-muted-foreground hover:border-primary/50"}`}>
+                          <span className="flex items-center gap-2">
+                            {f.icon}
+                            <span>
+                              <span className="block">{f.label}</span>
+                              <span className="block text-[10px] uppercase tracking-widest text-muted-foreground">
+                                {f.percent}%{f.flat ? ` + ${nf(f.flat, currency === "INR" ? "USD" : currency)}` : ""}{f.note ? ` · ${f.note}` : ""}
+                              </span>
+                            </span>
+                          </span>
+                          <span className="text-xs">{amountNum > 0 ? nf(c.total, currency) : "—"}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-border/60 bg-background/40 p-3 text-xs">
+                  <div className="flex justify-between"><span className="text-muted-foreground">Top-up amount</span><span>{nf(amountNum, currency)}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Gateway fee ({activeRule.percent}%{activeRule.flat ? ` + ${nf(activeRule.flat, currency === "INR" ? "USD" : currency)}` : ""})</span><span>{nf(feeCalc.base, currency)}</span></div>
+                  {currency === "INR" ? (
+                    <div className="flex justify-between"><span className="text-muted-foreground">GST ({GST_PERCENT}% on fee)</span><span>{nf(feeCalc.tax, currency)}</span></div>
+                  ) : null}
+                  <div className="mt-1 flex justify-between border-t border-border/60 pt-1 text-primary"><span>You pay</span><span>{nf(payable, currency)}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Credited to wallet</span><span>{nf(amountNum, currency)}</span></div>
                 </div>
 
                 {err && <p className="text-sm text-destructive">{err}</p>}
