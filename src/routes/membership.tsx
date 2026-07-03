@@ -59,7 +59,7 @@ const PLANS: Plan[] = [
     icon: <Crown className="h-5 w-5" />,
     features: [
       "All Travel Plus benefits",
-      "Unlimited AI Concierge",
+      "AI Concierge access",
       "AI Trip Builder",
       "VIP luxury travel concierge",
       "Priority booking assistance",
@@ -69,6 +69,21 @@ const PLANS: Plan[] = [
       "Highest-priority support",
     ],
     cta: "Upgrade to Elite",
+  },
+  {
+    id: "elite_plus", name: "Elite Plus", price: "$599", cadence: "per year",
+    tagline: "Unlimited AI Concierge. Zero limits.",
+    icon: <Crown className="h-5 w-5" />,
+    features: [
+      "All Elite benefits",
+      "Unlimited AI Concierge usage",
+      "Unlimited AI Trip Builder",
+      "Priority GPU routing for faster answers",
+      "Dedicated luxury travel desk",
+      "Complimentary itinerary reviews",
+      "Early-access invitations & upgrades",
+    ],
+    cta: "Upgrade to Elite Plus",
   },
   {
     id: "enterprise", name: "Enterprise", price: "Custom", cadence: "contact sales",
