@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { portal, type PortalUser } from "@/lib/portal-store";
 import { PortalShell } from "@/components/portal-shell";
-import { LayoutDashboard, Users, Briefcase, ClipboardList, ShieldAlert, Contact2, KeyRound, CreditCard, FileCog, ScrollText, Settings } from "lucide-react";
+import { LayoutDashboard, Users, Briefcase, ClipboardList, ShieldAlert, Contact2, KeyRound, CreditCard, FileCog, ScrollText, Settings, BadgeCheck } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -22,6 +22,7 @@ const NAV = [
   { to: "/admin/api", label: "API Management", icon: <KeyRound className="h-4 w-4" /> },
   { to: "/admin/users", label: "Users", icon: <Users className="h-4 w-4" /> },
   { to: "/admin/agents", label: "Agents", icon: <Briefcase className="h-4 w-4" /> },
+  { to: "/admin/kyc", label: "KYC & Compliance", icon: <BadgeCheck className="h-4 w-4" /> },
   { to: "/admin/content", label: "Content & Flags", icon: <FileCog className="h-4 w-4" /> },
   { to: "/admin/audit", label: "Audit log", icon: <ScrollText className="h-4 w-4" /> },
   { to: "/admin/settings", label: "Settings", icon: <Settings className="h-4 w-4" /> },
