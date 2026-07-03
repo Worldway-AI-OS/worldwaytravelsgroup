@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { portal, type PortalUser } from "@/lib/portal-store";
+import { admin } from "@/lib/admin-store";
 import { StatTile } from "@/components/portal-shell";
 
 export const Route = createFileRoute("/admin/")({
@@ -10,11 +11,18 @@ export const Route = createFileRoute("/admin/")({
 function AdminOverview() {
   const [users, setUsers] = useState<PortalUser[]>([]);
   useEffect(() => { setUsers(portal.users()); }, []);
+  const bookings = admin.bookings();
+  const payments = admin.payments();
+  const leads = admin.leads();
+  const keys = admin.apiKeys();
+  const revenue = payments.filter((p) => p.status === "captured").reduce((s, p) => s + p.amount, 0);
   const stats = [
-    { label: "Total users", value: users.length },
-    { label: "Agents", value: users.filter((u) => u.role === "agent").length },
-    { label: "Clients", value: users.filter((u) => u.role === "b2c" || u.role === "b2b").length },
-    { label: "Admins", value: users.filter((u) => u.role === "admin" || u.role === "super_admin").length },
+    { label: "Users", value: String(users.length) },
+    { label: "Bookings", value: String(bookings.length) },
+    { label: "Revenue", value: `$${(revenue / 1000).toFixed(0)}K` },
+    { label: "Open leads", value: String(leads.filter((l) => l.stage !== "won" && l.stage !== "lost").length) },
+    { label: "Active API keys", value: String(keys.filter((k) => k.status === "active").length) },
+    { label: "Agents", value: String(users.filter((u) => u.role === "agent").length) },
   ];
   return (
     <div className="space-y-8">
@@ -23,8 +31,8 @@ function AdminOverview() {
         <h1 className="mt-2 font-serif text-3xl text-primary">Operational overview</h1>
         <p className="text-sm text-muted-foreground">A live snapshot of Worldway Travels Group.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((s) => <StatTile key={s.label} label={s.label} value={String(s.value)} />)}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        {stats.map((s) => <StatTile key={s.label} label={s.label} value={s.value} />)}
       </div>
       <div className="rounded-2xl border border-border/60 bg-card/60 p-6" style={{ boxShadow: "var(--shadow-portal)" }}>
         <div className="mb-4 flex items-center justify-between">
