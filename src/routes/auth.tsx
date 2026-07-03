@@ -119,16 +119,8 @@ function AuthPage() {
         </div>
         <SocialRow onPick={social} />
 
-        <div className="mt-8 rounded-lg border border-border/60 p-4 text-xs text-muted-foreground">
-          <div className="font-medium text-foreground">Demo accounts</div>
-          <ul className="mt-2 space-y-1">
-            <li>super@worldwaytravelsgroup.com — Super admin</li>
-            <li>admin@worldwaytravelsgroup.com — Admin</li>
-            <li>agent@worldwaytravelsgroup.com — Agent</li>
-            <li>corp@worldwaytravelsgroup.com — B2B Corporate</li>
-            <li>client@worldwaytravelsgroup.com — B2C Guest</li>
-          </ul>
-          <Link to="/" className="mt-3 inline-block text-primary">← Back home</Link>
+        <div className="mt-8 text-xs text-muted-foreground">
+          <Link to="/" className="text-primary">← Back home</Link>
         </div>
       </main>
       <SiteFooter />
