@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as TripBuilderRouteImport } from './routes/trip-builder'
 import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as PrivateJetsRouteImport } from './routes/private-jets'
@@ -44,11 +43,6 @@ import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminApiRouteImport } from './routes/admin.api'
 import { Route as AdminAgentsRouteImport } from './routes/admin.agents'
 
-const WalletRoute = WalletRouteImport.update({
-  id: '/wallet',
-  path: '/wallet',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TripBuilderRoute = TripBuilderRouteImport.update({
   id: '/trip-builder',
   path: '/trip-builder',
@@ -232,7 +226,6 @@ export interface FileRoutesByFullPath {
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
-  '/wallet': typeof WalletRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -265,7 +258,6 @@ export interface FileRoutesByTo {
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
-  '/wallet': typeof WalletRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -302,7 +294,6 @@ export interface FileRoutesById {
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
-  '/wallet': typeof WalletRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -340,7 +331,6 @@ export interface FileRouteTypes {
     | '/private-jets'
     | '/transfers'
     | '/trip-builder'
-    | '/wallet'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -373,7 +363,6 @@ export interface FileRouteTypes {
     | '/private-jets'
     | '/transfers'
     | '/trip-builder'
-    | '/wallet'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -409,7 +398,6 @@ export interface FileRouteTypes {
     | '/private-jets'
     | '/transfers'
     | '/trip-builder'
-    | '/wallet'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -446,18 +434,10 @@ export interface RootRouteChildren {
   PrivateJetsRoute: typeof PrivateJetsRoute
   TransfersRoute: typeof TransfersRoute
   TripBuilderRoute: typeof TripBuilderRoute
-  WalletRoute: typeof WalletRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/wallet': {
-      id: '/wallet'
-      path: '/wallet'
-      fullPath: '/wallet'
-      preLoaderRoute: typeof WalletRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/trip-builder': {
       id: '/trip-builder'
       path: '/trip-builder'
@@ -767,7 +747,6 @@ const rootRouteChildren: RootRouteChildren = {
   PrivateJetsRoute: PrivateJetsRoute,
   TransfersRoute: TransfersRoute,
   TripBuilderRoute: TripBuilderRoute,
-  WalletRoute: WalletRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
