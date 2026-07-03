@@ -269,6 +269,50 @@ function WalletPage() {
             )}
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Payment gateway charges</CardTitle>
+            <p className="mt-1 text-xs text-muted-foreground">Standard published rates from Razorpay & PayPal. GST (18%) applies on the fee for INR transactions. Displayed for transparency — only the top-up amount is credited to your wallet.</p>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {[
+              { title: "Razorpay", rows: RAZORPAY_FEES },
+              { title: "PayPal", rows: PAYPAL_FEES },
+            ].map((g) => (
+              <div key={g.title}>
+                <div className="mb-2 text-[0.65rem] uppercase tracking-[0.3em] text-primary">{g.title}</div>
+                <div className="overflow-hidden rounded-lg border border-border/60">
+                  <table className="w-full text-sm">
+                    <thead className="bg-background/40 text-[10px] uppercase tracking-widest text-muted-foreground">
+                      <tr>
+                        <th className="px-3 py-2 text-left">Method</th>
+                        <th className="px-3 py-2 text-right">Rate</th>
+                        <th className="px-3 py-2 text-right">Fee on {nf(amountNum || 1000, currency)}</th>
+                        <th className="px-3 py-2 text-left">Notes</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/60">
+                      {g.rows.map((f) => {
+                        const sample = amountNum || 1000;
+                        const c = calcFee(f, sample, currency);
+                        return (
+                          <tr key={f.key}>
+                            <td className="px-3 py-2"><span className="flex items-center gap-2">{f.icon}{f.label}</span></td>
+                            <td className="px-3 py-2 text-right">{f.percent}%{f.flat ? ` + ${nf(f.flat, currency === "INR" ? "USD" : currency)}` : ""}</td>
+                            <td className="px-3 py-2 text-right">{nf(c.total, currency)}</td>
+                            <td className="px-3 py-2 text-xs text-muted-foreground">{f.note || "—"}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ))}
+            <p className="text-[11px] text-muted-foreground">Sources: razorpay.com/pricing · paypal.com/in/business/fees. Rates may vary based on merchant category and negotiated pricing.</p>
+          </CardContent>
+        </Card>
       </main>
       <SiteFooter />
     </div>
