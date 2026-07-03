@@ -192,6 +192,9 @@ function WalletPage() {
 
                 <div>
                   <Label>Payment option</Label>
+                  {method === "razorpay" ? (
+                    <p className="mt-1 text-[11px] text-primary">💡 Pay via UPI for zero fees.</p>
+                  ) : null}
                   <div className="mt-1 grid gap-2">
                     {activeFees.map((f) => {
                       const c = calcFee(f, amountNum, currency);
