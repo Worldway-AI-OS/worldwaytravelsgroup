@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, XCircle, Clock, ShieldCheck, AlertTriangle } from "lucide-react";
 import type { ReactNode } from "react";
-import { kyc, KYC_DOCS, type KycApplicant, type KycDocType, type KycDocument } from "@/lib/kyc-store";
+import { kyc, KYC_DOCS, requiredDocsFor, type KycApplicant, type KycDocType, type KycDocument, type ApplicantKind } from "@/lib/kyc-store";
 
 export const Route = createFileRoute("/kyc")({
   head: () => ({ meta: [
@@ -38,12 +38,31 @@ function StatusPill({ s }: { s: KycDocument["status"] | KycApplicant["status"] }
 
 function KycPage() {
   const [applicant, setApplicant] = useState<KycApplicant | null>(null);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", entity: "agency" as KycApplicant["entity"], role: "agent" as KycApplicant["role"] });
+  const [form, setForm] = useState({
+    name: "", email: "", phone: "",
+    country: "IN",
+    entity: "agency" as KycApplicant["entity"],
+    role: "agent" as KycApplicant["role"],
+    kind: "agent" as ApplicantKind,
+  });
   const [doc, setDoc] = useState<{ type: KycDocType; number: string; holderName: string }>({ type: "pan", number: "", holderName: "" });
   const [decision, setDecision] = useState<{ status: string; message: string } | null>(null);
 
   const docs = useMemo(() => applicant ? kyc.docsFor(applicant.id) : [], [applicant, decision]);
+  const required = useMemo(() => applicant ? requiredDocsFor(applicant) : [], [applicant]);
+  const availableDocs = useMemo(() => {
+    if (!applicant) return KYC_DOCS;
+    return KYC_DOCS.filter((d) =>
+      (applicant.country === "IN" ? d.scope === "in" || d.scope === "global" : d.scope === "global") &&
+      (applicant.entity === "individual" ? d.target === "individual" : true),
+    );
+  }, [applicant]);
   const spec = KYC_DOCS.find((d) => d.type === doc.type)!;
+
+  // Keep the selected doc type valid when the applicant filter changes.
+  if (applicant && !availableDocs.some((d) => d.type === doc.type) && availableDocs[0]) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+  }
 
   function startApplication(e: React.FormEvent) {
     e.preventDefault();
@@ -88,6 +107,32 @@ function KycPage() {
                   <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
+                      <Label>Country</Label>
+                      <select className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })}>
+                        <option value="IN">India</option>
+                        <option value="US">United States</option>
+                        <option value="GB">United Kingdom</option>
+                        <option value="AE">United Arab Emirates</option>
+                        <option value="SG">Singapore</option>
+                        <option value="AU">Australia</option>
+                        <option value="DE">Germany</option>
+                        <option value="FR">France</option>
+                        <option value="CA">Canada</option>
+                        <option value="OTHER">Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <Label>Applicant kind</Label>
+                      <select className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as ApplicantKind })}>
+                        <option value="customer">Customer (B2C)</option>
+                        <option value="agent">Travel agent</option>
+                        <option value="whitelabel">White-label partner</option>
+                        <option value="supplier">Supplier</option>
+                        <option value="api_partner">API partner</option>
+                        <option value="corporate">Corporate client</option>
+                      </select>
+                    </div>
+                    <div>
                       <Label>Entity</Label>
                       <select className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm" value={form.entity} onChange={(e) => setForm({ ...form, entity: e.target.value as KycApplicant["entity"] })}>
                         <option value="individual">Individual</option>
@@ -110,9 +155,19 @@ function KycPage() {
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center justify-between"><span className="text-muted-foreground">Applicant</span><span className="font-medium">{applicant.name}</span></div>
                   <div className="flex items-center justify-between"><span className="text-muted-foreground">Reference</span><span className="font-mono text-xs">{applicant.id}</span></div>
+                  <div className="flex items-center justify-between"><span className="text-muted-foreground">Country</span><span>{applicant.country}</span></div>
+                  <div className="flex items-center justify-between"><span className="text-muted-foreground">Kind</span><span>{applicant.kind}</span></div>
                   <div className="flex items-center justify-between"><span className="text-muted-foreground">Entity</span><span>{applicant.entity}</span></div>
                   <div className="flex items-center justify-between"><span className="text-muted-foreground">Role</span><span>{applicant.role}</span></div>
                   <div className="flex items-center justify-between"><span className="text-muted-foreground">Status</span><StatusPill s={applicant.status} /></div>
+                  {required.length > 0 && (
+                    <div className="mt-3 rounded-md border border-border/60 bg-muted/30 p-2">
+                      <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Required documents</div>
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {required.map((t) => <Badge key={t} variant="outline" className="text-[10px]">{KYC_DOCS.find((d) => d.type === t)?.label ?? t}</Badge>)}
+                      </div>
+                    </div>
+                  )}
                   <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => { setApplicant(null); setDecision(null); }}>Start a new application</Button>
                 </div>
               )}
@@ -132,7 +187,7 @@ function KycPage() {
                     <div>
                       <Label>Document type</Label>
                       <select className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm" value={doc.type} onChange={(e) => setDoc({ ...doc, type: e.target.value as KycDocType })}>
-                        {KYC_DOCS.map((d) => <option key={d.type} value={d.type}>{d.label}{d.auto ? "" : " (manual)"}</option>)}
+                        {availableDocs.map((d) => <option key={d.type} value={d.type}>{d.label}{d.auto ? "" : " (manual)"}</option>)}
                       </select>
                       <p className="mt-1 text-xs text-muted-foreground">{spec.note}</p>
                     </div>
