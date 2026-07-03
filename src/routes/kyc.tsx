@@ -256,5 +256,23 @@ function placeholderFor(t: KycDocType) {
     case "cin": return "L12345MH2010PLC123456";
     case "iec": return "AAAAA1234A";
     case "passport": return "A1234567";
+    case "voter_in": return "ABC1234567";
+    case "national_id": return "ID / SSN / NIN";
+    case "residence_permit": return "Permit / Visa number";
+    case "selfie_liveness": return "SELFIE-SESSION-ID";
+    case "face_match": return "MATCH-SESSION-ID";
+    case "address_proof": return "Utility bill ref";
+    case "email_otp": return "you@example.com";
+    case "mobile_otp": return "+1 555 010 0000";
+    case "aml_screen": return "Auto — screens the applicant";
+    case "company_reg": return "Certificate number";
+    case "biz_reg_number": return "Company / EIN / CRN";
+    case "vat_tax": return "VAT / Tax ID";
+    case "company_registry": return "Registry ref";
+    case "ubo": return "UBO name / share %";
+    case "director": return "Director full name";
+    case "biz_address": return "Registered address";
+    case "corp_docs": return "Doc reference";
+    default: return "";
   }
 }
