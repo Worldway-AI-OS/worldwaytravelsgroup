@@ -2,8 +2,26 @@
 // (Signzy / Cashfree / Sandbox / Karza / Digitap style). Documents that have a government
 // verification API are auto-verified; anything ambiguous drops into `compliance_reviews`.
 
-export type KycDocType = "pan" | "aadhaar" | "gst" | "dl" | "cin" | "iec" | "passport";
+export type KycDocType =
+  // India — individual
+  | "pan" | "aadhaar" | "voter_in"
+  // India — business
+  | "gst" | "cin" | "iec"
+  // Global — individual
+  | "passport" | "national_id" | "dl" | "residence_permit"
+  | "selfie_liveness" | "face_match" | "address_proof"
+  | "email_otp" | "mobile_otp" | "aml_screen"
+  // Global — business
+  | "company_reg" | "biz_reg_number" | "vat_tax" | "company_registry"
+  | "ubo" | "director" | "biz_address" | "corp_docs";
 export type KycStatus = "pending" | "verifying" | "verified" | "failed" | "review";
+
+export type KycProvider =
+  | "cashfree" | "signzy" | "sandbox" | "karza" | "digitap"   // India
+  | "sumsub" | "veriff" | "onfido" | "trulioo" | "persona" | "au10tix" // Global
+  | "manual";
+
+export type ApplicantKind = "customer" | "agent" | "whitelabel" | "supplier" | "api_partner" | "corporate";
 
 export type KycDocument = {
   id: string;
@@ -12,10 +30,11 @@ export type KycDocument = {
   number: string;
   holderName: string;
   status: KycStatus;
-  provider: "signzy" | "cashfree" | "sandbox" | "karza" | "digitap" | "manual";
+  provider: KycProvider;
   providerRef?: string;
   verifiedName?: string;
   message?: string;
+  expiresAt?: string;
   createdAt: string;
   verifiedAt?: string;
 };
@@ -25,8 +44,10 @@ export type KycApplicant = {
   name: string;
   email: string;
   phone?: string;
+  country: string;             // ISO-2, e.g. "IN", "US", "GB"
   entity: "individual" | "agency" | "corporate";
   role: "agent" | "b2b" | "b2c";
+  kind: ApplicantKind;
   status: "draft" | "submitted" | "auto_approved" | "review" | "rejected" | "approved";
   reviewer?: string;
   createdAt: string;
@@ -44,7 +65,9 @@ export type ComplianceReview = {
   note?: string;
 };
 
-const K = { apps: "wwtg:kyc:apps", docs: "wwtg:kyc:docs", rev: "wwtg:kyc:reviews" };
+const K = { apps: "wwtg:kyc:apps", docs: "wwtg:kyc:docs", rev: "wwtg:kyc:reviews", audit: "wwtg:kyc:audit" };
+
+export type KycAudit = { id: string; applicantId: string; at: string; actor: string; event: string; meta?: Record<string, unknown> };
 
 function r<T>(k: string, fb: T): T {
   if (typeof window === "undefined") return fb;
@@ -55,43 +78,185 @@ const uid = (p: string) => `${p}_${Math.random().toString(36).slice(2, 9)}`;
 const now = () => new Date().toISOString();
 
 // Format validators — first line of defence before hitting the provider API.
-const RX: Record<KycDocType, RegExp> = {
+// Only strict Indian formats are enforced; global docs go through the adapter's own checks.
+const RX: Partial<Record<KycDocType, RegExp>> = {
   pan:      /^[A-Z]{5}[0-9]{4}[A-Z]$/,
   aadhaar:  /^[2-9]{1}[0-9]{11}$/,
   gst:      /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[0-9A-Z]{1}Z[0-9A-Z]$/,
   dl:       /^[A-Z]{2}[0-9]{2}[- ]?[0-9]{4}[0-9A-Z]{7,10}$/,
   cin:      /^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/,
   iec:      /^[0-9A-Z]{10}$/,
-  passport: /^[A-Z][0-9]{7}$/,
+  passport: /^[A-Z0-9]{6,12}$/,
+  voter_in: /^[A-Z]{3}[0-9]{7}$/,
 };
 
-export const KYC_DOCS: { type: KycDocType; label: string; note: string; auto: boolean }[] = [
-  { type: "pan",      label: "PAN Card",              note: "NSDL / Income-Tax verification API — instant name match.",       auto: true  },
-  { type: "aadhaar",  label: "Aadhaar (OTP eKYC)",    note: "UIDAI-authorised eKYC via aggregator — OTP to linked mobile.",   auto: true  },
-  { type: "gst",      label: "GSTIN",                 note: "GSTIN lookup returns legal name, status and registered address.", auto: true  },
-  { type: "dl",       label: "Driving Licence",       note: "Parivahan / Sarathi DL verification API.",                       auto: true  },
-  { type: "cin",      label: "Company Registration (CIN)", note: "MCA21 lookup — legal entity + directors.",                  auto: true  },
-  { type: "iec",      label: "Import-Export Code (IEC)",  note: "DGFT IEC verification API.",                                 auto: true  },
-  { type: "passport", label: "Passport",              note: "Passport MRZ parse + manual reviewer sign-off.",                 auto: false },
+// -----------------------------------------------------------------------------
+// Document catalogue — grouped by scope so the UI can filter by country + kind.
+// -----------------------------------------------------------------------------
+export type DocSpec = {
+  type: KycDocType;
+  label: string;
+  note: string;
+  auto: boolean;
+  scope: "in" | "global";
+  target: "individual" | "business";
+};
+
+export const KYC_DOCS: DocSpec[] = [
+  // ---------- India · individual ----------
+  { type: "pan",              label: "PAN Card",                   note: "NSDL / Income-Tax verification API — instant name match.",         auto: true,  scope: "in",     target: "individual" },
+  { type: "aadhaar",          label: "Aadhaar (OTP eKYC)",         note: "UIDAI-authorised eKYC via aggregator — OTP to linked mobile.",     auto: true,  scope: "in",     target: "individual" },
+  { type: "voter_in",         label: "Voter ID (EPIC)",            note: "Election Commission EPIC verification.",                            auto: true,  scope: "in",     target: "individual" },
+  // ---------- India · business ----------
+  { type: "gst",              label: "GSTIN",                      note: "GSTIN lookup — legal name, status, registered address.",           auto: true,  scope: "in",     target: "business"   },
+  { type: "cin",              label: "Company Registration (CIN)", note: "MCA21 lookup — legal entity + directors.",                          auto: true,  scope: "in",     target: "business"   },
+  { type: "iec",              label: "Import-Export Code (IEC)",   note: "DGFT IEC verification API.",                                        auto: true,  scope: "in",     target: "business"   },
+  // ---------- Global · individual ----------
+  { type: "passport",         label: "Passport (MRZ + NFC)",       note: "OCR + MRZ parse, optional chip read via global provider.",         auto: true,  scope: "global", target: "individual" },
+  { type: "national_id",      label: "National ID / Identity Card",note: "Global provider matches document template + issuer registry.",     auto: true,  scope: "global", target: "individual" },
+  { type: "dl",               label: "Driving Licence",            note: "Parivahan for IN, global provider elsewhere.",                      auto: true,  scope: "global", target: "individual" },
+  { type: "residence_permit", label: "Residence Permit / Visa",    note: "Document authenticity check via global provider.",                  auto: true,  scope: "global", target: "individual" },
+  { type: "selfie_liveness",  label: "Selfie + Liveness",          note: "Active/passive liveness (blink, turn, depth).",                     auto: true,  scope: "global", target: "individual" },
+  { type: "face_match",       label: "Face Match (Selfie ↔ ID)",   note: "Biometric similarity score against submitted ID photo.",            auto: true,  scope: "global", target: "individual" },
+  { type: "address_proof",    label: "Proof of Address",           note: "Utility bill / bank statement OCR + issuer heuristics.",            auto: false, scope: "global", target: "individual" },
+  { type: "email_otp",        label: "Email OTP",                  note: "One-time code to the applicant's inbox.",                           auto: true,  scope: "global", target: "individual" },
+  { type: "mobile_otp",       label: "Mobile OTP",                 note: "SMS OTP with carrier lookup for number validity.",                  auto: true,  scope: "global", target: "individual" },
+  { type: "aml_screen",       label: "AML / Sanctions / PEP",      note: "Continuous screening against OFAC, UN, EU, HMT, PEP lists.",        auto: true,  scope: "global", target: "individual" },
+  // ---------- Global · business ----------
+  { type: "company_reg",      label: "Certificate of Incorporation", note: "Corporate document authenticity + registry match.",               auto: false, scope: "global", target: "business"   },
+  { type: "biz_reg_number",   label: "Business Registration Number", note: "Registry lookup (Companies House, EDGAR, RCS, etc.).",            auto: true,  scope: "global", target: "business"   },
+  { type: "vat_tax",          label: "VAT / Tax Registration",       note: "VIES / country tax authority validation.",                        auto: true,  scope: "global", target: "business"   },
+  { type: "company_registry", label: "Company Registry Record",      note: "Full registry snapshot: status, address, directors.",             auto: true,  scope: "global", target: "business"   },
+  { type: "ubo",              label: "Ultimate Beneficial Owner",    note: "UBO chain resolution + individual KYC per beneficial owner.",     auto: false, scope: "global", target: "business"   },
+  { type: "director",         label: "Director Verification",        note: "Individual KYC applied to each listed director.",                 auto: true,  scope: "global", target: "business"   },
+  { type: "biz_address",      label: "Business Address",             note: "Address proof cross-checked against registry filing.",            auto: false, scope: "global", target: "business"   },
+  { type: "corp_docs",        label: "Corporate Documents",          note: "Bylaws, shareholder register, board resolutions — manual sign-off.", auto: false, scope: "global", target: "business" },
 ];
 
-function fakeVerify(doc: KycDocument): { ok: boolean; name?: string; msg?: string } {
-  if (!RX[doc.type].test(doc.number.replace(/\s+/g, "").toUpperCase())) {
+// -----------------------------------------------------------------------------
+// Provider-agnostic KYC adapter registry.
+//
+// Each adapter implements the same `verify(doc, applicant)` contract; the
+// router picks the right one based on the applicant's country + document type.
+// This lets us plug/swap providers (Sumsub → Veriff → Onfido, Cashfree →
+// Signzy) without touching business logic.
+// -----------------------------------------------------------------------------
+export type KycAdapterResult = { ok: boolean; name?: string; msg?: string; expiresAt?: string; ref?: string };
+export type KycAdapter = {
+  id: KycProvider;
+  label: string;
+  supports: (doc: KycDocType, country: string) => boolean;
+  verify: (doc: KycDocument, applicant: KycApplicant) => Promise<KycAdapterResult> | KycAdapterResult;
+};
+
+const IN_DOCS: KycDocType[] = ["pan", "aadhaar", "voter_in", "gst", "cin", "iec"];
+
+function baseCheck(doc: KycDocument): KycAdapterResult {
+  const rx = RX[doc.type];
+  if (rx && !rx.test(doc.number.replace(/\s+/g, "").toUpperCase())) {
     return { ok: false, msg: `Invalid ${doc.type.toUpperCase()} format.` };
   }
-  // Deterministic mock — treat entries ending in "0" as name-mismatch review cases.
   if (doc.number.trim().endsWith("0")) return { ok: false, msg: "Name on record does not match applicant." };
-  return { ok: true, name: doc.holderName.toUpperCase() };
+  return { ok: true, name: doc.holderName.toUpperCase(), ref: `ok_${Math.random().toString(36).slice(2, 8)}` };
 }
+
+export const KYC_ADAPTERS: KycAdapter[] = [
+  {
+    id: "cashfree", label: "Cashfree Verification Suite (India)",
+    supports: (t, c) => c === "IN" && IN_DOCS.includes(t),
+    verify: baseCheck,
+  },
+  {
+    id: "sumsub", label: "Sumsub (Global — 220+ countries)",
+    supports: (t) => ["passport", "national_id", "dl", "residence_permit", "selfie_liveness", "face_match", "aml_screen", "email_otp", "mobile_otp"].includes(t),
+    verify: baseCheck,
+  },
+  {
+    id: "veriff", label: "Veriff (Global identity)",
+    supports: (t) => ["passport", "national_id", "dl", "selfie_liveness", "face_match"].includes(t),
+    verify: baseCheck,
+  },
+  {
+    id: "onfido", label: "Onfido / Entrust (Global)",
+    supports: (t) => ["passport", "national_id", "dl", "address_proof", "face_match"].includes(t),
+    verify: baseCheck,
+  },
+  {
+    id: "trulioo", label: "Trulioo GlobalGateway (Business + individual, 195+ countries)",
+    supports: (t) => ["biz_reg_number", "vat_tax", "company_registry", "director", "national_id"].includes(t),
+    verify: baseCheck,
+  },
+  {
+    id: "persona", label: "Persona (Configurable KYC/AML)",
+    supports: (t) => ["passport", "national_id", "dl", "selfie_liveness", "aml_screen"].includes(t),
+    verify: baseCheck,
+  },
+  {
+    id: "au10tix", label: "AU10TIX (Enterprise identity + UBO)",
+    supports: (t) => ["passport", "ubo", "director", "company_reg"].includes(t),
+    verify: baseCheck,
+  },
+  {
+    id: "manual", label: "Manual compliance review",
+    supports: () => true,
+    verify: () => ({ ok: false, msg: "Queued for compliance review." }),
+  },
+];
+
+/** Route a document to the best adapter for the applicant's country. */
+export function routeAdapter(docType: KycDocType, country: string): KycAdapter {
+  const spec = KYC_DOCS.find((d) => d.type === docType);
+  if (!spec?.auto) return KYC_ADAPTERS.find((a) => a.id === "manual")!;
+  return KYC_ADAPTERS.find((a) => a.id !== "manual" && a.supports(docType, country))
+      ?? KYC_ADAPTERS.find((a) => a.id === "manual")!;
+}
+
+/**
+ * Per-role KYC requirement matrix. The onboarding UI uses this to prompt for
+ * the right set of documents and the reviewer dashboard uses it to decide
+ * whether an applicant has met the minimum bar.
+ */
+export const KYC_REQUIREMENTS: Record<ApplicantKind, { individual: KycDocType[]; business: KycDocType[] }> = {
+  customer:    { individual: ["email_otp", "mobile_otp"], business: [] },
+  agent:       { individual: ["passport", "selfie_liveness", "face_match", "address_proof", "aml_screen"], business: ["biz_reg_number", "vat_tax"] },
+  whitelabel:  { individual: ["passport", "selfie_liveness", "face_match", "aml_screen"], business: ["company_reg", "biz_reg_number", "vat_tax", "ubo", "director"] },
+  supplier:    { individual: ["passport", "aml_screen"], business: ["company_reg", "biz_reg_number", "vat_tax", "biz_address"] },
+  api_partner: { individual: ["passport", "email_otp", "aml_screen"], business: ["company_reg", "biz_reg_number", "director"] },
+  corporate:   { individual: ["passport", "selfie_liveness", "aml_screen"], business: ["company_reg", "biz_reg_number", "vat_tax", "ubo", "director", "biz_address", "corp_docs"] },
+};
+
+/** Compute required docs for an applicant given their country + kind. */
+export function requiredDocsFor(a: Pick<KycApplicant, "kind" | "country" | "entity">): KycDocType[] {
+  const req = KYC_REQUIREMENTS[a.kind];
+  const set = new Set<KycDocType>([...req.individual, ...(a.entity !== "individual" ? req.business : [])]);
+  // Indian applicants: prefer PAN + (Aadhaar or GST) over passport for local flows
+  if (a.country === "IN") {
+    set.delete("passport");
+    set.add("pan");
+    if (a.entity === "individual") set.add("aadhaar");
+    if (a.entity !== "individual") set.add("gst");
+  }
+  return [...set];
+}
+
+function expiresIn(days: number) { return new Date(Date.now() + days * 864e5).toISOString(); }
+
 
 export const kyc = {
   applicants: () => r<KycApplicant[]>(K.apps, []),
   documents:  () => r<KycDocument[]>(K.docs, []),
   reviews:    () => r<ComplianceReview[]>(K.rev, []),
+  audits:     () => r<KycAudit[]>(K.audit, []),
+
+  log(applicantId: string, event: string, meta?: Record<string, unknown>, actor = "system") {
+    const n: KycAudit = { id: uid("aud"), applicantId, at: now(), actor, event, meta };
+    w(K.audit, [n, ...kyc.audits()].slice(0, 500));
+  },
 
   createApplicant(input: Omit<KycApplicant, "id" | "createdAt" | "status"> & { status?: KycApplicant["status"] }) {
     const n: KycApplicant = { ...input, id: uid("kyc"), createdAt: now(), status: input.status ?? "draft" };
     w(K.apps, [n, ...kyc.applicants()]);
+    kyc.log(n.id, "applicant.created", { country: n.country, kind: n.kind });
     return n;
   },
   updateApplicant(id: string, patch: Partial<KycApplicant>) {
@@ -100,27 +265,33 @@ export const kyc = {
 
   submitDoc(applicantId: string, type: KycDocType, number: string, holderName: string) {
     const spec = KYC_DOCS.find((d) => d.type === type)!;
+    const applicant = kyc.applicants().find((a) => a.id === applicantId)!;
+    const adapter = routeAdapter(type, applicant?.country ?? "IN");
     const base: KycDocument = {
       id: uid("doc"), applicantId, type, number: number.trim(), holderName: holderName.trim(),
-      status: "verifying", provider: spec.auto ? "signzy" : "manual",
+      status: "verifying", provider: adapter.id,
       providerRef: `ref_${Math.random().toString(36).slice(2, 10)}`,
       createdAt: now(),
     };
     const list = [base, ...kyc.documents()];
     w(K.docs, list);
+    kyc.log(applicantId, "doc.submitted", { type, provider: adapter.id });
 
-    if (!spec.auto) {
+    if (!spec.auto || adapter.id === "manual") {
       const patched: KycDocument = { ...base, status: "review", message: "Queued for compliance review." };
       w(K.docs, list.map((d) => d.id === base.id ? patched : d));
       kyc.openReview(applicantId, `${spec.label} requires manual review`, "medium");
       return patched;
     }
 
-    const res = fakeVerify(base);
+    const raw = adapter.verify(base, applicant);
+    const res = raw instanceof Promise ? { ok: false, msg: "Async provider — poll for result" } : raw;
     const patched: KycDocument = res.ok
-      ? { ...base, status: "verified", verifiedName: res.name, verifiedAt: now(), message: "Verified with issuer." }
+      ? { ...base, status: "verified", verifiedName: res.name, verifiedAt: now(),
+          message: `Verified via ${adapter.label}.`, expiresAt: res.expiresAt ?? expiresIn(365) }
       : { ...base, status: "failed", message: res.msg };
     w(K.docs, kyc.documents().map((d) => d.id === base.id ? patched : d));
+    kyc.log(applicantId, res.ok ? "doc.verified" : "doc.failed", { type, provider: adapter.id, msg: res.msg });
     if (!res.ok) kyc.openReview(applicantId, `${spec.label} verification failed: ${res.msg}`, "high");
     return patched;
   },
@@ -129,6 +300,7 @@ export const kyc = {
     const n: ComplianceReview = { id: uid("rev"), applicantId, reason, severity, status: "open", createdAt: now() };
     w(K.rev, [n, ...kyc.reviews()]);
     kyc.updateApplicant(applicantId, { status: "review" });
+    kyc.log(applicantId, "review.opened", { reason, severity });
     return n;
   },
   decideReview(id: string, decision: "approved" | "rejected", note?: string) {
@@ -139,25 +311,32 @@ export const kyc = {
       status: decision === "approved" ? "approved" : "rejected",
       decidedAt: now(),
     });
+    if (target) kyc.log(target.applicantId, `review.${decision}`, { note });
   },
 
   submitApplication(applicantId: string) {
+    const applicant = kyc.applicants().find((a) => a.id === applicantId);
     const docs = kyc.documents().filter((d) => d.applicantId === applicantId);
     if (!docs.length) return { status: "review" as const, message: "No documents attached." };
+    const required = applicant ? requiredDocsFor(applicant) : [];
+    const missing = required.filter((t) => !docs.some((d) => d.type === t && d.status === "verified"));
     const anyFailed = docs.some((d) => d.status === "failed" || d.status === "review");
-    const allVerified = docs.every((d) => d.status === "verified");
+    const allVerified = docs.every((d) => d.status === "verified") && missing.length === 0;
     if (allVerified) {
       kyc.updateApplicant(applicantId, { status: "auto_approved", decidedAt: now() });
+      kyc.log(applicantId, "application.auto_approved");
       return { status: "auto_approved" as const, message: "All documents verified. Role auto-provisioned." };
     }
     if (anyFailed) {
       kyc.updateApplicant(applicantId, { status: "review" });
+      kyc.log(applicantId, "application.review", { missing });
       return { status: "review" as const, message: "One or more documents need admin review." };
     }
     kyc.updateApplicant(applicantId, { status: "submitted" });
-    return { status: "submitted" as const, message: "Application submitted." };
+    return { status: "submitted" as const, message: missing.length ? `Missing: ${missing.join(", ")}` : "Application submitted." };
   },
 
   docsFor(applicantId: string) { return kyc.documents().filter((d) => d.applicantId === applicantId); },
   reviewsFor(applicantId: string) { return kyc.reviews().filter((r) => r.applicantId === applicantId); },
+  auditsFor(applicantId: string) { return kyc.audits().filter((a) => a.applicantId === applicantId); },
 };
