@@ -119,7 +119,7 @@ function MembershipPage() {
         subtitle="From complimentary access to unlimited AI-powered luxury planning."
         image="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=2000&q=80"
       />
-      <section className="mx-auto -mt-16 grid max-w-7xl gap-6 px-6 md:grid-cols-2 xl:grid-cols-4">
+      <section className="mx-auto -mt-16 grid max-w-7xl gap-6 px-6 md:grid-cols-2 xl:grid-cols-5">
         {PLANS.map((p) => (
           <div
             key={p.id}
