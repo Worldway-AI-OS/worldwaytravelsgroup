@@ -44,6 +44,26 @@ const PAYPAL_FEES: FeeRule[] = [
 ];
 const GST_PERCENT = 18; // India GST on gateway fee
 
+// Per-transaction gateway limits (published caps).
+// Razorpay: INR 5,00,000 per transaction. PayPal: USD 25,000 per transaction.
+const GATEWAY_MIN: Record<"razorpay" | "paypal", Record<string, number>> = {
+  razorpay: { INR: 1, USD: 1, EUR: 1, GBP: 1, AED: 1, SGD: 1, AUD: 1 },
+  paypal: { USD: 1, EUR: 1, GBP: 1, AED: 4, SGD: 2, AUD: 2, INR: 100 },
+};
+const GATEWAY_MAX: Record<"razorpay" | "paypal", Record<string, number>> = {
+  razorpay: { INR: 500_000, USD: 6_000, EUR: 5_500, GBP: 4_700, AED: 22_000, SGD: 8_000, AUD: 9_000 },
+  paypal: { USD: 25_000, EUR: 23_000, GBP: 20_000, AED: 91_000, SGD: 33_000, AUD: 37_000, INR: 2_075_000 },
+};
+const QUICK_AMOUNTS: Record<string, number[]> = {
+  INR: [1000, 5000, 25000, 100000, 500000],
+  USD: [50, 250, 1000, 5000, 25000],
+  EUR: [50, 250, 1000, 5000, 23000],
+  GBP: [50, 250, 1000, 5000, 20000],
+  AED: [200, 1000, 5000, 25000, 90000],
+  SGD: [50, 250, 1000, 5000, 30000],
+  AUD: [75, 300, 1500, 7500, 35000],
+};
+
 function calcFee(rule: FeeRule, amount: number, currency: string) {
   const base = (rule.percent / 100) * amount + (rule.flat ?? 0);
   const tax = currency === "INR" ? base * (GST_PERCENT / 100) : 0;
@@ -72,7 +92,11 @@ function WalletPage() {
   }, [nav]);
 
   const limit = WALLET_LIMITS[currency] ?? 0;
-  const limitLabel = useMemo(() => nf(limit, currency), [limit, currency]);
+  const gwMin = GATEWAY_MIN[method][currency] ?? 1;
+  const gwMax = Math.min(GATEWAY_MAX[method][currency] ?? limit, limit);
+  const gwMinLabel = useMemo(() => nf(gwMin, currency), [gwMin, currency]);
+  const gwMaxLabel = useMemo(() => nf(gwMax, currency), [gwMax, currency]);
+  const quickAmounts = (QUICK_AMOUNTS[currency] ?? []).filter((v) => v >= gwMin && v <= gwMax);
   const activeFees = method === "razorpay" ? RAZORPAY_FEES : PAYPAL_FEES;
   const activeRule = activeFees.find((f) => f.key === feeKey) ?? activeFees[0];
   const amountNum = Number(amount) || 0;
@@ -102,7 +126,8 @@ function WalletPage() {
     if (!me) return;
     const n = Number(amount);
     if (!Number.isFinite(n) || n <= 0) { setErr("Enter a valid amount."); return; }
-    if (n > limit) { setErr(`Maximum top-up is ${limitLabel}.`); return; }
+    if (n < gwMin) { setErr(`Minimum ${method === "razorpay" ? "Razorpay" : "PayPal"} top-up is ${gwMinLabel}.`); return; }
+    if (n > gwMax) { setErr(`Maximum ${method === "razorpay" ? "Razorpay" : "PayPal"} top-up per transaction is ${gwMaxLabel}. Split into multiple top-ups for larger amounts.`); return; }
     setBusy(true);
     try {
       const r = await createTopup({ data: { amount: n, currency, method, clientEmail: me.email, clientName: me.name } });
@@ -172,7 +197,7 @@ function WalletPage() {
                 <div className="grid grid-cols-[1fr_120px] gap-2">
                   <div>
                     <Label>Amount</Label>
-                    <Input type="number" inputMode="decimal" min="1" max={limit} step="0.01"
+                    <Input type="number" inputMode="decimal" min={gwMin} max={gwMax} step="0.01"
                       value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" required />
                   </div>
                   <div>
@@ -183,7 +208,25 @@ function WalletPage() {
                     </select>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">Limit per top-up: {limitLabel}{currency === "INR" ? " (₹200 crore)" : ""}.</p>
+                <p className="text-xs text-muted-foreground">
+                  {method === "razorpay" ? "Razorpay" : "PayPal"} per-transaction: min {gwMinLabel} · max {gwMaxLabel}
+                  {method === "razorpay" && currency === "INR" ? " (₹5,00,000)" : ""}
+                  {method === "paypal" && currency === "USD" ? " ($25,000)" : ""}. For larger amounts, split into multiple top-ups.
+                </p>
+                {quickAmounts.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {quickAmounts.map((v) => (
+                      <button key={v} type="button" onClick={() => setAmount(String(v))}
+                        className={`rounded-full border px-3 py-1 text-xs transition ${Number(amount) === v ? "border-primary text-primary" : "border-border/60 text-muted-foreground hover:border-primary/50"}`}>
+                        {nf(v, currency)}
+                      </button>
+                    ))}
+                    <button type="button" onClick={() => setAmount(String(gwMax))}
+                      className="rounded-full border border-primary/40 px-3 py-1 text-xs text-primary hover:border-primary">
+                      Max
+                    </button>
+                  </div>
+                )}
 
                 <div>
                   <Label>Payment method</Label>
