@@ -1,5 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Field, ResultsPanel, SearchCard } from "./search-shell";
+import { portal } from "@/lib/portal-store";
+import { MembershipUpgradeDialog } from "./membership-upgrade-dialog";
 
 type ServerFn<T> = (args: { data: Record<string, unknown> }) => Promise<T>;
 type PartnerResult = { ok: boolean; status: number; error?: string; data?: unknown };
@@ -20,9 +22,15 @@ export function SearchForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<unknown>(null);
+  const [gateOpen, setGateOpen] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!portal.canSearch()) {
+      setGateOpen(true);
+      return;
+    }
+    portal.recordSearch();
     setLoading(true);
     setError(null);
     setData(null);
@@ -55,6 +63,7 @@ export function SearchForm({
         </form>
       </SearchCard>
       <ResultsPanel loading={loading} error={error} data={data} />
+      <MembershipUpgradeDialog open={gateOpen} onOpenChange={setGateOpen} reason="search" />
     </>
   );
 }

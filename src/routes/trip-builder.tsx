@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero } from "@/components/search-shell";
 import { SearchForm, Field, inputClass } from "@/components/search-form";
 import { buildTrip } from "@/lib/wwl.functions";
+import { portal } from "@/lib/portal-store";
+import { MembershipUpgradeDialog } from "@/components/membership-upgrade-dialog";
+import { useState } from "react";
 
 export const Route = createFileRoute("/trip-builder")({
   head: () => ({
@@ -14,6 +17,20 @@ export const Route = createFileRoute("/trip-builder")({
 });
 
 function TripBuilderPage() {
+  const [gate, setGate] = useState(!portal.hasAiAccess());
+  if (!portal.hasAiAccess()) {
+    return (
+      <PageShell>
+        <PageHero
+          eyebrow="AI Trip Builder"
+          title="An Elite privilege."
+          subtitle="Multi-city, multi-modal itineraries — reserved for Worldway Elite members."
+          image="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2000&q=80"
+        />
+        <MembershipUpgradeDialog open={gate} onOpenChange={setGate} reason="ai" />
+      </PageShell>
+    );
+  }
   return (
     <PageShell>
       <PageHero

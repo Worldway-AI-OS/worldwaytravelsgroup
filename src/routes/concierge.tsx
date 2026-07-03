@@ -3,6 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero } from "@/components/search-shell";
 import { inputClass } from "@/components/search-form";
 import { conciergeChat } from "@/lib/wwl.functions";
+import { portal } from "@/lib/portal-store";
+import { MembershipUpgradeDialog } from "@/components/membership-upgrade-dialog";
 
 export const Route = createFileRoute("/concierge")({
   head: () => ({
@@ -36,9 +38,11 @@ function ConciergePage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [gate, setGate] = useState(false);
 
   async function send(e: FormEvent) {
     e.preventDefault();
+    if (!portal.hasAiAccess()) { setGate(true); return; }
     const text = input.trim();
     if (!text) return;
     const next: Msg[] = [...messages, { role: "user", content: text }];
@@ -105,6 +109,7 @@ function ConciergePage() {
         </div>
       </section>
       <div className="h-24" />
+      <MembershipUpgradeDialog open={gate} onOpenChange={setGate} reason="ai" />
     </PageShell>
   );
 }
