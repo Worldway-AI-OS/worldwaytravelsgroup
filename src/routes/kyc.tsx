@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, XCircle, Clock, ShieldCheck, AlertTriangle } from "lucide-react";
+import type { ReactNode } from "react";
 import { kyc, KYC_DOCS, type KycApplicant, type KycDocType, type KycDocument } from "@/lib/kyc-store";
 
 export const Route = createFileRoute("/kyc")({
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/kyc")({
 });
 
 function StatusPill({ s }: { s: KycDocument["status"] | KycApplicant["status"] }) {
-  const map: Record<string, { c: string; i: JSX.Element; l: string }> = {
+  const map: Record<string, { c: string; i: ReactNode; l: string }> = {
     verified:      { c: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30", i: <CheckCircle2 className="h-3 w-3" />, l: "Verified" },
     auto_approved: { c: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30", i: <ShieldCheck className="h-3 w-3" />, l: "Auto-approved" },
     approved:      { c: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30", i: <CheckCircle2 className="h-3 w-3" />, l: "Approved" },

@@ -14,6 +14,7 @@ import { Route as TripBuilderRouteImport } from './routes/trip-builder'
 import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as PrivateJetsRouteImport } from './routes/private-jets'
 import { Route as MembershipRouteImport } from './routes/membership'
+import { Route as KycRouteImport } from './routes/kyc'
 import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as ConciergeRouteImport } from './routes/concierge'
@@ -67,6 +68,11 @@ const PrivateJetsRoute = PrivateJetsRouteImport.update({
 const MembershipRoute = MembershipRouteImport.update({
   id: '/membership',
   path: '/membership',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KycRoute = KycRouteImport.update({
+  id: '/kyc',
+  path: '/kyc',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HotelsRoute = HotelsRouteImport.update({
@@ -228,6 +234,7 @@ export interface FileRoutesByFullPath {
   '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
+  '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
+  '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/concierge': typeof ConciergeRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
+  '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
   '/private-jets': typeof PrivateJetsRoute
   '/transfers': typeof TransfersRoute
@@ -336,6 +345,7 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/flights'
     | '/hotels'
+    | '/kyc'
     | '/membership'
     | '/private-jets'
     | '/transfers'
@@ -369,6 +379,7 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/flights'
     | '/hotels'
+    | '/kyc'
     | '/membership'
     | '/private-jets'
     | '/transfers'
@@ -405,6 +416,7 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/flights'
     | '/hotels'
+    | '/kyc'
     | '/membership'
     | '/private-jets'
     | '/transfers'
@@ -442,6 +454,7 @@ export interface RootRouteChildren {
   ConciergeRoute: typeof ConciergeRoute
   FlightsRoute: typeof FlightsRoute
   HotelsRoute: typeof HotelsRoute
+  KycRoute: typeof KycRoute
   MembershipRoute: typeof MembershipRoute
   PrivateJetsRoute: typeof PrivateJetsRoute
   TransfersRoute: typeof TransfersRoute
@@ -484,6 +497,13 @@ declare module '@tanstack/react-router' {
       path: '/membership'
       fullPath: '/membership'
       preLoaderRoute: typeof MembershipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kyc': {
+      id: '/kyc'
+      path: '/kyc'
+      fullPath: '/kyc'
+      preLoaderRoute: typeof KycRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hotels': {
@@ -763,6 +783,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConciergeRoute: ConciergeRoute,
   FlightsRoute: FlightsRoute,
   HotelsRoute: HotelsRoute,
+  KycRoute: KycRoute,
   MembershipRoute: MembershipRoute,
   PrivateJetsRoute: PrivateJetsRoute,
   TransfersRoute: TransfersRoute,
