@@ -23,6 +23,7 @@ import { Route as BusesRouteImport } from './routes/buses'
 import { Route as B2cRouteImport } from './routes/b2c'
 import { Route as B2bRouteImport } from './routes/b2b'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AircraftRouteImport } from './routes/aircraft'
 import { Route as AgentRouteImport } from './routes/agent'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ActivitiesRouteImport } from './routes/activities'
@@ -115,6 +116,11 @@ const B2bRoute = B2bRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AircraftRoute = AircraftRouteImport.update({
+  id: '/aircraft',
+  path: '/aircraft',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AgentRoute = AgentRouteImport.update({
@@ -239,6 +245,7 @@ export interface FileRoutesByFullPath {
   '/activities': typeof ActivitiesRoute
   '/admin': typeof AdminRouteWithChildren
   '/agent': typeof AgentRouteWithChildren
+  '/aircraft': typeof AircraftRoute
   '/auth': typeof AuthRoute
   '/b2b': typeof B2bRouteWithChildren
   '/b2c': typeof B2cRoute
@@ -276,6 +283,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/activities': typeof ActivitiesRoute
+  '/aircraft': typeof AircraftRoute
   '/auth': typeof AuthRoute
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
@@ -315,6 +323,7 @@ export interface FileRoutesById {
   '/activities': typeof ActivitiesRoute
   '/admin': typeof AdminRouteWithChildren
   '/agent': typeof AgentRouteWithChildren
+  '/aircraft': typeof AircraftRoute
   '/auth': typeof AuthRoute
   '/b2b': typeof B2bRouteWithChildren
   '/b2c': typeof B2cRoute
@@ -356,6 +365,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/admin'
     | '/agent'
+    | '/aircraft'
     | '/auth'
     | '/b2b'
     | '/b2c'
@@ -393,6 +403,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/activities'
+    | '/aircraft'
     | '/auth'
     | '/b2c'
     | '/buses'
@@ -431,6 +442,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/admin'
     | '/agent'
+    | '/aircraft'
     | '/auth'
     | '/b2b'
     | '/b2c'
@@ -471,6 +483,7 @@ export interface RootRouteChildren {
   ActivitiesRoute: typeof ActivitiesRoute
   AdminRoute: typeof AdminRouteWithChildren
   AgentRoute: typeof AgentRouteWithChildren
+  AircraftRoute: typeof AircraftRoute
   AuthRoute: typeof AuthRoute
   B2bRoute: typeof B2bRouteWithChildren
   B2cRoute: typeof B2cRoute
@@ -585,6 +598,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aircraft': {
+      id: '/aircraft'
+      path: '/aircraft'
+      fullPath: '/aircraft'
+      preLoaderRoute: typeof AircraftRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/agent': {
@@ -817,6 +837,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivitiesRoute: ActivitiesRoute,
   AdminRoute: AdminRouteWithChildren,
   AgentRoute: AgentRouteWithChildren,
+  AircraftRoute: AircraftRoute,
   AuthRoute: AuthRoute,
   B2bRoute: B2bRouteWithChildren,
   B2cRoute: B2cRoute,
