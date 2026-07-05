@@ -144,6 +144,14 @@ function EmptyLegsPage() {
 
       {/* Results */}
       <section className="mx-auto mt-14 max-w-7xl px-6">
+        <div className="mb-6 rounded-xl border border-primary/40 bg-primary/10 p-4 text-xs leading-relaxed text-foreground md:text-sm">
+          <span className="mr-2 inline-block rounded-full bg-primary px-2 py-0.5 text-[10px] uppercase tracking-[0.25em] text-primary-foreground">
+            Indicative
+          </span>
+          Availability shown is <strong>indicative only</strong> and subject to confirmation by our Private Aviation Team.
+          Empty Leg flights may change or become unavailable without notice. Final pricing and availability are confirmed at
+          the time of booking. Source: {activeProvider.label}.
+        </div>
         <div className="mb-6 flex items-baseline justify-between">
           <h2 className="font-serif text-3xl">
             {results.length} opportunit{results.length === 1 ? "y" : "ies"}
