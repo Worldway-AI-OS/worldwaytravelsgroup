@@ -91,18 +91,6 @@ function EmptyLegsPage() {
         image="https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=2000&q=80"
       />
 
-      {/* Prominent indicative-availability disclaimer */}
-      <section className="mx-auto mt-8 max-w-6xl px-6">
-        <div className="rounded-xl border border-primary/40 bg-primary/10 p-4 text-xs leading-relaxed text-foreground md:text-sm">
-          <span className="mr-2 inline-block rounded-full bg-primary px-2 py-0.5 text-[10px] uppercase tracking-[0.25em] text-primary-foreground">
-            Indicative
-          </span>
-          Availability shown is <strong>indicative only</strong> and subject to confirmation by our Private Aviation Team.
-          Empty Leg flights may change or become unavailable without notice. Final pricing and availability are confirmed at
-          the time of booking. Source: {activeProvider.label}.
-        </div>
-      </section>
-
       {/* Search */}
       <section className="mx-auto -mt-16 max-w-6xl px-6">
         <div className="rounded-2xl border border-border/60 bg-card/80 p-6 shadow-2xl backdrop-blur-xl md:p-8">
