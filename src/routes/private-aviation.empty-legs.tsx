@@ -12,7 +12,7 @@ import {
   type EmptyLegStatus,
 } from "@/lib/empty-legs-data";
 
-export const Route = createFileRoute("/empty-legs")({
+export const Route = createFileRoute("/private-aviation/empty-legs")({
   head: () => ({
     meta: [
       { title: "Empty Legs Marketplace — Worldway Private Aviation" },
