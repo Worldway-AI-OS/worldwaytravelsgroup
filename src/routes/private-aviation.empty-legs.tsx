@@ -1,18 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PageShell, PageHero } from "@/components/search-shell";
 import { EmptyLegInquiry } from "@/components/empty-leg-inquiry";
 import {
-  AIRCRAFT,
   CATEGORIES,
-  EMPTY_LEGS,
   REGIONS,
   getAircraft,
+  type Aircraft,
   type EmptyLeg,
   type EmptyLegStatus,
 } from "@/lib/empty-legs-data";
+import { activeProvider } from "@/lib/aviation-provider";
 
-export const Route = createFileRoute("/empty-legs")({
+export const Route = createFileRoute("/private-aviation/empty-legs")({
   head: () => ({
     meta: [
       { title: "Empty Legs Marketplace — Worldway Private Aviation" },
@@ -38,9 +38,27 @@ function EmptyLegsPage() {
   const [selected, setSelected] = useState<EmptyLeg | null>(null);
   const [intent, setIntent] = useState<Intent>("quote");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [allLegs, setAllLegs] = useState<EmptyLeg[]>([]);
+  const [featuredAircraft, setFeaturedAircraft] = useState<Aircraft[]>([]);
+
+  // Data comes through the aviation provider abstraction so a future live
+  // partner API can be swapped in without changing the UI.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [legs, ac] = await Promise.all([
+        activeProvider.listEmptyLegs({ includeSold: true }),
+        activeProvider.listAircraft(),
+      ]);
+      if (cancelled) return;
+      setAllLegs(legs);
+      setFeaturedAircraft(ac.slice(0, 4));
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   const results = useMemo(() => {
-    return EMPTY_LEGS.filter((l) => {
+    return allLegs.filter((l) => {
       const ac = getAircraft(l.aircraftSlug);
       if (from && !`${l.fromCity} ${l.fromIata}`.toLowerCase().includes(from.toLowerCase())) return false;
       if (to && !`${l.toCity} ${l.toIata}`.toLowerCase().includes(to.toLowerCase())) return false;
@@ -56,7 +74,7 @@ function EmptyLegsPage() {
       if (statusOnly && (l.status === "Sold" || l.status === "Expired")) return false;
       return true;
     });
-  }, [from, to, date, region, category, pax, statusOnly]);
+  }, [allLegs, from, to, date, region, category, pax, statusOnly]);
 
   function openInquiry(leg: EmptyLeg, next: Intent) {
     setSelected(leg);
@@ -126,6 +144,14 @@ function EmptyLegsPage() {
 
       {/* Results */}
       <section className="mx-auto mt-14 max-w-7xl px-6">
+        <div className="mb-6 rounded-xl border border-primary/40 bg-primary/10 p-4 text-xs leading-relaxed text-foreground md:text-sm">
+          <span className="mr-2 inline-block rounded-full bg-primary px-2 py-0.5 text-[10px] uppercase tracking-[0.25em] text-primary-foreground">
+            Indicative
+          </span>
+          Availability shown is <strong>indicative only</strong> and subject to confirmation by our Private Aviation Team.
+          Empty Leg flights may change or become unavailable without notice. Final pricing and availability are confirmed at
+          the time of booking. Source: {activeProvider.label}.
+        </div>
         <div className="mb-6 flex items-baseline justify-between">
           <h2 className="font-serif text-3xl">
             {results.length} opportunit{results.length === 1 ? "y" : "ies"}
@@ -180,7 +206,7 @@ function EmptyLegsPage() {
           </Link>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {AIRCRAFT.slice(0, 4).map((a) => (
+          {featuredAircraft.map((a) => (
             <div key={a.slug} className="group overflow-hidden rounded-2xl border border-border/60 bg-card/60">
               <div className="aspect-[4/3] overflow-hidden">
                 <img src={a.image} alt={a.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />

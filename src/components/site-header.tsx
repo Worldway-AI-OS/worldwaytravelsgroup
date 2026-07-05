@@ -8,7 +8,7 @@ const NAV = [
   { to: "/trip-builder", label: "Trip Builder" },
   { to: "/buses", label: "Buses" },
   { to: "/private-jets", label: "Private Jets" },
-  { to: "/empty-legs", label: "Empty Legs" },
+  { to: "/private-aviation/empty-legs", label: "Empty Legs" },
   { to: "/concierge", label: "AI Concierge" },
   { to: "/membership", label: "Membership" },
 ] as const;

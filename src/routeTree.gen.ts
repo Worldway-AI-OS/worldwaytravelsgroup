@@ -17,7 +17,6 @@ import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as KycRouteImport } from './routes/kyc'
 import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as FlightsRouteImport } from './routes/flights'
-import { Route as EmptyLegsRouteImport } from './routes/empty-legs'
 import { Route as ConciergeRouteImport } from './routes/concierge'
 import { Route as BusesRouteImport } from './routes/buses'
 import { Route as B2cRouteImport } from './routes/b2c'
@@ -32,6 +31,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as B2bIndexRouteImport } from './routes/b2b.index'
 import { Route as AgentIndexRouteImport } from './routes/agent.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as PrivateAviationEmptyLegsRouteImport } from './routes/private-aviation.empty-legs'
 import { Route as B2bTeamRouteImport } from './routes/b2b.team'
 import { Route as B2bReportsRouteImport } from './routes/b2b.reports'
 import { Route as B2bPoliciesRouteImport } from './routes/b2b.policies'
@@ -86,11 +86,6 @@ const HotelsRoute = HotelsRouteImport.update({
 const FlightsRoute = FlightsRouteImport.update({
   id: '/flights',
   path: '/flights',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EmptyLegsRoute = EmptyLegsRouteImport.update({
-  id: '/empty-legs',
-  path: '/empty-legs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConciergeRoute = ConciergeRouteImport.update({
@@ -163,6 +158,12 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const PrivateAviationEmptyLegsRoute =
+  PrivateAviationEmptyLegsRouteImport.update({
+    id: '/private-aviation/empty-legs',
+    path: '/private-aviation/empty-legs',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const B2bTeamRoute = B2bTeamRouteImport.update({
   id: '/team',
   path: '/team',
@@ -251,7 +252,6 @@ export interface FileRoutesByFullPath {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
-  '/empty-legs': typeof EmptyLegsRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
@@ -275,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/b2b/policies': typeof B2bPoliciesRoute
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
+  '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
@@ -288,7 +289,6 @@ export interface FileRoutesByTo {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
-  '/empty-legs': typeof EmptyLegsRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
@@ -312,6 +312,7 @@ export interface FileRoutesByTo {
   '/b2b/policies': typeof B2bPoliciesRoute
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
+  '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/admin': typeof AdminIndexRoute
   '/agent': typeof AgentIndexRoute
   '/b2b': typeof B2bIndexRoute
@@ -329,7 +330,6 @@ export interface FileRoutesById {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
-  '/empty-legs': typeof EmptyLegsRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
@@ -353,6 +353,7 @@ export interface FileRoutesById {
   '/b2b/policies': typeof B2bPoliciesRoute
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
+  '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
@@ -371,7 +372,6 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
-    | '/empty-legs'
     | '/flights'
     | '/hotels'
     | '/kyc'
@@ -395,6 +395,7 @@ export interface FileRouteTypes {
     | '/b2b/policies'
     | '/b2b/reports'
     | '/b2b/team'
+    | '/private-aviation/empty-legs'
     | '/admin/'
     | '/agent/'
     | '/b2b/'
@@ -408,7 +409,6 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
-    | '/empty-legs'
     | '/flights'
     | '/hotels'
     | '/kyc'
@@ -432,6 +432,7 @@ export interface FileRouteTypes {
     | '/b2b/policies'
     | '/b2b/reports'
     | '/b2b/team'
+    | '/private-aviation/empty-legs'
     | '/admin'
     | '/agent'
     | '/b2b'
@@ -448,7 +449,6 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
-    | '/empty-legs'
     | '/flights'
     | '/hotels'
     | '/kyc'
@@ -472,6 +472,7 @@ export interface FileRouteTypes {
     | '/b2b/policies'
     | '/b2b/reports'
     | '/b2b/team'
+    | '/private-aviation/empty-legs'
     | '/admin/'
     | '/agent/'
     | '/b2b/'
@@ -489,7 +490,6 @@ export interface RootRouteChildren {
   B2cRoute: typeof B2cRoute
   BusesRoute: typeof BusesRoute
   ConciergeRoute: typeof ConciergeRoute
-  EmptyLegsRoute: typeof EmptyLegsRoute
   FlightsRoute: typeof FlightsRoute
   HotelsRoute: typeof HotelsRoute
   KycRoute: typeof KycRoute
@@ -498,6 +498,7 @@ export interface RootRouteChildren {
   TransfersRoute: typeof TransfersRoute
   TripBuilderRoute: typeof TripBuilderRoute
   WalletRoute: typeof WalletRoute
+  PrivateAviationEmptyLegsRoute: typeof PrivateAviationEmptyLegsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -556,13 +557,6 @@ declare module '@tanstack/react-router' {
       path: '/flights'
       fullPath: '/flights'
       preLoaderRoute: typeof FlightsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/empty-legs': {
-      id: '/empty-legs'
-      path: '/empty-legs'
-      fullPath: '/empty-legs'
-      preLoaderRoute: typeof EmptyLegsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/concierge': {
@@ -662,6 +656,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/private-aviation/empty-legs': {
+      id: '/private-aviation/empty-legs'
+      path: '/private-aviation/empty-legs'
+      fullPath: '/private-aviation/empty-legs'
+      preLoaderRoute: typeof PrivateAviationEmptyLegsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/b2b/team': {
       id: '/b2b/team'
@@ -843,7 +844,6 @@ const rootRouteChildren: RootRouteChildren = {
   B2cRoute: B2cRoute,
   BusesRoute: BusesRoute,
   ConciergeRoute: ConciergeRoute,
-  EmptyLegsRoute: EmptyLegsRoute,
   FlightsRoute: FlightsRoute,
   HotelsRoute: HotelsRoute,
   KycRoute: KycRoute,
@@ -852,6 +852,7 @@ const rootRouteChildren: RootRouteChildren = {
   TransfersRoute: TransfersRoute,
   TripBuilderRoute: TripBuilderRoute,
   WalletRoute: WalletRoute,
+  PrivateAviationEmptyLegsRoute: PrivateAviationEmptyLegsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

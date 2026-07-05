@@ -77,7 +77,7 @@ function AircraftCatalogue() {
                 </div>
                 <div className="mt-5 flex gap-2">
                   <Link
-                    to="/empty-legs"
+                    to="/private-aviation/empty-legs"
                     className="flex-1 rounded-full bg-primary px-4 py-2 text-center text-[11px] uppercase tracking-[0.25em] text-primary-foreground hover:opacity-90"
                   >
                     See empty legs
