@@ -17,6 +17,7 @@ import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as KycRouteImport } from './routes/kyc'
 import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as FlightsRouteImport } from './routes/flights'
+import { Route as EmptyLegsRouteImport } from './routes/empty-legs'
 import { Route as ConciergeRouteImport } from './routes/concierge'
 import { Route as BusesRouteImport } from './routes/buses'
 import { Route as B2cRouteImport } from './routes/b2c'
@@ -84,6 +85,11 @@ const HotelsRoute = HotelsRouteImport.update({
 const FlightsRoute = FlightsRouteImport.update({
   id: '/flights',
   path: '/flights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmptyLegsRoute = EmptyLegsRouteImport.update({
+  id: '/empty-legs',
+  path: '/empty-legs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConciergeRoute = ConciergeRouteImport.update({
@@ -238,6 +244,7 @@ export interface FileRoutesByFullPath {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
+  '/empty-legs': typeof EmptyLegsRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
@@ -273,6 +280,7 @@ export interface FileRoutesByTo {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
+  '/empty-legs': typeof EmptyLegsRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
@@ -312,6 +320,7 @@ export interface FileRoutesById {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
+  '/empty-legs': typeof EmptyLegsRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
@@ -352,6 +361,7 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
+    | '/empty-legs'
     | '/flights'
     | '/hotels'
     | '/kyc'
@@ -387,6 +397,7 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
+    | '/empty-legs'
     | '/flights'
     | '/hotels'
     | '/kyc'
@@ -425,6 +436,7 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
+    | '/empty-legs'
     | '/flights'
     | '/hotels'
     | '/kyc'
@@ -464,6 +476,7 @@ export interface RootRouteChildren {
   B2cRoute: typeof B2cRoute
   BusesRoute: typeof BusesRoute
   ConciergeRoute: typeof ConciergeRoute
+  EmptyLegsRoute: typeof EmptyLegsRoute
   FlightsRoute: typeof FlightsRoute
   HotelsRoute: typeof HotelsRoute
   KycRoute: typeof KycRoute
@@ -530,6 +543,13 @@ declare module '@tanstack/react-router' {
       path: '/flights'
       fullPath: '/flights'
       preLoaderRoute: typeof FlightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/empty-legs': {
+      id: '/empty-legs'
+      path: '/empty-legs'
+      fullPath: '/empty-legs'
+      preLoaderRoute: typeof EmptyLegsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/concierge': {
@@ -802,6 +822,7 @@ const rootRouteChildren: RootRouteChildren = {
   B2cRoute: B2cRoute,
   BusesRoute: BusesRoute,
   ConciergeRoute: ConciergeRoute,
+  EmptyLegsRoute: EmptyLegsRoute,
   FlightsRoute: FlightsRoute,
   HotelsRoute: HotelsRoute,
   KycRoute: KycRoute,
