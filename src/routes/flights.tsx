@@ -28,7 +28,7 @@ function FlightsPage() {
         buildPayload={(f) => ({
           origin: f.get("origin"),
           destination: f.get("destination"),
-          departure_date: f.get("departure_date"),
+          depart_date: f.get("depart_date"),
           return_date: f.get("return_date") || undefined,
           passengers: Number(f.get("passengers") || 1),
           cabin: f.get("cabin"),
@@ -36,7 +36,7 @@ function FlightsPage() {
       >
         <Field label="From"><input name="origin" required placeholder="JFK" className={inputClass} /></Field>
         <Field label="To"><input name="destination" required placeholder="LHR" className={inputClass} /></Field>
-        <Field label="Departure"><input type="date" name="departure_date" required className={inputClass} /></Field>
+        <Field label="Departure"><input type="date" name="depart_date" required className={inputClass} /></Field>
         <Field label="Return"><input type="date" name="return_date" className={inputClass} /></Field>
         <Field label="Passengers"><input type="number" min={1} defaultValue={1} name="passengers" className={inputClass} /></Field>
         <Field label="Cabin">
