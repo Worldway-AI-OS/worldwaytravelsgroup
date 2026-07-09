@@ -1,60 +1,64 @@
+This is a large build. To match worldwayluxe.com's portal model correctly (and safely — role-based access needs a real backend, not localStorage), I'll do it in phased milestones. You already have empty scaffolds for `/admin`, `/agent`, `/b2b`, `/b2c` — I'll harden them with real auth + RLS and expand feature parity with the main project.
 
-# Jettly Clone — Build Plan
+## Prerequisites
 
-A functional private-jet charter marketplace modeled on jettly.com: public marketing site, member portal (request charters, receive quotes, book empty legs, chat, pay), operator portal (list aircraft & empty legs, quote requests, chat), and an admin console (approve operators, moderate). Visuals and copy scraped from jettly.com via Firecrawl.
+1. **Enable Lovable Cloud** (creates a managed database + auth). Required for roles, RLS, sessions. Blocking step — I'll call `supabase--enable` first.
+2. Configure Google sign-in (via `supabase--configure_social_auth`) + email/password.
 
-## Phase 1 — Asset & content scrape
-- Enable the **Firecrawl** connector.
-- Scrape jettly.com: home, how-it-works, members, operators, empty legs, about, pricing/membership, contact. Capture markdown, images, branding (colors/fonts/logo).
-- Save copy to `src/content/jettly/*.md`; upload images via `lovable-assets`.
+## Milestone 1 — Identity & Roles (foundation)
 
-## Phase 2 — Backend (Lovable Cloud)
-Enable Lovable Cloud. Schema:
+- `profiles` table: `id, email, full_name, avatar_url, company, phone` (auto-created via trigger on `auth.users` insert).
+- `app_role` enum: `super_admin, admin, ops, api_partner, white_label, b2b_manager, b2b_agent, b2c`.
+- `user_roles` table (separate table, per security rules) with `has_role(_user_id, _role)` SECURITY DEFINER function.
+- RLS on every table; owner-scoped policies + `has_role` gates.
+- Integration-managed `_authenticated/route.tsx` gate + role-gated sub-layouts (`_authenticated/_super`, `_authenticated/_admin`, `_authenticated/_partner`, `_authenticated/_b2b`).
+- Real `/auth` page: email/password + Google, redirects preserved.
+- First-signup bootstrap: first user or seeded email = `super_admin`.
 
-- `profiles` (id → auth.users, full_name, phone, company, avatar_url, created_at)
-- `user_roles` (user_id, role enum: `member` | `operator` | `admin`) + `has_role()` SECURITY DEFINER
-- `operators` (id, owner_id, company_name, country, status: pending/approved/rejected, docs_url, bio)
-- `aircraft` (id, operator_id, model, tail_number, year, seats, range_nm, base_airport, photos[])
-- `charter_requests` (id, member_id, from_airport, to_airport, depart_at, return_at, pax, notes, status: open/quoted/booked/cancelled)
-- `quotes` (id, request_id, operator_id, aircraft_id, price_usd, valid_until, notes, status: pending/accepted/declined/withdrawn)
-- `empty_legs` (id, operator_id, aircraft_id, from_airport, to_airport, depart_at, seats, price_usd, status)
-- `bookings` (id, member_id, source: quote|empty_leg, ref_id, total_usd, stripe_session_id, status)
-- `conversations` (id, request_id, member_id, operator_id) + `messages` (id, conversation_id, sender_id, body, created_at) — realtime
-- Storage buckets: `aircraft-photos`, `operator-docs`, `avatars`.
-- RLS on all tables (members see own; operators see own + open requests; admin via `has_role`); GRANTs per Lovable rules.
-- Trigger: auto-create profile + default `member` role on signup.
+## Milestone 2 — Super Admin
 
-## Phase 3 — Auth
-- Email/password only, two signup routes: `/signup/member` and `/signup/operator` (operator inserts `operators` row with status=pending).
-- Integration-managed `_authenticated/` gate; role-gated `_authenticated/_operator/` and `_authenticated/_admin/` layouts.
-- Login at `/auth`, forgot/reset password pages.
+Route: `/admin/super`. Tabs: Workspaces, Users, Roles, Feature Flags, Integrations, Audit Log, Kill Switches, System Health. Server functions for role grants (guarded by `has_role('super_admin')`).
 
-## Phase 4 — Marketing site (public routes)
-`/`, `/how-it-works`, `/members`, `/operators`, `/empty-legs` (public read-only listing), `/about`, `/contact`. Each with own `head()` metadata. Use scraped copy + images.
+## Milestone 3 — Admin
 
-## Phase 5 — Member portal (`/_authenticated/app/*`)
-- Dashboard, "Request a charter" wizard (route, dates, pax), Requests list & detail with incoming quotes, Empty-legs browse + book, Bookings, Messages, Profile.
+Route: `/admin`. Tabs: CRM (leads, contacts), Bookings, Payments, KYC review, Content, Agents, API management, Settings. Reuses existing UI, wires it to Cloud tables (`bookings`, `payments`, `leads`, `kyc_documents`, `agents`, `api_keys`, `webhooks`, `audit_log`).
 
-## Phase 6 — Operator portal (`/_authenticated/operator/*`)
-- Dashboard, Aircraft CRUD, Empty-legs CRUD, Open requests feed, Submit/withdraw quotes, Messages, Company profile.
+## Milestone 4 — API Partner Portal
 
-## Phase 7 — Admin (`/_authenticated/admin/*`)
-- Operator approval queue, users list, all requests/bookings, basic moderation.
+Route: `/partner/api`. Self-service API key management (mint/rotate/revoke), scope selection, request logs, webhook subscriptions, docs, usage graphs, rate limits. Keys are hashed at rest; only shown once at creation.
 
-## Phase 8 — Messaging
-- Realtime per-request conversations (Supabase Realtime on `messages`).
+## Milestone 5 — White-Label Partner Portal
 
-## Phase 9 — Payments (Stripe seamless)
-- Run `recommend_payment_provider`, then `enable_stripe_payments`.
-- Checkout server fn creates session for accepted quote or empty-leg booking; webhook at `/api/public/webhooks/stripe` marks `bookings.status='paid'`.
+Route: `/partner/white-label`. Tenant brand config (logo, colors, domain), commission rates, storefront preview, embed snippets, per-tenant catalogue filters, revenue share ledger.
 
-## Phase 10 — Polish & SEO
-- Sitemap, robots, OG images per route, 404/error boundaries on every loader, responsive QA.
+## Milestone 6 — B2B Portal
 
-## Technical notes
-- TanStack Start + TanStack Query loader pattern; all DB access via `createServerFn` with `requireSupabaseAuth`; public reads via server publishable client.
-- Design tokens (colors/fonts) seeded from Firecrawl `branding` output into `src/styles.css`.
-- No Edge Functions; webhooks via `src/routes/api/public/*`.
+Route: `/b2b`. Company setup, team members + roles within org, corporate wallet, per-traveler policies, expense reports, booking approvals workflow, negotiated rates, travel-manager dashboard.
 
-## Scope caveats
-This is large — expect multiple build turns. Phases 1–4 land first (visible site + auth + scraped content), then portals, then messaging, then payments.
+## Milestone 7 — B2C Portal
+
+Route: `/b2c` (public + auth). Consumer account, trips, wallet, loyalty tier, saved travelers, referrals, membership upgrades, notification prefs.
+
+## Milestone 8 — Cross-cutting
+
+Audit log for every privileged action, notifications (in-app + email), search across bookings/customers/agents, exports (CSV), role-gated navigation in `SiteHeader`.
+
+## Technical Notes
+
+- All roles stored in `user_roles` (never on `profiles`) — privilege escalation defense.
+- Every table gets `GRANT` + RLS + policies in the same migration.
+- Server functions use `requireSupabaseAuth`; privileged ones verify role via `has_role` RPC before loading `supabaseAdmin`.
+- No hardcoded admin emails in client code.
+- Existing `/admin.*` UI routes stay — I re-point their data reads to the new server fns instead of the localStorage `admin-store.ts`.
+- Existing 15-product Partner Framework is untouched; API Partner Portal manages access **to** those endpoints.
+
+## What I need from you
+
+Given the size, please confirm:
+
+1. **Green-light Lovable Cloud** (I'll enable it as the first step — introduces per-request DB usage). Reply "yes cloud" or similar.
+2. **First super-admin email** — the address that gets `super_admin` on first sign-in (yours?).
+3. **Milestone order** — go straight through 1→8, or start with 1+2 (Identity + Super Admin) and pause for review before 3?
+4. **Portal path prefixes** — keep `/admin`, `/partner/api`, `/partner/white-label`, `/b2b`, `/b2c` (proposed), or match main project's paths exactly?
+
+Once you confirm, I'll execute Milestone 1 in the next turn.

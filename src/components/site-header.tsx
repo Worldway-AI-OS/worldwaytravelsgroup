@@ -1,5 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useSyncExternalStore } from "react";
 import logo from "@/assets/worldway-logo.jpeg.asset.json";
+import { portal } from "@/lib/portal-store";
 
 const NAV = [
   { to: "/flights", label: "Flights" },
@@ -16,6 +18,18 @@ const NAV = [
 ] as const;
 
 export function SiteHeader() {
+  const nav = useNavigate();
+  const session = useSyncExternalStore(
+    (cb) => portal.subscribe(cb),
+    () => portal.session(),
+    () => null,
+  );
+  const roleHome =
+    session?.role === "super_admin" ? "/admin/super"
+    : session?.role === "admin" ? "/admin"
+    : session?.role === "agent" ? "/agent"
+    : session?.role === "b2b" ? "/b2b"
+    : "/b2c";
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
@@ -39,12 +53,29 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
-          <Link
-            to="/auth"
-            className="rounded-full px-3 py-2 text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-primary"
-          >
-            Sign in
-          </Link>
+          {session ? (
+            <>
+              <Link
+                to={roleHome}
+                className="rounded-full px-3 py-2 text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-primary"
+              >
+                {session.name || session.email}
+              </Link>
+              <button
+                onClick={async () => { await portal.signOut(); nav({ to: "/" }); }}
+                className="rounded-full px-3 py-2 text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-primary"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/auth"
+              className="rounded-full px-3 py-2 text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-primary"
+            >
+              Sign in
+            </Link>
+          )}
           <Link
             to="/concierge"
             className="rounded-full border border-primary/40 px-4 py-2 text-xs uppercase tracking-[0.2em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
