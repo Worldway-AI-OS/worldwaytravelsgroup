@@ -6,6 +6,7 @@ import {
   CATEGORIES,
   REGIONS,
   getAircraft,
+  AIRCRAFT_IMAGE_FALLBACK,
   type Aircraft,
   type EmptyLeg,
   type EmptyLegStatus,
@@ -209,7 +210,16 @@ function EmptyLegsPage() {
           {featuredAircraft.map((a) => (
             <div key={a.slug} className="group overflow-hidden rounded-2xl border border-border/60 bg-card/60">
               <div className="aspect-[4/3] overflow-hidden">
-                <img src={a.image} alt={a.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img
+                  src={a.image}
+                  alt={a.name}
+                  loading="lazy"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (img.src !== AIRCRAFT_IMAGE_FALLBACK) img.src = AIRCRAFT_IMAGE_FALLBACK;
+                  }}
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
               </div>
               <div className="p-4">
                 <div className="text-[10px] uppercase tracking-[0.3em] text-primary">{a.category}</div>
@@ -238,7 +248,16 @@ function LegCard({ leg, onInquire }: { leg: EmptyLeg; onInquire: (l: EmptyLeg, i
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/70 transition-all hover:border-primary/40 hover:shadow-[0_20px_60px_-30px_theme(colors.amber.400/40%)]">
       <div className="relative aspect-[16/10] overflow-hidden">
         {ac ? (
-          <img src={ac.image} alt={ac.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <img
+            src={ac.image}
+            alt={ac.name}
+            loading="lazy"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (img.src !== AIRCRAFT_IMAGE_FALLBACK) img.src = AIRCRAFT_IMAGE_FALLBACK;
+            }}
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
         ) : null}
         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-background/90 to-transparent p-3">
           <StatusPill status={leg.status} />
