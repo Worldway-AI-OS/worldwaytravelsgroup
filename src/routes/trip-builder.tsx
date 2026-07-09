@@ -43,16 +43,28 @@ function TripBuilderPage() {
         title="Design your journey"
         submitLabel="Build Trip"
         fn={buildTrip}
-        buildPayload={(f) => ({
-          origin: f.get("origin"),
-          destinations: String(f.get("destinations") || "").split(",").map((s) => s.trim()).filter(Boolean),
-          start_date: f.get("start_date"),
-          end_date: f.get("end_date"),
-          travelers: Number(f.get("travelers") || 2),
-          style: f.get("style"),
-          budget: f.get("budget"),
-          notes: f.get("notes"),
-        })}
+        buildPayload={(f) => {
+          const interests = String(f.get("destinations") || "")
+            .split(",").map((s) => s.trim()).filter(Boolean);
+          const budgetNum = Number(f.get("budget"));
+          const style = String(f.get("style") || "");
+          const originStr = String(f.get("origin") || "");
+          const notesRaw = String(f.get("notes") || "");
+          const notes = [
+            originStr ? `Origin: ${originStr}` : "",
+            style ? `Style: ${style}` : "",
+            notesRaw,
+          ].filter(Boolean).join(" | ");
+          return {
+            destination: interests[0] ?? "",
+            start_date: f.get("start_date"),
+            end_date: f.get("end_date"),
+            travelers: Number(f.get("travelers") || 2),
+            budget: Number.isFinite(budgetNum) && budgetNum > 0 ? budgetNum : undefined,
+            interests: interests.length > 1 ? interests.slice(1) : undefined,
+            notes: notes || undefined,
+          };
+        }}
       >
         <Field label="Starting City"><input name="origin" required placeholder="New York" className={inputClass} /></Field>
         <Field label="Destinations (comma separated)"><input name="destinations" required placeholder="Paris, Amalfi, Marrakech" className={inputClass} /></Field>

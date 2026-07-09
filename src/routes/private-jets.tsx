@@ -26,20 +26,24 @@ function JetsPage() {
         title="Jet Quote"
         submitLabel="Request Quote"
         fn={quotePrivateJet}
-        buildPayload={(f) => ({
-          origin: f.get("origin"),
-          destination: f.get("destination"),
-          departure_at: f.get("departure_at"),
-          passengers: Number(f.get("passengers") || 4),
-          aircraft_category: f.get("aircraft_category"),
-        })}
+        buildPayload={(f) => {
+          const dt = String(f.get("departure_at") || "");
+          const depart_date = dt.split("T")[0];
+          return {
+            origin: f.get("origin"),
+            destination: f.get("destination"),
+            depart_date,
+            passengers: Number(f.get("passengers") || 4),
+            aircraft: f.get("aircraft"),
+          };
+        }}
       >
         <Field label="From"><input name="origin" required placeholder="TEB" className={inputClass} /></Field>
         <Field label="To"><input name="destination" required placeholder="LBG" className={inputClass} /></Field>
         <Field label="Departure"><input type="datetime-local" name="departure_at" required className={inputClass} /></Field>
         <Field label="Passengers"><input type="number" min={1} defaultValue={4} name="passengers" className={inputClass} /></Field>
         <Field label="Aircraft">
-          <select name="aircraft_category" className={inputClass} defaultValue="midsize">
+          <select name="aircraft" className={inputClass} defaultValue="midsize">
             <option value="light">Light Jet</option>
             <option value="midsize">Midsize Jet</option>
             <option value="super_midsize">Super Midsize</option>

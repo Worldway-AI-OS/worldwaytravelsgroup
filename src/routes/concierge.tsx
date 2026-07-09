@@ -51,9 +51,7 @@ function ConciergePage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await conciergeChat({
-        data: { message: text, history: next.map((m) => ({ role: m.role, content: m.content })) },
-      });
+      const res = await conciergeChat({ data: { message: text } });
       if (!res.ok) setError(res.error ?? "Request failed");
       else setMessages([...next, { role: "assistant", content: extractReply(res.data) || "…" }]);
     } catch (err) {
