@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { portal, type PortalUser, type Role } from "@/lib/portal-store";
 import { admin } from "@/lib/admin-store";
 import { Button } from "@/components/ui/button";
+import { useVerifiedRole } from "@/hooks/use-verified-role";
 import { Activity, ShieldAlert, Database, KeyRound, ScrollText } from "lucide-react";
 import { StatTile } from "@/components/portal-shell";
 
@@ -16,12 +17,15 @@ function SuperAdmin() {
   const [me, setMe] = useState<PortalUser | null>(null);
   const [users, setUsers] = useState<PortalUser[]>([]);
   const [tick, setTick] = useState(0);
+  const verified = useVerifiedRole(["super_admin"]);
   useEffect(() => {
+    if (verified === "checking") return;
+    if (verified === "denied") { nav({ to: "/auth" }); return; }
     const s = portal.session();
     if (!s || s.role !== "super_admin") { nav({ to: "/auth" }); return; }
     setMe(s); setUsers(portal.users());
-  }, [nav]);
-  if (!me) return null;
+  }, [nav, verified]);
+  if (verified !== "allowed" || !me) return null;
   void tick;
 
   const keys = admin.apiKeys();
