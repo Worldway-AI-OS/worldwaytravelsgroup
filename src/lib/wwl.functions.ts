@@ -29,20 +29,31 @@ export type PartnerResult = {
   data?: Json;
 };
 
+function partnerHeaders(): Record<string, string> | null {
+  const apiKey = process.env.WORLDWAY_PARTNER_API_KEY ?? process.env.WWL_PARTNER_API_KEY;
+  if (!apiKey) return null;
+  const env = process.env.WORLDWAY_PARTNER_ENV ?? "production";
+  return {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    "X-Api-Key": apiKey,
+    "X-Api-Environment": env,
+    // Kept for backward compatibility with existing partner deployments.
+    Authorization: `Bearer ${apiKey}`,
+  };
+}
+
 async function callPartner(key: EndpointKey, payload: unknown): Promise<PartnerResult> {
-  const apiKey = process.env.WWL_PARTNER_API_KEY;
-  if (!apiKey) {
+  const headers = partnerHeaders();
+  if (!headers) {
     console.error("Missing partner API key configuration");
     return { ok: false, status: 500, error: "Service temporarily unavailable" };
   }
+  const path = manifestPathFor(key) ?? ENDPOINTS[key];
   try {
-    const res = await fetch(`${BASE}${ENDPOINTS[key]}`, {
+    const res = await fetch(`${BASE}${path}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers,
       body: JSON.stringify(payload ?? {}),
     });
     const text = await res.text();
