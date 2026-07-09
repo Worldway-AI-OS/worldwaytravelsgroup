@@ -29,7 +29,7 @@ function ActivitiesPage() {
           destination: f.get("destination"),
           date: f.get("date"),
           category: f.get("category"),
-          guests: Number(f.get("guests") || 2),
+          travelers: Number(f.get("guests") || 2),
         })}
       >
         <Field label="Destination"><input name="destination" required placeholder="Kyoto" className={inputClass} /></Field>
