@@ -34,10 +34,8 @@ async function hydrate(session: Session | null) {
 
   // Super admins can see all users; other roles just see themselves.
   if (role === "super_admin") {
-    const { data: users } = await supabase
-      .from("profiles")
+    const { data: users } = await (supabase.from("profiles") as any)
       .select("id, email, full_name, tier, created_at, user_roles(role)")
-      // @ts-expect-error nested embedding
       .order("created_at", { ascending: false });
     if (users) {
       portal._setUsers(users.map((u: any) => ({
