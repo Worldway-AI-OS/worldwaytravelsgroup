@@ -33,6 +33,7 @@ import { Route as B2bIndexRouteImport } from './routes/b2b.index'
 import { Route as AgentIndexRouteImport } from './routes/agent.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as PrivateAviationEmptyLegsRouteImport } from './routes/private-aviation.empty-legs'
+import { Route as FlightsPrePurchasedRouteImport } from './routes/flights.pre-purchased'
 import { Route as B2bTeamRouteImport } from './routes/b2b.team'
 import { Route as B2bReportsRouteImport } from './routes/b2b.reports'
 import { Route as B2bPoliciesRouteImport } from './routes/b2b.policies'
@@ -170,6 +171,11 @@ const PrivateAviationEmptyLegsRoute =
     path: '/private-aviation/empty-legs',
     getParentRoute: () => rootRouteImport,
   } as any)
+const FlightsPrePurchasedRoute = FlightsPrePurchasedRouteImport.update({
+  id: '/pre-purchased',
+  path: '/pre-purchased',
+  getParentRoute: () => FlightsRoute,
+} as any)
 const B2bTeamRoute = B2bTeamRouteImport.update({
   id: '/team',
   path: '/team',
@@ -258,7 +264,7 @@ export interface FileRoutesByFullPath {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
-  '/flights': typeof FlightsRoute
+  '/flights': typeof FlightsRouteWithChildren
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
@@ -282,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/b2b/policies': typeof B2bPoliciesRoute
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
+  '/flights/pre-purchased': typeof FlightsPrePurchasedRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
@@ -296,7 +303,7 @@ export interface FileRoutesByTo {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
-  '/flights': typeof FlightsRoute
+  '/flights': typeof FlightsRouteWithChildren
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
@@ -320,6 +327,7 @@ export interface FileRoutesByTo {
   '/b2b/policies': typeof B2bPoliciesRoute
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
+  '/flights/pre-purchased': typeof FlightsPrePurchasedRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/admin': typeof AdminIndexRoute
   '/agent': typeof AgentIndexRoute
@@ -338,7 +346,7 @@ export interface FileRoutesById {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
-  '/flights': typeof FlightsRoute
+  '/flights': typeof FlightsRouteWithChildren
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
@@ -362,6 +370,7 @@ export interface FileRoutesById {
   '/b2b/policies': typeof B2bPoliciesRoute
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
+  '/flights/pre-purchased': typeof FlightsPrePurchasedRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
@@ -405,6 +414,7 @@ export interface FileRouteTypes {
     | '/b2b/policies'
     | '/b2b/reports'
     | '/b2b/team'
+    | '/flights/pre-purchased'
     | '/private-aviation/empty-legs'
     | '/admin/'
     | '/agent/'
@@ -443,6 +453,7 @@ export interface FileRouteTypes {
     | '/b2b/policies'
     | '/b2b/reports'
     | '/b2b/team'
+    | '/flights/pre-purchased'
     | '/private-aviation/empty-legs'
     | '/admin'
     | '/agent'
@@ -484,6 +495,7 @@ export interface FileRouteTypes {
     | '/b2b/policies'
     | '/b2b/reports'
     | '/b2b/team'
+    | '/flights/pre-purchased'
     | '/private-aviation/empty-legs'
     | '/admin/'
     | '/agent/'
@@ -502,7 +514,7 @@ export interface RootRouteChildren {
   B2cRoute: typeof B2cRoute
   BusesRoute: typeof BusesRoute
   ConciergeRoute: typeof ConciergeRoute
-  FlightsRoute: typeof FlightsRoute
+  FlightsRoute: typeof FlightsRouteWithChildren
   HotelsRoute: typeof HotelsRoute
   KycRoute: typeof KycRoute
   MembershipRoute: typeof MembershipRoute
@@ -684,6 +696,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateAviationEmptyLegsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/flights/pre-purchased': {
+      id: '/flights/pre-purchased'
+      path: '/pre-purchased'
+      fullPath: '/flights/pre-purchased'
+      preLoaderRoute: typeof FlightsPrePurchasedRouteImport
+      parentRoute: typeof FlightsRoute
+    }
     '/b2b/team': {
       id: '/b2b/team'
       path: '/team'
@@ -852,6 +871,17 @@ const B2bRouteChildren: B2bRouteChildren = {
 
 const B2bRouteWithChildren = B2bRoute._addFileChildren(B2bRouteChildren)
 
+interface FlightsRouteChildren {
+  FlightsPrePurchasedRoute: typeof FlightsPrePurchasedRoute
+}
+
+const FlightsRouteChildren: FlightsRouteChildren = {
+  FlightsPrePurchasedRoute: FlightsPrePurchasedRoute,
+}
+
+const FlightsRouteWithChildren =
+  FlightsRoute._addFileChildren(FlightsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
@@ -864,7 +894,7 @@ const rootRouteChildren: RootRouteChildren = {
   B2cRoute: B2cRoute,
   BusesRoute: BusesRoute,
   ConciergeRoute: ConciergeRoute,
-  FlightsRoute: FlightsRoute,
+  FlightsRoute: FlightsRouteWithChildren,
   HotelsRoute: HotelsRoute,
   KycRoute: KycRoute,
   MembershipRoute: MembershipRoute,
@@ -878,13 +908,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
