@@ -211,19 +211,42 @@ function WalletPage() {
       if (ref) ledger.update(entry.id, { gatewayTxnId: ref });
       if (url) { window.open(url, "_blank", "noopener,noreferrer"); setMsg(`Top-up started via ${method === "razorpay" ? "Razorpay" : "PayPal"}. Complete payment in the new tab.`); }
       else setMsg("Top-up requested. It will appear once confirmed by the payment gateway.");
-      // Simulated settlement for the local ledger view.
-      setTimeout(() => {
-        ledger.update(entry.id, { status: "succeeded", settledAt: new Date().toISOString() });
-        notif.push({ userEmail: me.email, kind: "topup_success", title: "Top-up successful", body: `${nf(n, currency)} credited to your wallet.` });
-        setTick((t) => t + 1);
-        if (pending && pending.currency === currency) {
-          shortfallStore.clear();
-          setMsg(`Top-up complete. Redirecting to ${pending.label}…`);
-          setTimeout(() => nav({ to: pending.returnTo }), 1200);
-        }
-      }, 4000);
-      if (ref) setTimeout(async () => { await verifyTopup({ data: { method, reference: ref, clientEmail: me.email } }).catch(() => null); refresh(me); }, 8000);
-      else setTimeout(() => refresh(me), 5000);
+      // Real settlement: poll verifyTopup until the gateway confirms.
+      // Never mark the ledger entry succeeded without an explicit gateway ack.
+      if (ref) {
+        let attempts = 0;
+        const maxAttempts = 40; // ~10 min at 15s cadence
+        const poll = async () => {
+          attempts += 1;
+          try {
+            const v = await verifyTopup({ data: { method, reference: ref, clientEmail: me.email } });
+            const vd = (v?.data ?? {}) as { status?: string };
+            const status = String(vd.status ?? "").toLowerCase();
+            if (v?.ok && (status === "succeeded" || status === "paid" || status === "captured" || status === "completed")) {
+              ledger.update(entry.id, { status: "succeeded", settledAt: new Date().toISOString() });
+              notif.push({ userEmail: me.email, kind: "topup_success", title: "Top-up successful", body: `${nf(n, currency)} credited to your wallet.` });
+              setTick((t) => t + 1);
+              refresh(me);
+              if (pending && pending.currency === currency) {
+                shortfallStore.clear();
+                setMsg(`Top-up complete. Redirecting to ${pending.label}…`);
+                setTimeout(() => nav({ to: pending.returnTo }), 1200);
+              }
+              return;
+            }
+            if (v?.ok && (status === "failed" || status === "cancelled" || status === "canceled" || status === "expired")) {
+              ledger.update(entry.id, { status: "failed" });
+              notif.push({ userEmail: me.email, kind: "topup_failed", title: "Top-up not completed", body: "Payment was not completed in the gateway." });
+              setTick((t) => t + 1);
+              return;
+            }
+          } catch { /* transient; keep polling */ }
+          if (attempts < maxAttempts) setTimeout(poll, 15_000);
+        };
+        setTimeout(poll, 8_000);
+      }
+      // Refresh the partner balance shortly after so the header reflects any confirmed settlement.
+      setTimeout(() => refresh(me), 10_000);
     } finally { setBusy(false); }
   }
 

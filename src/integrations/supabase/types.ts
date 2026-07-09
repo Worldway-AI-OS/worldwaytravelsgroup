@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      aviation_inquiries: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          intent: string
+          leg_id: string | null
+          notes: string | null
+          passengers: number | null
+          phone: string
+          source: string | null
+          submitted_at: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          intent: string
+          leg_id?: string | null
+          notes?: string | null
+          passengers?: number | null
+          phone: string
+          source?: string | null
+          submitted_at?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          intent?: string
+          leg_id?: string | null
+          notes?: string | null
+          passengers?: number | null
+          phone?: string
+          source?: string | null
+          submitted_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

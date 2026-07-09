@@ -308,14 +308,13 @@ function LegCard({ leg, onInquire }: { leg: EmptyLeg; onInquire: (l: EmptyLeg, i
           >
             Concierge Callback
           </button>
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(`Empty leg enquiry: ${leg.fromCity} (${leg.fromIata}) → ${leg.toCity} (${leg.toIata}) on ${dateLabel} · ${ac?.name} · Ref ${leg.id}`)}`}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
+            onClick={() => onInquire(leg, "callback")}
             className="flex-1 rounded-full border border-border px-4 py-2 text-center text-[11px] uppercase tracking-[0.25em] text-muted-foreground transition-colors hover:text-primary"
           >
-            WhatsApp
-          </a>
+            WhatsApp Concierge
+          </button>
           <a
             href={`mailto:aviation@worldwaytravelsgroup.com?subject=${encodeURIComponent(`Empty leg enquiry ${leg.id}`)}&body=${encodeURIComponent(`Route: ${leg.fromCity} (${leg.fromIata}) → ${leg.toCity} (${leg.toIata})\nDate: ${dateLabel}\nAircraft: ${ac?.name}`)}`}
             className="flex-1 rounded-full border border-border px-4 py-2 text-center text-[11px] uppercase tracking-[0.25em] text-muted-foreground transition-colors hover:text-primary"

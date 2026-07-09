@@ -5,7 +5,7 @@ import { LocationAutocomplete } from "@/components/location-autocomplete";
 import { buildTrip } from "@/lib/wwl.functions";
 import { portal } from "@/lib/portal-store";
 import { MembershipUpgradeDialog } from "@/components/membership-upgrade-dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/trip-builder")({
   head: () => ({
@@ -18,8 +18,34 @@ export const Route = createFileRoute("/trip-builder")({
 });
 
 function TripBuilderPage() {
-  const [gate, setGate] = useState(!portal.hasAiAccess());
-  if (!portal.hasAiAccess()) {
+  // Membership lives in localStorage, which is unreadable during SSR.
+  // Check access inside useEffect so the initial (SSR) render never ships
+  // the paywall to paying members and cause a hydration flash.
+  const [ready, setReady] = useState(false);
+  const [hasAccess, setHasAccess] = useState(false);
+  const [gate, setGate] = useState(false);
+  useEffect(() => {
+    const ok = portal.hasAiAccess();
+    setHasAccess(ok);
+    setGate(!ok);
+    setReady(true);
+  }, []);
+
+  if (!ready) {
+    // Neutral SSR shell — no paywall, no builder — until we know membership.
+    return (
+      <PageShell>
+        <PageHero
+          eyebrow="Trip Builder"
+          title="Compose a bespoke journey."
+          subtitle="Multi-city, multi-modal — orchestrated end to end."
+          image="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2000&q=80"
+        />
+      </PageShell>
+    );
+  }
+
+  if (!hasAccess) {
     return (
       <PageShell>
         <PageHero
