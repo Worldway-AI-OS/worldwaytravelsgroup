@@ -25,20 +25,26 @@ function TransfersPage() {
       <SearchForm
         title="Transfer Search"
         fn={searchTransfers}
-        buildPayload={(f) => ({
-          pickup: f.get("pickup"),
-          dropoff: f.get("dropoff"),
-          pickup_at: f.get("pickup_at"),
-          passengers: Number(f.get("passengers") || 2),
-          vehicle_class: f.get("vehicle_class"),
-        })}
+        buildPayload={(f) => {
+          const dt = String(f.get("pickup_at") || "");
+          const [date, timeRaw] = dt.split("T");
+          const time = (timeRaw || "").slice(0, 5);
+          return {
+            pickup: f.get("pickup"),
+            dropoff: f.get("dropoff"),
+            date,
+            time: time || undefined,
+            passengers: Number(f.get("passengers") || 2),
+            vehicle: f.get("vehicle"),
+          };
+        }}
       >
         <Field label="Pickup"><input name="pickup" required placeholder="LHR Terminal 5" className={inputClass} /></Field>
         <Field label="Dropoff"><input name="dropoff" required placeholder="Claridge's" className={inputClass} /></Field>
         <Field label="Pickup Time"><input type="datetime-local" name="pickup_at" required className={inputClass} /></Field>
         <Field label="Passengers"><input type="number" min={1} defaultValue={2} name="passengers" className={inputClass} /></Field>
         <Field label="Vehicle Class">
-          <select name="vehicle_class" className={inputClass} defaultValue="luxury">
+          <select name="vehicle" className={inputClass} defaultValue="luxury">
             <option value="business">Business Saloon</option>
             <option value="luxury">Luxury Saloon</option>
             <option value="suv">Luxury SUV</option>
