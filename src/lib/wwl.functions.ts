@@ -21,6 +21,93 @@ const ENDPOINTS = {
 
 type EndpointKey = keyof typeof ENDPOINTS;
 
+// -------- Manifest discovery (cached in-process) --------
+type ManifestEndpoint = {
+  vertical?: string;
+  product?: string;
+  capability?: string;
+  path: string;
+  methods?: string[];
+};
+type Manifest = { version?: string; endpoints: ManifestEndpoint[] };
+
+const MANIFEST_TTL_MS = 24 * 60 * 60 * 1000; // daily
+let manifestCache: { at: number; version?: string; map: Partial<Record<EndpointKey, string>>; raw: Manifest } | null = null;
+
+// Map manifest entries (by product+capability or vertical) to our endpoint keys.
+const MANIFEST_MATCHERS: Record<EndpointKey, (e: ManifestEndpoint) => boolean> = {
+  flights: (e) => (e.product ?? e.vertical) === "flights" && (e.capability ?? "search") === "search",
+  hotels: (e) => (e.product ?? e.vertical) === "hotels" && (e.capability ?? "search") === "search",
+  activities: (e) => (e.product ?? e.vertical) === "activities" && (e.capability ?? "search") === "search",
+  transfers: (e) => (e.product ?? e.vertical) === "transfers" && (e.capability ?? "search") === "search",
+  buses: (e) => (e.product ?? e.vertical) === "buses" && (e.capability ?? "search") === "search",
+  privateJets: (e) => (e.product ?? e.vertical) === "private-jets" && (e.capability ?? "quote") === "quote",
+  tripBuilder: (e) => (e.product ?? e.vertical) === "trip-builder",
+  concierge: (e) => (e.product ?? e.vertical) === "concierge",
+  walletBalance: (e) => e.product === "wallet" && e.capability === "balance",
+  walletTransactions: (e) => e.product === "wallet" && e.capability === "transactions",
+  topupRazorpay: (e) => e.product === "wallet" && e.capability === "topup.razorpay.create",
+  topupPaypal: (e) => e.product === "wallet" && e.capability === "topup.paypal.create",
+  topupVerify: (e) => e.product === "wallet" && e.capability === "topup.verify",
+};
+
+function manifestPathFor(key: EndpointKey): string | null {
+  return manifestCache?.map[key] ?? null;
+}
+
+async function fetchManifest(): Promise<Manifest | null> {
+  const headers = partnerHeaders();
+  if (!headers) return null;
+  try {
+    const res = await fetch(`${BASE}/manifest`, { method: "GET", headers });
+    if (!res.ok) {
+      console.error(`Manifest fetch failed: ${res.status}`);
+      return null;
+    }
+    const json = (await res.json()) as Manifest;
+    if (!json || !Array.isArray(json.endpoints)) return null;
+    const map: Partial<Record<EndpointKey, string>> = {};
+    for (const k of Object.keys(MANIFEST_MATCHERS) as EndpointKey[]) {
+      const hit = json.endpoints.find((e) => MANIFEST_MATCHERS[k](e));
+      if (hit?.path) map[k] = hit.path;
+    }
+    const prev = manifestCache?.version;
+    if (prev && json.version && prev !== json.version) {
+      console.log(`[wwl-manifest] version changed ${prev} -> ${json.version}`);
+    } else if (!prev) {
+      console.log(`[wwl-manifest] loaded version=${json.version ?? "unknown"} endpoints=${json.endpoints.length}`);
+    }
+    manifestCache = { at: Date.now(), version: json.version, map, raw: json };
+    return json;
+  } catch (err) {
+    console.error("Manifest fetch error", err);
+    return null;
+  }
+}
+
+async function ensureManifest(): Promise<void> {
+  if (manifestCache && Date.now() - manifestCache.at < MANIFEST_TTL_MS) return;
+  await fetchManifest();
+}
+
+export const refreshPartnerManifest = createServerFn({ method: "POST" }).handler(async () => {
+  const m = await fetchManifest();
+  return {
+    ok: !!m,
+    version: m?.version ?? null,
+    endpoints: m?.endpoints?.length ?? 0,
+  };
+});
+
+export const getPartnerManifest = createServerFn({ method: "GET" }).handler(async () => {
+  await ensureManifest();
+  return {
+    version: manifestCache?.version ?? null,
+    fetchedAt: manifestCache?.at ?? null,
+    endpoints: manifestCache?.raw.endpoints ?? [],
+  };
+});
+
 type Json = null | string | number | boolean | Json[] | { [k: string]: Json };
 export type PartnerResult = {
   ok: boolean;
@@ -29,20 +116,33 @@ export type PartnerResult = {
   data?: Json;
 };
 
+function partnerHeaders(): Record<string, string> | null {
+  const apiKey = process.env.WORLDWAY_PARTNER_API_KEY ?? process.env.WWL_PARTNER_API_KEY;
+  if (!apiKey) return null;
+  const env = process.env.WORLDWAY_PARTNER_ENV ?? "production";
+  return {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    "X-Api-Key": apiKey,
+    "X-Api-Environment": env,
+    // Kept for backward compatibility with existing partner deployments.
+    Authorization: `Bearer ${apiKey}`,
+  };
+}
+
 async function callPartner(key: EndpointKey, payload: unknown): Promise<PartnerResult> {
-  const apiKey = process.env.WWL_PARTNER_API_KEY;
-  if (!apiKey) {
+  const headers = partnerHeaders();
+  if (!headers) {
     console.error("Missing partner API key configuration");
     return { ok: false, status: 500, error: "Service temporarily unavailable" };
   }
+  const path = manifestPathFor(key) ?? ENDPOINTS[key];
   try {
-    const res = await fetch(`${BASE}${ENDPOINTS[key]}`, {
+    // Warm/refresh manifest in the background so future calls pick up new paths.
+    void ensureManifest();
+    const res = await fetch(`${BASE}${path}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers,
       body: JSON.stringify(payload ?? {}),
     });
     const text = await res.text();
