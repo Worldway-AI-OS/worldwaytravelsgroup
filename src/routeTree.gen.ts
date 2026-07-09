@@ -14,10 +14,12 @@ import { Route as TripBuilderRouteImport } from './routes/trip-builder'
 import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PrivateJetsRouteImport } from './routes/private-jets'
+import { Route as PrePurchasedFlightsRouteImport } from './routes/pre-purchased-flights'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as KycRouteImport } from './routes/kyc'
 import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as FlightsRouteImport } from './routes/flights'
+import { Route as FdFlightsRouteImport } from './routes/fd-flights'
 import { Route as ConciergeRouteImport } from './routes/concierge'
 import { Route as BusesRouteImport } from './routes/buses'
 import { Route as B2cRouteImport } from './routes/b2c'
@@ -74,6 +76,11 @@ const PrivateJetsRoute = PrivateJetsRouteImport.update({
   path: '/private-jets',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrePurchasedFlightsRoute = PrePurchasedFlightsRouteImport.update({
+  id: '/pre-purchased-flights',
+  path: '/pre-purchased-flights',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MembershipRoute = MembershipRouteImport.update({
   id: '/membership',
   path: '/membership',
@@ -92,6 +99,11 @@ const HotelsRoute = HotelsRouteImport.update({
 const FlightsRoute = FlightsRouteImport.update({
   id: '/flights',
   path: '/flights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FdFlightsRoute = FdFlightsRouteImport.update({
+  id: '/fd-flights',
+  path: '/fd-flights',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConciergeRoute = ConciergeRouteImport.update({
@@ -258,10 +270,12 @@ export interface FileRoutesByFullPath {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
+  '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
+  '/pre-purchased-flights': typeof PrePurchasedFlightsRoute
   '/private-jets': typeof PrivateJetsRoute
   '/products': typeof ProductsRoute
   '/transfers': typeof TransfersRoute
@@ -296,10 +310,12 @@ export interface FileRoutesByTo {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
+  '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
+  '/pre-purchased-flights': typeof PrePurchasedFlightsRoute
   '/private-jets': typeof PrivateJetsRoute
   '/products': typeof ProductsRoute
   '/transfers': typeof TransfersRoute
@@ -338,10 +354,12 @@ export interface FileRoutesById {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
+  '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
+  '/pre-purchased-flights': typeof PrePurchasedFlightsRoute
   '/private-jets': typeof PrivateJetsRoute
   '/products': typeof ProductsRoute
   '/transfers': typeof TransfersRoute
@@ -381,10 +399,12 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
+    | '/fd-flights'
     | '/flights'
     | '/hotels'
     | '/kyc'
     | '/membership'
+    | '/pre-purchased-flights'
     | '/private-jets'
     | '/products'
     | '/transfers'
@@ -419,10 +439,12 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
+    | '/fd-flights'
     | '/flights'
     | '/hotels'
     | '/kyc'
     | '/membership'
+    | '/pre-purchased-flights'
     | '/private-jets'
     | '/products'
     | '/transfers'
@@ -460,10 +482,12 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
+    | '/fd-flights'
     | '/flights'
     | '/hotels'
     | '/kyc'
     | '/membership'
+    | '/pre-purchased-flights'
     | '/private-jets'
     | '/products'
     | '/transfers'
@@ -502,10 +526,12 @@ export interface RootRouteChildren {
   B2cRoute: typeof B2cRoute
   BusesRoute: typeof BusesRoute
   ConciergeRoute: typeof ConciergeRoute
+  FdFlightsRoute: typeof FdFlightsRoute
   FlightsRoute: typeof FlightsRoute
   HotelsRoute: typeof HotelsRoute
   KycRoute: typeof KycRoute
   MembershipRoute: typeof MembershipRoute
+  PrePurchasedFlightsRoute: typeof PrePurchasedFlightsRoute
   PrivateJetsRoute: typeof PrivateJetsRoute
   ProductsRoute: typeof ProductsRoute
   TransfersRoute: typeof TransfersRoute
@@ -551,6 +577,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateJetsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pre-purchased-flights': {
+      id: '/pre-purchased-flights'
+      path: '/pre-purchased-flights'
+      fullPath: '/pre-purchased-flights'
+      preLoaderRoute: typeof PrePurchasedFlightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/membership': {
       id: '/membership'
       path: '/membership'
@@ -577,6 +610,13 @@ declare module '@tanstack/react-router' {
       path: '/flights'
       fullPath: '/flights'
       preLoaderRoute: typeof FlightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fd-flights': {
+      id: '/fd-flights'
+      path: '/fd-flights'
+      fullPath: '/fd-flights'
+      preLoaderRoute: typeof FdFlightsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/concierge': {
@@ -864,10 +904,12 @@ const rootRouteChildren: RootRouteChildren = {
   B2cRoute: B2cRoute,
   BusesRoute: BusesRoute,
   ConciergeRoute: ConciergeRoute,
+  FdFlightsRoute: FdFlightsRoute,
   FlightsRoute: FlightsRoute,
   HotelsRoute: HotelsRoute,
   KycRoute: KycRoute,
   MembershipRoute: MembershipRoute,
+  PrePurchasedFlightsRoute: PrePurchasedFlightsRoute,
   PrivateJetsRoute: PrivateJetsRoute,
   ProductsRoute: ProductsRoute,
   TransfersRoute: TransfersRoute,
