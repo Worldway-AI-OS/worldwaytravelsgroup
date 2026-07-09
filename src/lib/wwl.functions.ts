@@ -270,13 +270,25 @@ const lookupSchema = z.object({
   limit: z.number().int().min(1).max(25).optional(),
 }).strict();
 
+export type PartnerLookupRow = {
+  type?: "airport" | "city";
+  iata?: string;
+  icao?: string;
+  airport_name?: string;
+  city?: string;
+  country?: string;
+  country_code?: string;
+  latitude?: number;
+  longitude?: number;
+};
+
 export type PartnerLookupResult = {
   ok: boolean;
   status: number;
   error?: string;
   reason?: string;
   count?: number;
-  results?: Array<Record<string, unknown>>;
+  results?: PartnerLookupRow[];
 };
 
 export const lookupPartner = createServerFn({ method: "POST" })
@@ -299,21 +311,31 @@ export const lookupPartner = createServerFn({ method: "POST" })
           reason: typeof rec.reason === "string" ? rec.reason : undefined,
         };
       }
+      const rawRows = Array.isArray(rec.results) ? (rec.results as unknown[]) : [];
+      const results: PartnerLookupRow[] = rawRows.map((r) => {
+        const o = (r && typeof r === "object") ? (r as Record<string, unknown>) : {};
+        return {
+          type: o.type === "airport" || o.type === "city" ? o.type : undefined,
+          iata: typeof o.iata === "string" ? o.iata : undefined,
+          icao: typeof o.icao === "string" ? o.icao : undefined,
+          airport_name: typeof o.airport_name === "string" ? o.airport_name : undefined,
+          city: typeof o.city === "string" ? o.city : undefined,
+          country: typeof o.country === "string" ? o.country : undefined,
+          country_code: typeof o.country_code === "string" ? o.country_code : undefined,
+          latitude: typeof o.latitude === "number" ? o.latitude : undefined,
+          longitude: typeof o.longitude === "number" ? o.longitude : undefined,
+        };
+      });
       return {
         ok: true,
         status: res.status,
         count: typeof rec.count === "number" ? rec.count : undefined,
-        results: Array.isArray(rec.results) ? (rec.results as Array<Record<string, unknown>>) : [],
+        results,
       };
     } catch (err) {
       return { ok: false, status: 0, error: err instanceof Error ? err.message : "Network error" };
     }
   });
-
-const _flightsFnPlaceholder = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => flightsSchema.parse(d))
-  .handler(({ data }) => callPartner("flights", data));
 
 /**
  * Certified hotel-payload compatibility layer.
