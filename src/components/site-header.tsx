@@ -13,7 +13,6 @@ const NAV = [
   { to: "/private-jets", label: "Private Jets" },
   { to: "/private-aviation/empty-legs", label: "Empty Legs" },
   { to: "/concierge", label: "AI Concierge" },
-  { to: "/products", label: "All Products" },
   { to: "/membership", label: "Membership" },
 ] as const;
 
