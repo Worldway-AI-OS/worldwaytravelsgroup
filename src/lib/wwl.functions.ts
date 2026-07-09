@@ -138,6 +138,8 @@ async function callPartner(key: EndpointKey, payload: unknown): Promise<PartnerR
   }
   const path = manifestPathFor(key) ?? ENDPOINTS[key];
   try {
+    // Warm/refresh manifest in the background so future calls pick up new paths.
+    void ensureManifest();
     const res = await fetch(`${BASE}${path}`, {
       method: "POST",
       headers,
