@@ -40,16 +40,23 @@ export function SiteHeader() {
             <span className="mt-1 text-[0.55rem] uppercase tracking-[0.3em] text-muted-foreground">Luxury Journeys</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-1 lg:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              activeProps={{ className: "text-primary" }}
-              className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
-            >
-              {item.label}
-            </Link>
+        <nav className="hidden items-center xl:flex">
+          {NAV.map((item, i) => (
+            <div key={item.to} className="flex items-center">
+              {i > 0 ? (
+                <span aria-hidden className="mx-1 h-3 w-px bg-border/60" />
+              ) : null}
+              <Link
+                to={item.to}
+                activeProps={{
+                  className:
+                    "text-primary after:scale-x-100 after:opacity-100",
+                }}
+                className="group relative whitespace-nowrap px-3 py-2 text-[10px] font-medium uppercase tracking-[0.22em] text-muted-foreground transition-colors duration-300 hover:text-primary after:pointer-events-none after:absolute after:bottom-0 after:left-3 after:right-3 after:h-px after:origin-center after:scale-x-0 after:bg-gradient-to-r after:from-transparent after:via-primary after:to-transparent after:opacity-0 after:transition-all after:duration-500 hover:after:scale-x-100 hover:after:opacity-100"
+              >
+                {item.label}
+              </Link>
+            </div>
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
