@@ -236,21 +236,39 @@ export const searchFlights = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => flightsSchema.parse(d))
   .handler(({ data }) => callPartner("flights", data));
 
+/**
+ * Certified hotel-payload compatibility layer.
+ *
+ * The Worldway app UI (and our Zod input schema) uses snake_case + integer
+ * `guests` / `rooms`. The upstream partner API at worldwayluxe.com expects:
+ *   - `checkIn` / `checkOut` (camelCase ISO dates)
+ *   - `rooms` as an array of `{ adults }` objects (one entry per room)
+ *
+ * Do NOT change the UI contract or the input Zod schema. If the upstream
+ * contract changes, update ONLY the mapping below and the regression tests
+ * in `src/lib/__tests__/hotels-adapter.test.ts`.
+ */
+export function toPartnerHotelPayload(data: {
+  destination: string;
+  check_in: string;
+  check_out: string;
+  guests?: number;
+  rooms?: number;
+}) {
+  const rooms = Math.max(1, data.rooms ?? 1);
+  const guests = Math.max(1, data.guests ?? 2);
+  const adultsPerRoom = Math.max(1, Math.floor(guests / rooms));
+  return {
+    destination: data.destination,
+    checkIn: data.check_in,
+    checkOut: data.check_out,
+    rooms: Array.from({ length: rooms }, () => ({ adults: adultsPerRoom })),
+  };
+}
+
 export const searchHotels = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => hotelsSchema.parse(d))
-  .handler(({ data }) => {
-    // Partner API expects camelCase + rooms as an array of { adults }.
-    const rooms = Math.max(1, data.rooms ?? 1);
-    const guests = Math.max(1, data.guests ?? 2);
-    const adultsPerRoom = Math.max(1, Math.floor(guests / rooms));
-    const payload = {
-      destination: data.destination,
-      checkIn: data.check_in,
-      checkOut: data.check_out,
-      rooms: Array.from({ length: rooms }, () => ({ adults: adultsPerRoom })),
-    };
-    return callPartner("hotels", payload);
-  });
+  .handler(({ data }) => callPartner("hotels", toPartnerHotelPayload(data)));
 
 export const searchActivities = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => activitiesSchema.parse(d))
