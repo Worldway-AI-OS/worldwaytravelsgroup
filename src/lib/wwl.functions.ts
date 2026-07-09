@@ -238,7 +238,19 @@ export const searchFlights = createServerFn({ method: "POST" })
 
 export const searchHotels = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => hotelsSchema.parse(d))
-  .handler(({ data }) => callPartner("hotels", data));
+  .handler(({ data }) => {
+    // Partner API expects camelCase + rooms as an array of { adults }.
+    const rooms = Math.max(1, data.rooms ?? 1);
+    const guests = Math.max(1, data.guests ?? 2);
+    const adultsPerRoom = Math.max(1, Math.floor(guests / rooms));
+    const payload = {
+      destination: data.destination,
+      checkIn: data.check_in,
+      checkOut: data.check_out,
+      rooms: Array.from({ length: rooms }, () => ({ adults: adultsPerRoom })),
+    };
+    return callPartner("hotels", payload);
+  });
 
 export const searchActivities = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => activitiesSchema.parse(d))
