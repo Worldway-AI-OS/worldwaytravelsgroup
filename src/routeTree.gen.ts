@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as TripBuilderRouteImport } from './routes/trip-builder'
 import { Route as TransfersRouteImport } from './routes/transfers'
+import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PrivateJetsRouteImport } from './routes/private-jets'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as KycRouteImport } from './routes/kyc'
@@ -61,6 +62,11 @@ const TripBuilderRoute = TripBuilderRouteImport.update({
 const TransfersRoute = TransfersRouteImport.update({
   id: '/transfers',
   path: '/transfers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsRoute = ProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivateJetsRoute = PrivateJetsRouteImport.update({
@@ -257,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
   '/private-jets': typeof PrivateJetsRoute
+  '/products': typeof ProductsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
   '/wallet': typeof WalletRoute
@@ -294,6 +301,7 @@ export interface FileRoutesByTo {
   '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
   '/private-jets': typeof PrivateJetsRoute
+  '/products': typeof ProductsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
   '/wallet': typeof WalletRoute
@@ -335,6 +343,7 @@ export interface FileRoutesById {
   '/kyc': typeof KycRoute
   '/membership': typeof MembershipRoute
   '/private-jets': typeof PrivateJetsRoute
+  '/products': typeof ProductsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
   '/wallet': typeof WalletRoute
@@ -377,6 +386,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/membership'
     | '/private-jets'
+    | '/products'
     | '/transfers'
     | '/trip-builder'
     | '/wallet'
@@ -414,6 +424,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/membership'
     | '/private-jets'
+    | '/products'
     | '/transfers'
     | '/trip-builder'
     | '/wallet'
@@ -454,6 +465,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/membership'
     | '/private-jets'
+    | '/products'
     | '/transfers'
     | '/trip-builder'
     | '/wallet'
@@ -495,6 +507,7 @@ export interface RootRouteChildren {
   KycRoute: typeof KycRoute
   MembershipRoute: typeof MembershipRoute
   PrivateJetsRoute: typeof PrivateJetsRoute
+  ProductsRoute: typeof ProductsRoute
   TransfersRoute: typeof TransfersRoute
   TripBuilderRoute: typeof TripBuilderRoute
   WalletRoute: typeof WalletRoute
@@ -522,6 +535,13 @@ declare module '@tanstack/react-router' {
       path: '/transfers'
       fullPath: '/transfers'
       preLoaderRoute: typeof TransfersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products': {
+      id: '/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/private-jets': {
@@ -849,6 +869,7 @@ const rootRouteChildren: RootRouteChildren = {
   KycRoute: KycRoute,
   MembershipRoute: MembershipRoute,
   PrivateJetsRoute: PrivateJetsRoute,
+  ProductsRoute: ProductsRoute,
   TransfersRoute: TransfersRoute,
   TripBuilderRoute: TripBuilderRoute,
   WalletRoute: WalletRoute,
