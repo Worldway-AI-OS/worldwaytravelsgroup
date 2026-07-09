@@ -1,5 +1,30 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+// -------- Auth helpers (server-side) --------
+// Every partner-cost endpoint below is gated by requireSupabaseAuth. Wallet
+// endpoints additionally enforce that the `clientEmail` in the request
+// matches the caller's own verified email (or the caller is an admin /
+// super_admin). This prevents cross-account wallet access reported by the
+// security scanner (server_fns_no_auth).
+type AuthCtx = { userId: string; claims: { email?: string | null } & Record<string, unknown>; supabase: {
+  rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+} };
+
+async function isAdmin(ctx: AuthCtx): Promise<boolean> {
+  const admin = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
+  if (admin.data === true) return true;
+  const su = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "super_admin" });
+  return su.data === true;
+}
+
+async function assertWalletOwner(ctx: AuthCtx, clientEmail: string): Promise<void> {
+  const callerEmail = (ctx.claims.email ?? "").toLowerCase();
+  if (callerEmail && callerEmail === clientEmail.toLowerCase()) return;
+  if (await isAdmin(ctx)) return;
+  throw new Error("Forbidden: wallet does not belong to the signed-in user");
+}
 
 const BASE = "https://worldwayluxe.com/api/public/partner";
 
@@ -233,6 +258,7 @@ const conciergeSchema = z.object({
 }).strict();
 
 export const searchFlights = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => flightsSchema.parse(d))
   .handler(({ data }) => callPartner("flights", data));
 
@@ -267,30 +293,37 @@ export function toPartnerHotelPayload(data: {
 }
 
 export const searchHotels = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => hotelsSchema.parse(d))
   .handler(({ data }) => callPartner("hotels", toPartnerHotelPayload(data)));
 
 export const searchActivities = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => activitiesSchema.parse(d))
   .handler(({ data }) => callPartner("activities", data));
 
 export const searchTransfers = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => transfersSchema.parse(d))
   .handler(({ data }) => callPartner("transfers", data));
 
 export const buildTrip = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => tripBuilderSchema.parse(d))
   .handler(({ data }) => callPartner("tripBuilder", data));
 
 export const searchBuses = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => busesSchema.parse(d))
   .handler(({ data }) => callPartner("buses", data));
 
 export const quotePrivateJet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => privateJetsSchema.parse(d))
   .handler(({ data }) => callPartner("privateJets", data));
 
 export const conciergeChat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => conciergeSchema.parse(d))
   .handler(({ data }) => callPartner("concierge", data));
 
@@ -323,21 +356,32 @@ const topupSchema = z
 const clientIdSchema = z.object({ clientEmail: z.string().email().max(255) });
 
 export const walletBalance = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => clientIdSchema.parse(d))
-  .handler(({ data }) => callPartner("walletBalance", data));
+  .handler(async ({ data, context }) => {
+    await assertWalletOwner(context as unknown as AuthCtx, data.clientEmail);
+    return callPartner("walletBalance", data);
+  });
 
 export const walletTransactions = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => clientIdSchema.extend({ limit: z.number().int().min(1).max(100).optional() }).parse(d))
-  .handler(({ data }) => callPartner("walletTransactions", data));
+  .handler(async ({ data, context }) => {
+    await assertWalletOwner(context as unknown as AuthCtx, data.clientEmail);
+    return callPartner("walletTransactions", data);
+  });
 
 export const createTopup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => topupSchema.parse(d))
-  .handler(({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertWalletOwner(context as unknown as AuthCtx, data.clientEmail);
     const key = data.method === "razorpay" ? "topupRazorpay" : "topupPaypal";
     return callPartner(key, data);
   });
 
 export const verifyTopup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
     z.object({
       method: z.enum(["razorpay", "paypal"]),
@@ -345,7 +389,10 @@ export const verifyTopup = createServerFn({ method: "POST" })
       clientEmail: z.string().email().max(255),
     }).parse(d),
   )
-  .handler(({ data }) => callPartner("topupVerify", data));
+  .handler(async ({ data, context }) => {
+    await assertWalletOwner(context as unknown as AuthCtx, data.clientEmail);
+    return callPartner("topupVerify", data);
+  });
 
 // -------------------------------------------------------------------------
 // Product registry (config-driven).
