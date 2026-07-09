@@ -280,3 +280,31 @@ export const searchVillas = makeDormantFn("villas");
 export const quoteYacht = makeDormantFn("yachts");
 export const applyVisa = makeDormantFn("visa");
 export const quoteInsurance = makeDormantFn("insurance");
+
+/**
+ * Registry integrity check. Throws if the registry drifts (duplicate keys,
+ * live product missing an endpoint, dormant product with a bound endpoint,
+ * live product route not starting with "/"). Safe to call at boot.
+ */
+export function validateProductRegistry(): {
+  total: number;
+  live: number;
+  dormant: number;
+} {
+  const keys = new Set<string>();
+  for (const p of PRODUCT_REGISTRY) {
+    if (keys.has(p.key)) throw new Error(`Duplicate product key: ${p.key}`);
+    keys.add(p.key);
+    if (p.status === "live") {
+      if (!p.endpoint) throw new Error(`Live product "${p.key}" is missing endpoint`);
+      if (!p.route || !p.route.startsWith("/")) throw new Error(`Live product "${p.key}" has invalid route`);
+    } else {
+      if (p.endpoint) throw new Error(`Dormant product "${p.key}" must not declare an endpoint`);
+    }
+  }
+  return {
+    total: PRODUCT_REGISTRY.length,
+    live: PRODUCT_REGISTRY.filter((p) => p.status === "live").length,
+    dormant: PRODUCT_REGISTRY.filter((p) => p.status === "dormant").length,
+  };
+}
