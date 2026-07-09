@@ -5,6 +5,7 @@ import { inputClass } from "@/components/search-form";
 import { conciergeChat } from "@/lib/wwl.functions";
 import { portal } from "@/lib/portal-store";
 import { MembershipUpgradeDialog } from "@/components/membership-upgrade-dialog";
+import { LocationAutocomplete } from "@/components/location-autocomplete";
 
 export const Route = createFileRoute("/concierge")({
   head: () => ({
@@ -104,6 +105,20 @@ function ConciergePage() {
               Send
             </button>
           </form>
+          <div className="mt-3">
+            <LocationAutocomplete
+              name="concierge_location"
+              kind="locations"
+              label="Add location context (optional)"
+              placeholder="Search a city or airport…"
+              onSelect={(row) => {
+                const label = row.iata
+                  ? `${row.iata}${row.city ? ` (${row.city})` : ""}`
+                  : [row.city, row.country].filter(Boolean).join(", ");
+                setInput((v) => (v ? `${v} — ${label}` : `Regarding ${label}: `));
+              }}
+            />
+          </div>
         </div>
       </section>
       <div className="h-24" />
