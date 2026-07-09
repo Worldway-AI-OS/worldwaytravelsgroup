@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero } from "@/components/search-shell";
 import { SearchForm, Field, inputClass } from "@/components/search-form";
+import { LocationAutocomplete } from "@/components/location-autocomplete";
 import { buildTrip } from "@/lib/wwl.functions";
 import { portal } from "@/lib/portal-store";
 import { MembershipUpgradeDialog } from "@/components/membership-upgrade-dialog";
@@ -66,7 +67,7 @@ function TripBuilderPage() {
           };
         }}
       >
-        <Field label="Starting City"><input name="origin" required placeholder="New York" className={inputClass} /></Field>
+        <Field label="Starting City"><LocationAutocomplete name="origin" kind="locations" required placeholder="New York, Paris…" /></Field>
         <Field label="Destinations (comma separated)"><input name="destinations" required placeholder="Paris, Amalfi, Marrakech" className={inputClass} /></Field>
         <Field label="Start"><input type="date" name="start_date" required className={inputClass} /></Field>
         <Field label="End"><input type="date" name="end_date" required className={inputClass} /></Field>

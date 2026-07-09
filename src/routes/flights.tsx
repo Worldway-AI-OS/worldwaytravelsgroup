@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero } from "@/components/search-shell";
 import { SearchForm, Field, inputClass } from "@/components/search-form";
 import { searchFlights } from "@/lib/wwl.functions";
+import { LocationAutocomplete } from "@/components/location-autocomplete";
 
 export const Route = createFileRoute("/flights")({
   head: () => ({
@@ -34,8 +35,8 @@ function FlightsPage() {
           cabin: f.get("cabin"),
         })}
       >
-        <Field label="From"><input name="origin" required placeholder="JFK" className={inputClass} /></Field>
-        <Field label="To"><input name="destination" required placeholder="LHR" className={inputClass} /></Field>
+        <Field label="From"><LocationAutocomplete name="origin" kind="airports" required placeholder="JFK, London Heathrow…" /></Field>
+        <Field label="To"><LocationAutocomplete name="destination" kind="airports" required placeholder="LHR, Paris CDG…" /></Field>
         <Field label="Departure"><input type="date" name="depart_date" required className={inputClass} /></Field>
         <Field label="Return"><input type="date" name="return_date" className={inputClass} /></Field>
         <Field label="Passengers"><input type="number" min={1} defaultValue={1} name="passengers" className={inputClass} /></Field>

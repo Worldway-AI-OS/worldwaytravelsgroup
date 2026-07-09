@@ -262,6 +262,81 @@ export const searchFlights = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => flightsSchema.parse(d))
   .handler(({ data }) => callPartner("flights", data));
 
+// -------- Partner Lookups (autocomplete) --------
+// Proxied through the server so the partner API key never reaches the browser.
+const lookupSchema = z.object({
+  kind: z.enum(["airports", "cities", "locations"]),
+  query: z.string().trim().min(1).max(120),
+  limit: z.number().int().min(1).max(25).optional(),
+}).strict();
+
+export type PartnerLookupRow = {
+  type?: "airport" | "city";
+  iata?: string;
+  icao?: string;
+  airport_name?: string;
+  city?: string;
+  country?: string;
+  country_code?: string;
+  latitude?: number;
+  longitude?: number;
+};
+
+export type PartnerLookupResult = {
+  ok: boolean;
+  status: number;
+  error?: string;
+  reason?: string;
+  count?: number;
+  results?: PartnerLookupRow[];
+};
+
+export const lookupPartner = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => lookupSchema.parse(d))
+  .handler(async ({ data }): Promise<PartnerLookupResult> => {
+    const headers = partnerHeaders();
+    if (!headers) return { ok: false, status: 500, error: "Service temporarily unavailable" };
+    const body = JSON.stringify({ query: data.query, limit: data.limit ?? 10 });
+    try {
+      const res = await fetch(`${BASE}/lookups/${data.kind}`, { method: "POST", headers, body });
+      const text = await res.text();
+      let json: unknown = null;
+      try { json = text ? JSON.parse(text) : null; } catch { /* ignore */ }
+      const rec = (json && typeof json === "object") ? (json as Record<string, unknown>) : {};
+      if (!res.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          error: typeof rec.error === "string" ? rec.error : `Lookup failed (${res.status})`,
+          reason: typeof rec.reason === "string" ? rec.reason : undefined,
+        };
+      }
+      const rawRows = Array.isArray(rec.results) ? (rec.results as unknown[]) : [];
+      const results: PartnerLookupRow[] = rawRows.map((r) => {
+        const o = (r && typeof r === "object") ? (r as Record<string, unknown>) : {};
+        return {
+          type: o.type === "airport" || o.type === "city" ? o.type : undefined,
+          iata: typeof o.iata === "string" ? o.iata : undefined,
+          icao: typeof o.icao === "string" ? o.icao : undefined,
+          airport_name: typeof o.airport_name === "string" ? o.airport_name : undefined,
+          city: typeof o.city === "string" ? o.city : undefined,
+          country: typeof o.country === "string" ? o.country : undefined,
+          country_code: typeof o.country_code === "string" ? o.country_code : undefined,
+          latitude: typeof o.latitude === "number" ? o.latitude : undefined,
+          longitude: typeof o.longitude === "number" ? o.longitude : undefined,
+        };
+      });
+      return {
+        ok: true,
+        status: res.status,
+        count: typeof rec.count === "number" ? rec.count : undefined,
+        results,
+      };
+    } catch (err) {
+      return { ok: false, status: 0, error: err instanceof Error ? err.message : "Network error" };
+    }
+  });
+
 /**
  * Certified hotel-payload compatibility layer.
  *
