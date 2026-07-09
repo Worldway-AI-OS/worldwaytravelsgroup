@@ -216,3 +216,67 @@ export const verifyTopup = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(({ data }) => callPartner("topupVerify", data));
+
+// -------------------------------------------------------------------------
+// Product registry (config-driven).
+// Live products above are unchanged. Dormant products below share the same
+// partner client, auth, headers, and error handling, but their upstream
+// endpoints have NOT been confirmed by the provider yet — they respond 501
+// until an endpoint is registered. Do NOT hardcode a guessed path here.
+// -------------------------------------------------------------------------
+
+export type ProductStatus = "live" | "dormant";
+export type ProductDef = {
+  key: string;
+  label: string;
+  category: "travel" | "aviation" | "ground" | "planning" | "concierge" | "wallet";
+  status: ProductStatus;
+  route?: string; // in-app route when a UI exists
+  endpoint?: string; // partner endpoint path (verified live products only)
+  note?: string;
+};
+
+export const PRODUCT_REGISTRY: ReadonlyArray<ProductDef> = [
+  // ---- Verified live (mapped to existing server functions) ----
+  { key: "flights", label: "Flights", category: "travel", status: "live", route: "/flights", endpoint: ENDPOINTS.flights },
+  { key: "hotels", label: "Hotels", category: "travel", status: "live", route: "/hotels", endpoint: ENDPOINTS.hotels },
+  { key: "activities", label: "Activities & Experiences", category: "travel", status: "live", route: "/activities", endpoint: ENDPOINTS.activities },
+  { key: "transfers", label: "Airport & City Transfers", category: "ground", status: "live", route: "/transfers", endpoint: ENDPOINTS.transfers },
+  { key: "buses", label: "Buses", category: "ground", status: "live", route: "/buses", endpoint: ENDPOINTS.buses },
+  { key: "privateJets", label: "Private Jets", category: "aviation", status: "live", route: "/private-jets", endpoint: ENDPOINTS.privateJets },
+  { key: "tripBuilder", label: "Trip Builder", category: "planning", status: "live", route: "/trip-builder", endpoint: ENDPOINTS.tripBuilder },
+  { key: "concierge", label: "AI Concierge", category: "concierge", status: "live", route: "/concierge", endpoint: ENDPOINTS.concierge },
+  // ---- Dormant — awaiting official partner endpoint confirmation ----
+  // TODO(partner): confirm endpoint path & payload schema before flipping to "live".
+  { key: "cruises", label: "Cruises", category: "travel", status: "dormant", note: "Awaiting /cruises/search confirmation" },
+  { key: "rail", label: "Rail", category: "ground", status: "dormant", note: "Awaiting /rail/search confirmation" },
+  { key: "carRental", label: "Car Rental", category: "ground", status: "dormant", note: "Awaiting /car-rental/search confirmation" },
+  { key: "villas", label: "Luxury Villas", category: "travel", status: "dormant", note: "Awaiting /villas/search confirmation" },
+  { key: "yachts", label: "Yacht Charters", category: "aviation", status: "dormant", note: "Awaiting /yachts/quote confirmation" },
+  { key: "visa", label: "Visa Assistance", category: "planning", status: "dormant", note: "Awaiting /visa/apply confirmation" },
+  { key: "insurance", label: "Travel Insurance", category: "planning", status: "dormant", note: "Awaiting /insurance/quote confirmation" },
+];
+
+/**
+ * Dormant server function factory.
+ * Reuses PartnerResult contract so UI code treats these identically to live
+ * products. Returns 501 until the upstream endpoint is confirmed by the
+ * provider and wired into ENDPOINTS.
+ */
+function makeDormantFn(productKey: string) {
+  return createServerFn({ method: "POST" })
+    .inputValidator((d: unknown) => (d ?? {}) as Record<string, unknown>)
+    .handler(async (): Promise<PartnerResult> => ({
+      ok: false,
+      status: 501,
+      error: `Product "${productKey}" is coming soon — awaiting official partner API confirmation.`,
+    }));
+}
+
+export const searchCruises = makeDormantFn("cruises");
+export const searchRail = makeDormantFn("rail");
+export const searchCarRental = makeDormantFn("carRental");
+export const searchVillas = makeDormantFn("villas");
+export const quoteYacht = makeDormantFn("yachts");
+export const applyVisa = makeDormantFn("visa");
+export const quoteInsurance = makeDormantFn("insurance");
