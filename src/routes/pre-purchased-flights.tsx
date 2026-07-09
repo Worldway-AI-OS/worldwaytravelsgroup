@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero } from "@/components/search-shell";
 
-export const Route = createFileRoute("/flights/pre-purchased")({
+export const Route = createFileRoute("/pre-purchased-flights")({
   head: () => ({
     meta: [
       { title: "Pre-Purchased Flights — Worldway Travels Group" },
