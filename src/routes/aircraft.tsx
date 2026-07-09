@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageShell, PageHero } from "@/components/search-shell";
-import { AIRCRAFT, CATEGORIES } from "@/lib/empty-legs-data";
+import { AIRCRAFT, AIRCRAFT_IMAGE_FALLBACK, CATEGORIES } from "@/lib/empty-legs-data";
 
 export const Route = createFileRoute("/aircraft")({
   head: () => ({
@@ -55,7 +55,16 @@ function AircraftCatalogue() {
           {list.map((a) => (
             <article key={a.slug} className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/70">
               <div className="aspect-[16/10] overflow-hidden">
-                <img src={a.image} alt={a.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img
+                  src={a.image}
+                  alt={a.name}
+                  loading="lazy"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (img.src !== AIRCRAFT_IMAGE_FALLBACK) img.src = AIRCRAFT_IMAGE_FALLBACK;
+                  }}
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
               </div>
               <div className="flex flex-1 flex-col p-5">
                 <div className="text-[10px] uppercase tracking-[0.3em] text-primary">{a.category}</div>
