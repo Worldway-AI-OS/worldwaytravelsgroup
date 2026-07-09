@@ -210,7 +210,7 @@ function WalletPage() {
       const ref = d.reference || d.orderId;
       if (ref) ledger.update(entry.id, { gatewayTxnId: ref });
       if (url) { window.open(url, "_blank", "noopener,noreferrer"); setMsg(`Top-up started via ${method === "razorpay" ? "Razorpay" : "PayPal"}. Complete payment in the new tab.`); }
-      else setMsg("Top-up requested. It will appear once confirmed by worldwayluxe.com.");
+      else setMsg("Top-up requested. It will appear once confirmed by the payment gateway.");
       // Simulated settlement for the local ledger view.
       setTimeout(() => {
         ledger.update(entry.id, { status: "succeeded", settledAt: new Date().toISOString() });
@@ -255,7 +255,7 @@ function WalletPage() {
               <Sparkles className="h-3.5 w-3.5" /> Enterprise multi-currency wallet
             </div>
             <h1 className="mt-2 font-serif text-5xl text-primary">Wallet</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Full ledger, refunds, analytics, and smart top-ups. Funds sync with your worldwayluxe.com account.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Full ledger, refunds, analytics, and smart top-ups.</p>
           </div>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-4 py-2 text-xs uppercase tracking-widest text-muted-foreground">
