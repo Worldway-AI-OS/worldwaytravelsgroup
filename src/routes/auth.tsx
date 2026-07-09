@@ -1,11 +1,14 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { portal, type Role } from "@/lib/portal-store";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -17,25 +20,15 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-function SocialRow({ onPick }: { onPick: (p: "google" | "apple" | "facebook") => void }) {
-  return (
-    <div className="grid grid-cols-3 gap-2">
-      {(["google", "apple", "facebook"] as const).map((p) => (
-        <Button key={p} type="button" variant="outline" onClick={() => onPick(p)} className="capitalize">
-          {p}
-        </Button>
-      ))}
-    </div>
-  );
-}
-
 function AuthPage() {
   const nav = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [role, setRole] = useState<Role>("b2c");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   function routeFor(r: Role) {
     if (r === "super_admin") return "/admin/super";
@@ -45,23 +38,61 @@ function AuthPage() {
     return "/b2c";
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  // If already signed in, redirect based on role once hydration lands.
+  useEffect(() => {
+    const unsub = portal.subscribe(() => {
+      const s = portal.session();
+      if (s) nav({ to: routeFor(s.role) });
+    });
+    const s = portal.session();
+    if (s) nav({ to: routeFor(s.role) });
+    return unsub;
+  }, [nav]);
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
-    if (mode === "signin") {
-      const u = portal.signIn(email);
-      if (!u) { setErr("No account found. Try one of the demo emails or sign up."); return; }
-      nav({ to: routeFor(u.role) });
-    } else {
-      const u = portal.signUp({ email, name: name || email.split("@")[0], role });
-      nav({ to: routeFor(u.role) });
+    setBusy(true);
+    try {
+      if (mode === "signin") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      } else {
+        const requestedRole: Role = role === "super_admin" || role === "admin" ? "b2c" : role;
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: {
+              full_name: name || email.split("@")[0],
+              requested_role: requestedRole,
+            },
+          },
+        });
+        if (error) throw error;
+        toast.success("Account created — you're signed in.");
+      }
+    } catch (e: any) {
+      setErr(e?.message ?? "Something went wrong.");
+    } finally {
+      setBusy(false);
     }
   }
 
-  function social(p: "google" | "apple" | "facebook") {
-    const em = email || `${p}.demo@worldwaytravelsgroup.com`;
-    const u = portal.signUp({ email: em, name: name || `${p} user`, role, provider: p });
-    nav({ to: routeFor(u.role) });
+  async function signInGoogle() {
+    setErr(null);
+    setBusy(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) throw result.error;
+      // if redirected: browser navigates away
+    } catch (e: any) {
+      setErr(e?.message ?? "Google sign-in failed.");
+      setBusy(false);
+    }
   }
 
   return (
@@ -70,7 +101,7 @@ function AuthPage() {
       <main className="mx-auto max-w-md px-6 py-16">
         <h1 className="font-serif text-4xl text-primary">{mode === "signin" ? "Sign in" : "Create account"}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Demo portal — data persists in your browser only.
+          Secure sign-in powered by Lovable Cloud. The first person to sign up becomes Super Admin.
         </p>
 
         <div className="mt-6 flex gap-2 rounded-full border border-border/60 p-1">
@@ -99,6 +130,7 @@ function AuthPage() {
                     </button>
                   ))}
                 </div>
+                <p className="mt-1 text-xs text-muted-foreground">Admin & Super Admin roles can only be granted by an existing Super Admin.</p>
               </div>
             </>
           )}
@@ -108,16 +140,20 @@ function AuthPage() {
           </div>
           <div>
             <Label>Password</Label>
-            <Input type="password" placeholder="•••••••• (demo — any value)" />
+            <Input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
           </div>
           {err && <p className="text-sm text-destructive">{err}</p>}
-          <Button type="submit" className="w-full">{mode === "signin" ? "Sign in" : "Create account"}</Button>
+          <Button type="submit" className="w-full" disabled={busy}>
+            {busy ? "Working…" : mode === "signin" ? "Sign in" : "Create account"}
+          </Button>
         </form>
 
         <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
           <div className="h-px flex-1 bg-border/60" /> or continue with <div className="h-px flex-1 bg-border/60" />
         </div>
-        <SocialRow onPick={social} />
+        <Button type="button" variant="outline" className="w-full" onClick={signInGoogle} disabled={busy}>
+          Continue with Google
+        </Button>
 
         <div className="mt-8 text-xs text-muted-foreground">
           <Link to="/" className="text-primary">← Back home</Link>
