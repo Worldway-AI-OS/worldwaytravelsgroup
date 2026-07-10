@@ -1,8 +1,12 @@
+import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { PageShell, PageHero } from "@/components/search-shell";
-import { SearchForm, Field, inputClass } from "@/components/search-form";
-import { searchHotels } from "@/lib/wwl.functions";
+import { PageShell, PageHero, SearchCard, Field } from "@/components/search-shell";
+import { inputClass } from "@/components/search-form";
 import { LocationAutocomplete } from "@/components/location-autocomplete";
+import { HotelResults } from "@/components/hotel-results";
+import { searchHotels } from "@/lib/wwl.functions";
+import { portal } from "@/lib/portal-store";
+import { MembershipUpgradeDialog } from "@/components/membership-upgrade-dialog";
 
 export const Route = createFileRoute("/hotels")({
   head: () => ({
@@ -15,6 +19,33 @@ export const Route = createFileRoute("/hotels")({
 });
 
 function HotelsPage() {
+  const [destination, setDestination] = useState("");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [guests, setGuests] = useState(2);
+  const [rooms, setRooms] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<unknown>(null);
+  const [gate, setGate] = useState(false);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!destination) { setError("Please choose a destination."); return; }
+    if (!portal.canSearch()) { setGate(true); return; }
+    portal.recordSearch();
+    setLoading(true); setError(null); setData(null);
+    try {
+      const res = await searchHotels({ data: { destination, check_in: checkIn, check_out: checkOut, guests, rooms } });
+      if (!res.ok) setError(res.error ?? "Request failed");
+      else setData(res.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unexpected error");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <PageShell>
       <PageHero
@@ -23,23 +54,33 @@ function HotelsPage() {
         subtitle="Curated palaces, villas, and design hotels around the world."
         image="https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=2000&q=80"
       />
-      <SearchForm
-        title="Hotel Search"
-        fn={searchHotels}
-        buildPayload={(f) => ({
-          destination: f.get("destination"),
-          check_in: f.get("check_in"),
-          check_out: f.get("check_out"),
-          guests: Number(f.get("guests") || 2),
-          rooms: Number(f.get("rooms") || 1),
-        })}
-      >
-        <Field label="Destination"><LocationAutocomplete name="destination" kind="cities" required placeholder="Positano, Kyoto…" /></Field>
-        <Field label="Check In"><input type="date" name="check_in" required className={inputClass} /></Field>
-        <Field label="Check Out"><input type="date" name="check_out" required className={inputClass} /></Field>
-        <Field label="Guests"><input type="number" min={1} defaultValue={2} name="guests" className={inputClass} /></Field>
-        <Field label="Rooms"><input type="number" min={1} defaultValue={1} name="rooms" className={inputClass} /></Field>
-      </SearchForm>
+      <SearchCard title="Hotel Search">
+        <form onSubmit={onSubmit} className="space-y-5">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+            <Field label="Destination">
+              <LocationAutocomplete
+                name="destination_visible"
+                kind="cities"
+                required
+                placeholder="Dubai, Positano, Kyoto…"
+                onSelect={(r) => setDestination(r.city ?? r.airport_name ?? "")}
+              />
+            </Field>
+            <Field label="Check In"><input type="date" required value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className={inputClass} /></Field>
+            <Field label="Check Out"><input type="date" required value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className={inputClass} /></Field>
+            <Field label="Guests"><input type="number" min={1} max={20} value={guests} onChange={(e) => setGuests(Number(e.target.value) || 1)} className={inputClass} /></Field>
+            <Field label="Rooms"><input type="number" min={1} max={10} value={rooms} onChange={(e) => setRooms(Number(e.target.value) || 1)} className={inputClass} /></Field>
+          </div>
+          <div className="flex justify-end">
+            <button type="submit" disabled={loading}
+              className="rounded-full bg-primary px-8 py-3 text-xs uppercase tracking-[0.3em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60">
+              {loading ? "Searching…" : "Search Hotels"}
+            </button>
+          </div>
+        </form>
+      </SearchCard>
+      <HotelResults loading={loading} error={error} data={data} />
+      <MembershipUpgradeDialog open={gate} onOpenChange={setGate} reason="search" />
     </PageShell>
   );
 }
