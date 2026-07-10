@@ -1,5 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { PageShell, PageHero } from "@/components/search-shell";
 import { inputClass } from "@/components/search-form";
 import { conciergeChat } from "@/lib/wwl.functions";
@@ -40,6 +42,21 @@ function ConciergePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gate, setGate] = useState(false);
+  const sessionId = useMemo(() => `wtg-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`, []);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, loading]);
+  useEffect(() => { inputRef.current?.focus(); }, []);
+
+  const SUGGESTIONS = [
+    "Plan a 5-day romantic escape to the Amalfi coast in September",
+    "Private jet options from Delhi to the Maldives next weekend",
+    "Best time and villa for a family safari in Kenya",
+    "Curate a Michelin dining itinerary in Tokyo for 3 nights",
+  ];
 
   async function send(e: FormEvent) {
     e.preventDefault();
@@ -52,13 +69,14 @@ function ConciergePage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await conciergeChat({ data: { message: text } });
+      const res = await conciergeChat({ data: { message: text, session_id: sessionId } });
       if (!res.ok) setError(res.error ?? "Request failed");
       else setMessages([...next, { role: "assistant", content: extractReply(res.data) || "…" }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error");
     } finally {
       setLoading(false);
+      inputRef.current?.focus();
     }
   }
 
@@ -73,25 +91,52 @@ function ConciergePage() {
       <section className="mx-auto -mt-16 max-w-3xl px-6">
         <div className="rounded-2xl border border-border/60 bg-card/80 p-6 shadow-2xl backdrop-blur-xl">
           <div className="mb-4 text-xs uppercase tracking-[0.3em] text-primary">Conversation</div>
-          <div className="max-h-[520px] space-y-4 overflow-y-auto pr-2">
+          <div ref={scrollRef} className="max-h-[520px] space-y-4 overflow-y-auto pr-2">
             {messages.map((m, i) => (
               <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
                 <div
                   className={
                     m.role === "user"
                       ? "max-w-[80%] rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-sm text-primary-foreground"
-                      : "max-w-[80%] rounded-2xl rounded-bl-sm border border-border/60 bg-background/60 px-4 py-3 text-sm text-foreground"
+                      : "max-w-[85%] rounded-2xl rounded-bl-sm border border-border/60 bg-background/60 px-4 py-3 text-sm text-foreground"
                   }
                 >
-                  {m.content}
+                  {m.role === "assistant" ? (
+                    <div className="prose prose-sm prose-invert max-w-none prose-headings:font-serif prose-headings:text-foreground prose-p:my-2 prose-li:my-0.5 prose-a:text-primary prose-strong:text-foreground">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                    </div>
+                  ) : (
+                    m.content
+                  )}
                 </div>
               </div>
             ))}
-            {loading ? <div className="text-xs text-muted-foreground">Concierge is composing…</div> : null}
+            {loading ? (
+              <div className="flex justify-start">
+                <div className="rounded-2xl rounded-bl-sm border border-border/60 bg-background/60 px-4 py-3 text-sm text-muted-foreground">
+                  <span className="inline-flex gap-1">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" />
+                  </span>
+                </div>
+              </div>
+            ) : null}
             {error ? <div className="text-xs text-destructive">{error}</div> : null}
           </div>
+          {messages.length <= 1 ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button key={s} type="button" onClick={() => setInput(s)}
+                  className="rounded-full border border-border/60 bg-background/40 px-3 py-1.5 text-[11px] text-muted-foreground transition hover:border-primary/60 hover:text-foreground">
+                  {s}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <form onSubmit={send} className="mt-5 flex gap-2">
             <input
+              ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="A quiet villa on the Amalfi coast, next August…"
