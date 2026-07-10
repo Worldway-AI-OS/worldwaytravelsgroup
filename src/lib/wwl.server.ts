@@ -3,9 +3,9 @@
 // (tss-serverfn-split) doesn't strip handler-referenced siblings.
 // See knowledge: tanstack-serverfn-splitting.
 
-import { toPartnerHotelPayload } from "./wwl-adapters";
+import { toPartnerHotelPayload, toPartnerFlightPayload } from "./wwl-adapters";
 
-export { toPartnerHotelPayload };
+export { toPartnerHotelPayload, toPartnerFlightPayload };
 
 export const BASE = "https://worldwayluxe.com/api/public/partner";
 

@@ -44,13 +44,23 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date");
 const shortStr = (max = 120) => z.string().trim().min(1).max(max);
 
 const flightsSchema = z.object({
-  origin: shortStr(10),
-  destination: shortStr(10),
-  depart_date: isoDate,
+  origin: shortStr(10).optional(),
+  destination: shortStr(10).optional(),
+  depart_date: isoDate.optional(),
   return_date: isoDate.optional(),
+  legs: z.array(z.object({
+    origin: shortStr(10),
+    destination: shortStr(10),
+    date: isoDate,
+    preferredTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  })).min(1).max(6).optional(),
+  trip_type: z.enum(["one_way", "round_trip", "multi_city"]).optional(),
   passengers: z.number().int().min(1).max(9).optional(),
   cabin: z.enum(["economy", "premium_economy", "business", "first"]).optional(),
-}).strict();
+}).strict().refine(
+  (v) => (v.legs && v.legs.length > 0) || (v.origin && v.destination && v.depart_date),
+  { message: "Provide either origin+destination+depart_date or legs[]" },
+);
 
 const hotelsSchema = z.object({
   destination: shortStr(120),
@@ -127,8 +137,8 @@ export const searchFlights = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => flightsSchema.parse(d))
   .handler(async ({ data }) => {
-    const { callPartner } = await import("./wwl.server");
-    return callPartner("flights", data);
+    const { callPartner, toPartnerFlightPayload } = await import("./wwl.server");
+    return callPartner("flights", toPartnerFlightPayload(data));
   });
 
 export const searchHotels = createServerFn({ method: "POST" })
