@@ -58,8 +58,16 @@ function FlightsPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!portal.canSearch()) { setGate(true); return; }
+    setError(null);
+    if (trip === "multi_city") {
+      const valid = legs.filter((l) => l.origin && l.destination && l.date);
+      if (valid.length < 2) { setError("Please fill origin, destination and date for at least two legs."); return; }
+    } else if (!origin || !destination || !depart) {
+      setError("Please fill origin, destination and departure date.");
+      return;
+    }
     portal.recordSearch();
-    setLoading(true); setError(null); setData(null);
+    setLoading(true); setData(null);
     try {
       const payload: Record<string, unknown> = { passengers, cabin, trip_type: trip };
       if (trip === "multi_city") {
