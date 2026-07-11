@@ -29,6 +29,7 @@ export function LocationAutocomplete({
   defaultValue = "",
   className,
   onSelect,
+  onChange,
 }: {
   name: string;
   kind: Kind;
