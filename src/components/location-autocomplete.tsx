@@ -29,6 +29,7 @@ export function LocationAutocomplete({
   defaultValue = "",
   className,
   onSelect,
+  onChange,
 }: {
   name: string;
   kind: Kind;
@@ -38,6 +39,7 @@ export function LocationAutocomplete({
   defaultValue?: string;
   className?: string;
   onSelect?: (row: PartnerLookupRow) => void;
+  onChange?: (value: string) => void;
 }) {
   const [value, setValue] = useState(defaultValue);
   const [rows, setRows] = useState<PartnerLookupRow[]>([]);
@@ -48,6 +50,11 @@ export function LocationAutocomplete({
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const listId = useId();
   const lookup = useServerFn(lookupPartner);
+
+  useEffect(() => {
+    onChange?.(value);
+     
+  }, [value]);
 
   useEffect(() => {
     const q = value.trim();
