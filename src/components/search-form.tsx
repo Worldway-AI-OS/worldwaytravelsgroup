@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Field, ResultsPanel, SearchCard } from "./search-shell";
 import { portal } from "@/lib/portal-store";
 import { MembershipUpgradeDialog } from "./membership-upgrade-dialog";
@@ -21,6 +22,7 @@ export function SearchForm({
   title?: string;
   requireSession?: boolean;
 }) {
+  const runSearch = useServerFn(fn);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<unknown>(null);
@@ -42,7 +44,7 @@ export function SearchForm({
     setData(null);
     try {
       const payload = buildPayload(new FormData(e.currentTarget));
-      const res = await fn({ data: payload });
+      const res = await runSearch({ data: payload });
       if (!res.ok) setError(res.error ?? "Request failed");
       else {
         portal.recordSearch();

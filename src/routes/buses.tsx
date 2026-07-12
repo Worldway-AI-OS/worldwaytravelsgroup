@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero, SearchCard, Field } from "@/components/search-shell";
 import { inputClass } from "@/components/search-form";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/buses")({
 });
 
 function BusesPage() {
+  const runBusSearch = useServerFn(searchBuses);
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [date, setDate] = useState("");
@@ -35,7 +37,7 @@ function BusesPage() {
     if (!portal.canSearch()) { setGate(true); return; }
     setLoading(true); setError(null); setData(null);
     try {
-      const res = await searchBuses({ data: { origin, destination, date, passengers } });
+      const res = await runBusSearch({ data: { origin, destination, date, passengers } });
       if (!res.ok) setError(res.error ?? "Request failed");
       else {
         portal.recordSearch();

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero, SearchCard, ResultsPanel, Field } from "@/components/search-shell";
 import { inputClass } from "@/components/search-form";
@@ -27,6 +28,7 @@ const TRIP_TABS: { key: Trip; label: string }[] = [
 ];
 
 function FlightsPage() {
+  const runFlightSearch = useServerFn(searchFlights);
   const [trip, setTrip] = useState<Trip>("round_trip");
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
@@ -80,7 +82,7 @@ function FlightsPage() {
         payload.depart_date = depart;
         if (trip === "round_trip" && ret) payload.return_date = ret;
       }
-      const res = await searchFlights({ data: payload });
+      const res = await runFlightSearch({ data: payload });
       if (!res.ok) setError(res.error ?? "Request failed");
       else {
         portal.recordSearch();

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero, SearchCard, Field } from "@/components/search-shell";
 import { inputClass } from "@/components/search-form";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/hotels")({
 });
 
 function HotelsPage() {
+  const runHotelSearch = useServerFn(searchHotels);
   const [destination, setDestination] = useState("");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -36,7 +38,7 @@ function HotelsPage() {
     if (!portal.canSearch()) { setGate(true); return; }
     setLoading(true); setError(null); setData(null);
     try {
-      const res = await searchHotels({ data: { destination, check_in: checkIn, check_out: checkOut, guests, rooms } });
+      const res = await runHotelSearch({ data: { destination, check_in: checkIn, check_out: checkOut, guests, rooms } });
       if (!res.ok) setError(res.error ?? "Request failed");
       else {
         portal.recordSearch();
