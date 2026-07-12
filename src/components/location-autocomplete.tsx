@@ -48,17 +48,8 @@ export function LocationAutocomplete({
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
   const wrapRef = useRef<HTMLDivElement | null>(null);
-  const onChangeRef = useRef(onChange);
   const listId = useId();
   const lookup = useServerFn(lookupPartner);
-
-  useEffect(() => {
-    onChangeRef.current = onChange;
-  }, [onChange]);
-
-  useEffect(() => {
-    onChangeRef.current?.(value);
-  }, [value]);
 
   useEffect(() => {
     const q = value.trim();
@@ -104,6 +95,7 @@ export function LocationAutocomplete({
     const token = tokenFor(row, kind);
     setValue(token);
     setOpen(false);
+    onChange?.(token);
     onSelect?.(row);
   }
 
@@ -122,7 +114,12 @@ export function LocationAutocomplete({
         autoComplete="off"
         placeholder={placeholder}
         value={value}
-        onChange={(e) => { setValue(e.target.value); setOpen(true); }}
+        onChange={(e) => {
+          const next = e.target.value;
+          setValue(next);
+          onChange?.(next);
+          setOpen(true);
+        }}
         onFocus={() => { if (rows.length) setOpen(true); }}
         onKeyDown={(e) => {
           if (!open || !rows.length) return;
