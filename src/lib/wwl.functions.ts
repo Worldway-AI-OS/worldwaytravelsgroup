@@ -136,8 +136,8 @@ export const lookupPartner = createServerFn({ method: "POST" })
 export const searchFlights = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => flightsSchema.parse(d))
   .handler(async ({ data }) => {
-    const { callPartner, toPartnerFlightPayload } = await import("./wwl.server");
-    return callPartner("flights", toPartnerFlightPayload(data));
+    const { callPartner, toResolvedPartnerFlightPayload } = await import("./wwl.server");
+    return callPartner("flights", await toResolvedPartnerFlightPayload(data));
   });
 
 export const searchHotels = createServerFn({ method: "POST" })
@@ -157,8 +157,8 @@ export const searchActivities = createServerFn({ method: "POST" })
 export const searchTransfers = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => transfersSchema.parse(d))
   .handler(async ({ data }) => {
-    const { callPartner } = await import("./wwl.server");
-    return callPartner("transfers", data);
+    const { callPartner, toPartnerTransferPayload } = await import("./wwl.server");
+    return callPartner("transfers", toPartnerTransferPayload(data));
   });
 
 export const buildTrip = createServerFn({ method: "POST" })
@@ -180,8 +180,8 @@ export const quotePrivateJet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => privateJetsSchema.parse(d))
   .handler(async ({ data }) => {
-    const { callPartner } = await import("./wwl.server");
-    return callPartner("privateJets", data);
+    const { callPartner, toResolvedPartnerPrivateJetPayload } = await import("./wwl.server");
+    return callPartner("privateJets", await toResolvedPartnerPrivateJetPayload(data));
   });
 
 export const conciergeChat = createServerFn({ method: "POST" })

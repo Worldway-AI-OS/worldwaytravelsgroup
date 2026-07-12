@@ -66,7 +66,6 @@ function FlightsPage() {
       setError("Please fill origin, destination and departure date.");
       return;
     }
-    portal.recordSearch();
     setLoading(true); setData(null);
     try {
       const payload: Record<string, unknown> = { passengers, cabin, trip_type: trip };
@@ -82,7 +81,10 @@ function FlightsPage() {
       }
       const res = await searchFlights({ data: payload });
       if (!res.ok) setError(res.error ?? "Request failed");
-      else setData(res.data ?? { message: "Search completed." });
+      else {
+        portal.recordSearch();
+        setData(res.data ?? { message: "Search completed." });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error");
     } finally {
@@ -120,10 +122,10 @@ function FlightsPage() {
           {trip !== "multi_city" ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <Field label="From">
-                <LocationAutocomplete name="origin_visible" kind="airports" required placeholder="JFK, London Heathrow…" onSelect={(r) => setOrigin(r.iata ?? r.city ?? "")} />
+                <LocationAutocomplete name="origin_visible" kind="airports" required placeholder="JFK, London Heathrow…" onChange={setOrigin} onSelect={(r) => setOrigin(r.iata ?? r.city ?? "")} />
               </Field>
               <Field label="To">
-                <LocationAutocomplete name="destination_visible" kind="airports" required placeholder="LHR, Paris CDG…" onSelect={(r) => setDestination(r.iata ?? r.city ?? "")} />
+                <LocationAutocomplete name="destination_visible" kind="airports" required placeholder="LHR, Paris CDG…" onChange={setDestination} onSelect={(r) => setDestination(r.iata ?? r.city ?? "")} />
               </Field>
               <Field label="Departure">
                 <input type="date" required value={depart} onChange={(e) => setDepart(e.target.value)} className={inputClass} />
@@ -151,10 +153,12 @@ function FlightsPage() {
                 <div key={i} className="grid gap-4 rounded-xl border border-border/50 bg-background/30 p-4 md:grid-cols-[1fr_1fr_1fr_auto]">
                   <Field label={`Leg ${i + 1} From`}>
                     <LocationAutocomplete name={`leg${i}_from`} kind="airports" required placeholder="Airport"
+                      onChange={(value) => updateLeg(i, { origin: value })}
                       onSelect={(r) => updateLeg(i, { origin: r.iata ?? r.city ?? "" })} />
                   </Field>
                   <Field label="To">
                     <LocationAutocomplete name={`leg${i}_to`} kind="airports" required placeholder="Airport"
+                      onChange={(value) => updateLeg(i, { destination: value })}
                       onSelect={(r) => updateLeg(i, { destination: r.iata ?? r.city ?? "" })} />
                   </Field>
                   <Field label="Date">

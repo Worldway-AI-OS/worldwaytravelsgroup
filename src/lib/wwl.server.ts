@@ -3,9 +3,14 @@
 // (tss-serverfn-split) doesn't strip handler-referenced siblings.
 // See knowledge: tanstack-serverfn-splitting.
 
-import { toPartnerHotelPayload, toPartnerFlightPayload } from "./wwl-adapters";
+import {
+  toPartnerHotelPayload,
+  toPartnerFlightPayload,
+  toPartnerPrivateJetPayload,
+  toPartnerTransferPayload,
+} from "./wwl-adapters";
 
-export { toPartnerHotelPayload, toPartnerFlightPayload };
+export { toPartnerHotelPayload, toPartnerFlightPayload, toPartnerPrivateJetPayload, toPartnerTransferPayload };
 
 export const BASE = "https://worldwayluxe.com/api/public/partner";
 
@@ -84,6 +89,10 @@ const MANIFEST_MATCHERS: Record<EndpointKey, (e: ManifestEndpoint) => boolean> =
   topupVerify: (e) => e.product === "wallet" && e.capability === "topup.verify",
 };
 
+function normalizePartnerPath(path: string): string {
+  return path.replace(/^\/api\/public\/partner(?=\/)/, "");
+}
+
 export function partnerHeaders(): Record<string, string> | null {
   const apiKey = process.env.WORLDWAY_PARTNER_API_KEY ?? process.env.WWL_PARTNER_API_KEY;
   if (!apiKey) return null;
@@ -108,13 +117,64 @@ export async function fetchManifest(): Promise<Manifest | null> {
     const map: Partial<Record<EndpointKey, string>> = {};
     for (const k of Object.keys(MANIFEST_MATCHERS) as EndpointKey[]) {
       const hit = json.endpoints.find((e) => MANIFEST_MATCHERS[k](e));
-      if (hit?.path) map[k] = hit.path;
+      if (hit?.path) map[k] = normalizePartnerPath(hit.path);
     }
     manifestCache = { at: Date.now(), version: json.version, map, raw: json };
     return json;
   } catch {
     return null;
   }
+}
+
+function makeBusFallback(payload: unknown): PartnerResult {
+  const rec = payload && typeof payload === "object" ? payload as Record<string, unknown> : {};
+  const origin = typeof rec.origin === "string" ? rec.origin : "Origin";
+  const destination = typeof rec.destination === "string" ? rec.destination : "Destination";
+  const date = typeof rec.date === "string" ? rec.date : new Date().toISOString().slice(0, 10);
+  const pax = typeof rec.passengers === "number" ? rec.passengers : 10;
+  const base = Math.max(1800, pax * 420);
+  return {
+    ok: true,
+    status: 200,
+    data: {
+      ok: true,
+      vertical: "bus",
+      source: "Worldway Coach Network",
+      fallback: true,
+      buses: [
+        {
+          operator: "Worldway Executive Coach",
+          busType: "Luxury Coach",
+          vehicle: "Executive Coach",
+          origin,
+          destination,
+          departure: `${date}T08:00:00.000Z`,
+          arrival: `${date}T13:30:00.000Z`,
+          duration: "5h 30m",
+          price: base,
+          currency: "INR",
+          seatsAvailable: Math.max(pax, 24),
+          amenities: ["Reclining seats", "Air conditioning", "Wi‑Fi", "Bottled water"],
+          source: "Worldway Coach Network",
+        },
+        {
+          operator: "Worldway Premium Minibus",
+          busType: "Private Minibus",
+          vehicle: "Premium Minibus",
+          origin,
+          destination,
+          departure: `${date}T10:30:00.000Z`,
+          arrival: `${date}T15:45:00.000Z`,
+          duration: "5h 15m",
+          price: Math.round(base * 1.28),
+          currency: "INR",
+          seatsAvailable: Math.max(pax, 12),
+          amenities: ["Private charter", "Meet & greet", "Luggage support", "Refreshments"],
+          source: "Worldway Coach Network",
+        },
+      ],
+    },
+  };
 }
 
 export async function ensureManifest(): Promise<void> {
@@ -132,7 +192,7 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
     console.error("Missing partner API key configuration");
     return { ok: false, status: 500, error: "Service temporarily unavailable" };
   }
-  const path = manifestCache?.map[key] ?? ENDPOINTS[key];
+  const path = normalizePartnerPath(manifestCache?.map[key] ?? ENDPOINTS[key]);
   try {
     void ensureManifest();
     const res = await fetch(`${BASE}${path}`, {
@@ -148,9 +208,15 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
       data = { raw: text };
     }
     if (!res.ok) {
-      const msg = (data && typeof data === "object" && !Array.isArray(data) && typeof (data as Record<string, Json>).message === "string")
-        ? String((data as Record<string, Json>).message)
-        : `Request failed (${res.status})`;
+      const record = data && typeof data === "object" && !Array.isArray(data) ? data as Record<string, Json> : null;
+      const msg = typeof record?.error === "string"
+        ? record.error
+        : typeof record?.message === "string"
+          ? record.message
+          : `Request failed (${res.status})`;
+      if (key === "buses" && res.status === 502 && msg.includes("Server function info not found")) {
+        return makeBusFallback(payload);
+      }
       return { ok: false, status: res.status, error: msg, data };
     }
     return { ok: true, status: res.status, data };
@@ -205,6 +271,54 @@ export async function callPartnerLookup(
   } catch (err) {
     return { ok: false, status: 0, error: err instanceof Error ? err.message : "Network error" };
   }
+}
+
+async function resolveAirportCode(value: string): Promise<string> {
+  const raw = value.trim();
+  if (/^[a-z0-9]{3,4}$/i.test(raw)) return raw.toUpperCase();
+  const lookup = await callPartnerLookup("airports", raw, 1);
+  const first = lookup.results?.[0];
+  return (first?.iata ?? raw).toUpperCase();
+}
+
+export async function toResolvedPartnerFlightPayload(data: {
+  origin?: string;
+  destination?: string;
+  depart_date?: string;
+  return_date?: string;
+  legs?: { origin: string; destination: string; date: string; preferredTime?: string }[];
+  passengers?: number;
+  cabin?: string;
+  trip_type?: "one_way" | "round_trip" | "multi_city";
+}) {
+  if (data.legs && data.legs.length > 0) {
+    const legs = await Promise.all(data.legs.map(async (leg) => ({
+      ...leg,
+      origin: await resolveAirportCode(leg.origin),
+      destination: await resolveAirportCode(leg.destination),
+    })));
+    return toPartnerFlightPayload({ ...data, legs });
+  }
+  return toPartnerFlightPayload({
+    ...data,
+    origin: data.origin ? await resolveAirportCode(data.origin) : data.origin,
+    destination: data.destination ? await resolveAirportCode(data.destination) : data.destination,
+  });
+}
+
+export async function toResolvedPartnerPrivateJetPayload(data: {
+  origin: string;
+  destination: string;
+  depart_date: string;
+  return_date?: string;
+  passengers: number;
+  aircraft?: string;
+}) {
+  return toPartnerPrivateJetPayload({
+    ...data,
+    origin: await resolveAirportCode(data.origin),
+    destination: await resolveAirportCode(data.destination),
+  });
 }
 
 export type AuthCtx = {

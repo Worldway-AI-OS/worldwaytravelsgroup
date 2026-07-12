@@ -32,12 +32,14 @@ function BusesPage() {
     e.preventDefault();
     if (!origin || !destination) { setError("Please choose both cities."); return; }
     if (!portal.canSearch()) { setGate(true); return; }
-    portal.recordSearch();
     setLoading(true); setError(null); setData(null);
     try {
       const res = await searchBuses({ data: { origin, destination, date, passengers } });
       if (!res.ok) setError(res.error ?? "Request failed");
-      else setData(res.data);
+      else {
+        portal.recordSearch();
+        setData(res.data);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error");
     } finally {
@@ -58,10 +60,12 @@ function BusesPage() {
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Field label="From">
               <LocationAutocomplete name="origin_visible" kind="cities" required placeholder="Delhi, Rome, Bangkok…"
+                onChange={setOrigin}
                 onSelect={(r) => setOrigin(r.city ?? r.airport_name ?? "")} />
             </Field>
             <Field label="To">
               <LocationAutocomplete name="destination_visible" kind="cities" required placeholder="Jaipur, Florence, Chiang Mai…"
+                onChange={setDestination}
                 onSelect={(r) => setDestination(r.city ?? r.airport_name ?? "")} />
             </Field>
             <Field label="Date"><input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} /></Field>
