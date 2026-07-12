@@ -32,9 +32,9 @@ export function toPartnerFlightPayload(data: {
   cabin?: string;
   trip_type?: "one_way" | "round_trip" | "multi_city";
 }) {
-  const timeFor = (date: string, time?: string) => {
-    const t = time && /^\d{2}:\d{2}$/.test(time) ? `${time}:00` : "09:00:00";
-    return `${date}T${t}.000Z`;
+  const timeFor = (_date: string, time?: string) => {
+    // Partner API expects HH:mm; full ISO timestamps trigger "Invalid time value".
+    return time && /^\d{2}:\d{2}$/.test(time) ? time : "09:00";
   };
   let segments: FlightLeg[] = [];
   if (data.legs && data.legs.length > 0) {
