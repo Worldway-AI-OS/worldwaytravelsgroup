@@ -32,28 +32,27 @@ export function toPartnerFlightPayload(data: {
   cabin?: string;
   trip_type?: "one_way" | "round_trip" | "multi_city";
 }) {
-  const time = "09:00";
   let segments: FlightLeg[] = [];
   if (data.legs && data.legs.length > 0) {
     segments = data.legs.map((l) => ({
       origin: l.origin,
       destination: l.destination,
       date: l.date,
-      preferredTime: l.preferredTime ?? time,
+      preferredTime: l.preferredTime ?? l.date,
     }));
   } else if (data.origin && data.destination && data.depart_date) {
     segments.push({
       origin: data.origin,
       destination: data.destination,
       date: data.depart_date,
-      preferredTime: time,
+      preferredTime: data.depart_date,
     });
     if (data.return_date) {
       segments.push({
         origin: data.destination,
         destination: data.origin,
         date: data.return_date,
-        preferredTime: time,
+        preferredTime: data.return_date,
       });
     }
   }
@@ -62,5 +61,41 @@ export function toPartnerFlightPayload(data: {
     segments,
     passengers: data.passengers ?? 1,
     cabin: data.cabin ?? "business",
+  };
+}
+
+export function toPartnerTransferPayload(data: {
+  pickup: string;
+  dropoff: string;
+  date: string;
+  time?: string;
+  passengers?: number;
+  vehicle?: string;
+}) {
+  return {
+    pickup: data.pickup,
+    dropoff: data.dropoff,
+    pickupDate: data.time ? `${data.date}T${data.time}:00.000Z` : data.date,
+    pickupTime: data.time,
+    passengers: data.passengers ?? 2,
+    vehicle: data.vehicle,
+  };
+}
+
+export function toPartnerPrivateJetPayload(data: {
+  origin: string;
+  destination: string;
+  depart_date: string;
+  return_date?: string;
+  passengers: number;
+  aircraft?: string;
+}) {
+  return {
+    from: data.origin,
+    to: data.destination,
+    departDate: data.depart_date,
+    returnDate: data.return_date,
+    passengers: data.passengers,
+    aircraft: data.aircraft,
   };
 }
