@@ -47,18 +47,11 @@ export function toPartnerFlightPayload(data: {
       date: data.depart_date,
       preferredTime: data.depart_date,
     });
-    if (data.return_date) {
-      segments.push({
-        origin: data.destination,
-        destination: data.origin,
-        date: data.return_date,
-        preferredTime: data.return_date,
-      });
-    }
   }
   return {
     tripType: data.trip_type ?? (segments.length > 1 ? "round_trip" : "one_way"),
     segments,
+    returnDate: data.return_date,
     passengers: data.passengers ?? 1,
     cabin: data.cabin ?? "business",
   };
