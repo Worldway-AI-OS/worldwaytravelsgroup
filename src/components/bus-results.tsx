@@ -28,14 +28,19 @@ function fmtTime(v?: string) {
   return Number.isNaN(d.getTime()) ? v : d.toLocaleString(undefined, { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric" });
 }
 
+function readBuses(data: unknown): Bus[] {
+  if (!data || typeof data !== "object") return [];
+  const d = data as Record<string, unknown>;
+  const nested = d.data && typeof d.data === "object" && !Array.isArray(d.data) ? d.data as Record<string, unknown> : null;
+  const direct = d.buses ?? d.services ?? d.results ?? d.items;
+  const inner = nested ? nested.buses ?? nested.services ?? nested.results ?? nested.items : undefined;
+  const value = Array.isArray(direct) ? direct : Array.isArray(inner) ? inner : [];
+  return value as Bus[];
+}
+
 export function BusResults({ loading, error, data }: { loading: boolean; error: string | null; data: unknown }) {
   const buses = useMemo<Bus[]>(() => {
-    const d = data as { buses?: Bus[]; results?: Bus[] } | undefined | null;
-    if (d && typeof d === "object") {
-      if (Array.isArray(d.buses)) return d.buses;
-      if (Array.isArray(d.results)) return d.results;
-    }
-    return [];
+    return readBuses(data);
   }, [data]);
 
   return (

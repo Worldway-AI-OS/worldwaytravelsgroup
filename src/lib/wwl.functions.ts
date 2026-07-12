@@ -1,26 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import {
-  callPartner,
-  callPartnerLookup,
-  ensureManifest,
-  fetchManifest,
-  getManifestCache,
-  assertWalletOwner,
-  toPartnerHotelPayload,
-  type AuthCtx,
-  type PartnerResult,
-  type PartnerLookupResult,
-  type PartnerLookupRow,
-} from "./wwl.server";
+import type { AuthCtx, PartnerResult, PartnerLookupResult, PartnerLookupRow } from "./wwl.server";
 
 // Re-exports so existing imports (`@/lib/wwl.functions`) keep working.
-export { toPartnerHotelPayload };
+export { toPartnerHotelPayload } from "./wwl-adapters";
 export type { PartnerResult, PartnerLookupResult, PartnerLookupRow };
 
 // -------- Manifest discovery --------
 export const refreshPartnerManifest = createServerFn({ method: "POST" }).handler(async () => {
+  const { fetchManifest } = await import("./wwl.server");
   const m = await fetchManifest();
   return {
     ok: !!m,
@@ -30,6 +19,7 @@ export const refreshPartnerManifest = createServerFn({ method: "POST" }).handler
 });
 
 export const getPartnerManifest = createServerFn({ method: "GET" }).handler(async () => {
+  const { ensureManifest, getManifestCache } = await import("./wwl.server");
   await ensureManifest();
   const c = getManifestCache();
   return {
@@ -353,8 +343,3 @@ export function validateProductRegistry(): { total: number; live: number; dorman
     dormant: PRODUCT_REGISTRY.filter((p) => p.status === "dormant").length,
   };
 }
-
-// Silence unused-import in some builds where handlers only dyn-import.
-void callPartner;
-void callPartnerLookup;
-void assertWalletOwner;

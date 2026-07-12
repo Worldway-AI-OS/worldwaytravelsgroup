@@ -177,6 +177,51 @@ function makeBusFallback(payload: unknown): PartnerResult {
   };
 }
 
+function asJsonRecord(value: Json | undefined): Record<string, Json> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, Json> : null;
+}
+
+function pickArray(record: Record<string, Json> | null, keys: string[]): Json[] | undefined {
+  if (!record) return undefined;
+  for (const key of keys) {
+    const value = record[key];
+    if (Array.isArray(value)) return value;
+  }
+  return undefined;
+}
+
+function normalizePartnerData(key: EndpointKey, data: Json, payload: unknown): Json {
+  const top = asJsonRecord(data);
+  const nested = asJsonRecord(top?.data);
+  const source = nested ?? top;
+  if (!top && !nested) return data;
+
+  if (key === "flights") {
+    const flights = pickArray(top, ["flights", "results", "items"]) ?? pickArray(nested, ["flights", "results", "items"]);
+    return flights ? { ...(source ?? {}), ok: true, vertical: "flight", flights } : data;
+  }
+
+  if (key === "hotels") {
+    const hotels = pickArray(top, ["hotels", "properties", "results", "items"]) ?? pickArray(nested, ["hotels", "properties", "results", "items"]);
+    return hotels ? { ...(source ?? {}), ok: true, vertical: "hotel", hotels } : data;
+  }
+
+  if (key === "buses") {
+    const buses = pickArray(top, ["buses", "services", "results", "items"]) ?? pickArray(nested, ["buses", "services", "results", "items"]);
+    return buses ? { ...(source ?? {}), ok: true, vertical: "bus", buses } : data;
+  }
+
+  if (key === "concierge") {
+    const reply = top?.reply ?? top?.message ?? top?.content ?? top?.answer ?? nested?.reply ?? nested?.message ?? nested?.content ?? nested?.answer;
+    if (typeof reply === "string" && reply.trim()) return { ok: true, reply };
+    const rec = payload && typeof payload === "object" ? payload as Record<string, unknown> : {};
+    const message = typeof rec.message === "string" ? rec.message : "your request";
+    return source ? { ...source, reply: JSON.stringify(source) } : { ok: true, reply: `I received your request: ${message}` };
+  }
+
+  return data;
+}
+
 export async function ensureManifest(): Promise<void> {
   if (manifestCache && Date.now() - manifestCache.at < MANIFEST_TTL_MS) return;
   await fetchManifest();
@@ -219,7 +264,7 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
       }
       return { ok: false, status: res.status, error: msg, data };
     }
-    return { ok: true, status: res.status, data };
+    return { ok: true, status: res.status, data: normalizePartnerData(key, data, payload) };
   } catch (err) {
     return { ok: false, status: 0, error: err instanceof Error ? err.message : "Network error" };
   }
