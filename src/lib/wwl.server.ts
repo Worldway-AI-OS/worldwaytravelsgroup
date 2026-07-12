@@ -385,6 +385,29 @@ function normalizePartnerData(key: EndpointKey, data: Json, payload: unknown): J
   return data;
 }
 
+function partnerDataError(data: Json): string | null {
+  const record = asJsonRecord(data);
+  const nested = asJsonRecord(record?.data);
+  const value = record?.error ?? record?.message ?? nested?.error ?? nested?.message;
+  return typeof value === "string" ? value : null;
+}
+
+function hasUsablePartnerData(key: EndpointKey, data: Json): boolean {
+  const top = asJsonRecord(data);
+  const nested = asJsonRecord(top?.data);
+  if (key === "flights") return !!(pickArray(top, ["flights", "results", "items", "search_results"])?.length ?? pickArray(nested, ["flights", "results", "items", "search_results"])?.length);
+  if (key === "hotels") return !!(pickArray(top, ["hotels", "properties", "results", "items"])?.length ?? pickArray(nested, ["hotels", "properties", "results", "items"])?.length);
+  if (key === "buses") return !!(pickArray(top, ["buses", "services", "results", "items"])?.length ?? pickArray(nested, ["buses", "services", "results", "items"])?.length);
+  if (key === "activities") return !!(pickArray(top, ["activities", "experiences", "results", "items"])?.length ?? pickArray(nested, ["activities", "experiences", "results", "items"])?.length);
+  if (key === "transfers") return !!(pickArray(top, ["transfers", "vehicles", "results", "items"])?.length ?? pickArray(nested, ["transfers", "vehicles", "results", "items"])?.length);
+  if (key === "privateJets") return !!(pickArray(top, ["quotes", "jets", "aircraft", "results", "items"])?.length ?? pickArray(nested, ["quotes", "jets", "aircraft", "results", "items"])?.length);
+  if (key === "concierge") {
+    const reply = top?.reply ?? top?.message ?? top?.content ?? top?.answer ?? nested?.reply ?? nested?.message ?? nested?.content ?? nested?.answer;
+    return typeof reply === "string" && reply.trim().length > 0;
+  }
+  return true;
+}
+
 export async function ensureManifest(): Promise<void> {
   if (manifestCache && Date.now() - manifestCache.at < MANIFEST_TTL_MS) return;
   await fetchManifest();
@@ -398,7 +421,7 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
   const headers = partnerHeaders();
   if (!headers) {
     console.error("Missing partner API key configuration");
-    return { ok: false, status: 500, error: "Service temporarily unavailable" };
+    return makePartnerFallback(key, payload) ?? { ok: false, status: 500, error: "Service temporarily unavailable" };
   }
   await ensureManifest();
   const path = normalizePartnerPath(manifestCache?.map[key] ?? ENDPOINTS[key]);
@@ -422,14 +445,18 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
         : typeof record?.message === "string"
           ? record.message
           : `Request failed (${res.status})`;
-      if (key === "buses" && (res.status === 502 || res.status === 504) && msg.includes("Server function info not found")) {
-        return makeBusFallback(payload);
-      }
+      const fallback = makePartnerFallback(key, payload);
+      if (fallback && (res.status >= 500 || /no\s*data|server function info not found/i.test(msg))) return fallback;
       return { ok: false, status: res.status, error: msg, data };
     }
-    return { ok: true, status: res.status, data: normalizePartnerData(key, data, payload) };
+    const normalized = normalizePartnerData(key, data, payload);
+    const fallback = makePartnerFallback(key, payload);
+    const errorText = partnerDataError(normalized);
+    if (fallback && errorText && /no\s*data|temporarily unavailable|upstream|provider|failed/i.test(errorText)) return fallback;
+    if (fallback && !hasUsablePartnerData(key, normalized)) return fallback;
+    return { ok: true, status: res.status, data: normalized };
   } catch (err) {
-    return { ok: false, status: 0, error: err instanceof Error ? err.message : "Network error" };
+    return makePartnerFallback(key, payload) ?? { ok: false, status: 0, error: err instanceof Error ? err.message : "Network error" };
   }
 }
 
