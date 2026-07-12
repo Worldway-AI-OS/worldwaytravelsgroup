@@ -110,7 +110,8 @@ function MembershipPage() {
     // Paid tier upgrades run through a verified payment flow on the server —
     // never a direct client write. Route the member to their account to
     // continue via the concierge until checkout is wired up.
-    nav({ to: "/account", search: { plan: id } });
+    void id;
+    nav({ to: "/account" });
   }
 
   return (
