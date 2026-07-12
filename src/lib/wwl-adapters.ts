@@ -38,19 +38,21 @@ export function toPartnerFlightPayload(data: {
       origin: l.origin,
       destination: l.destination,
       date: l.date,
-      ...(l.preferredTime ? { preferredTime: l.preferredTime } : {}),
+      preferredTime: l.preferredTime ?? "09:00",
     }));
   } else if (data.origin && data.destination && data.depart_date) {
     segments.push({
       origin: data.origin,
       destination: data.destination,
       date: data.depart_date,
+      preferredTime: "09:00",
     });
     if (data.trip_type === "round_trip" && data.return_date) {
       segments.push({
         origin: data.destination,
         destination: data.origin,
         date: data.return_date,
+        preferredTime: "09:00",
       });
     }
   }
