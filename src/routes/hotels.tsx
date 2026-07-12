@@ -31,6 +31,7 @@ function HotelsPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    window.dispatchEvent(new Event("wwtg:search-submit"));
     if (!destination) { setError("Please choose a destination."); return; }
     if (!portal.canSearch()) { setGate(true); return; }
     setLoading(true); setError(null); setData(null);
