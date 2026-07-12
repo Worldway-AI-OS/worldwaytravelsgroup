@@ -38,15 +38,21 @@ export function toPartnerFlightPayload(data: {
       origin: l.origin,
       destination: l.destination,
       date: l.date,
-      preferredTime: l.preferredTime ?? l.date,
+      ...(l.preferredTime ? { preferredTime: l.preferredTime } : {}),
     }));
   } else if (data.origin && data.destination && data.depart_date) {
     segments.push({
       origin: data.origin,
       destination: data.destination,
       date: data.depart_date,
-      preferredTime: data.depart_date,
     });
+    if (data.trip_type === "round_trip" && data.return_date) {
+      segments.push({
+        origin: data.destination,
+        destination: data.origin,
+        date: data.return_date,
+      });
+    }
   }
   return {
     tripType: data.trip_type ?? (segments.length > 1 ? "round_trip" : "one_way"),
