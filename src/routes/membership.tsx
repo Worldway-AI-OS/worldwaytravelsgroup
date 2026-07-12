@@ -107,8 +107,10 @@ function MembershipPage() {
   function choose(id: Plan["id"]) {
     if (id === "enterprise") { nav({ to: "/b2b" }); return; }
     if (!session) { nav({ to: "/auth" }); return; }
-    portal.setTier(session.id, id);
-    nav({ to: "/b2c" });
+    // Paid tier upgrades run through a verified payment flow on the server —
+    // never a direct client write. Route the member to their account to
+    // continue via the concierge until checkout is wired up.
+    nav({ to: "/account", search: { plan: id } });
   }
 
   return (
