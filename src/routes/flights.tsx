@@ -66,7 +66,6 @@ function FlightsPage() {
       setError("Please fill origin, destination and departure date.");
       return;
     }
-    portal.recordSearch();
     setLoading(true); setData(null);
     try {
       const payload: Record<string, unknown> = { passengers, cabin, trip_type: trip };
@@ -82,7 +81,10 @@ function FlightsPage() {
       }
       const res = await searchFlights({ data: payload });
       if (!res.ok) setError(res.error ?? "Request failed");
-      else setData(res.data ?? { message: "Search completed." });
+      else {
+        portal.recordSearch();
+        setData(res.data ?? { message: "Search completed." });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error");
     } finally {

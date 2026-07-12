@@ -12,12 +12,14 @@ export function SearchForm({
   children,
   submitLabel = "Search",
   title,
+  requireSession = false,
 }: {
   fn: ServerFn<PartnerResult>;
   buildPayload: (form: FormData) => Record<string, unknown>;
   children: ReactNode;
   submitLabel?: string;
   title?: string;
+  requireSession?: boolean;
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,11 +28,14 @@ export function SearchForm({
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (requireSession && !portal.session()) {
+      setGateOpen(true);
+      return;
+    }
     if (!portal.canSearch()) {
       setGateOpen(true);
       return;
     }
-    portal.recordSearch();
     setLoading(true);
     setError(null);
     setData(null);
@@ -38,7 +43,10 @@ export function SearchForm({
       const payload = buildPayload(new FormData(e.currentTarget));
       const res = await fn({ data: payload });
       if (!res.ok) setError(res.error ?? "Request failed");
-      else setData(res.data ?? { message: "Request completed." });
+      else {
+        portal.recordSearch();
+        setData(res.data ?? { message: "Request completed." });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error");
     } finally {

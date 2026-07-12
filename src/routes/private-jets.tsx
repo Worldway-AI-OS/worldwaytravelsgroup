@@ -27,6 +27,7 @@ function JetsPage() {
         title="Jet Quote"
         submitLabel="Request Quote"
         fn={quotePrivateJet}
+        requireSession
         buildPayload={(f) => {
           const dt = String(f.get("departure_at") || "");
           const depart_date = dt.split("T")[0];

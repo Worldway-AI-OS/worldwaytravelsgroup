@@ -33,12 +33,14 @@ function HotelsPage() {
     e.preventDefault();
     if (!destination) { setError("Please choose a destination."); return; }
     if (!portal.canSearch()) { setGate(true); return; }
-    portal.recordSearch();
     setLoading(true); setError(null); setData(null);
     try {
       const res = await searchHotels({ data: { destination, check_in: checkIn, check_out: checkOut, guests, rooms } });
       if (!res.ok) setError(res.error ?? "Request failed");
-      else setData(res.data);
+      else {
+        portal.recordSearch();
+        setData(res.data);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error");
     } finally {
