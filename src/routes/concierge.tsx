@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -35,6 +36,7 @@ function extractReply(data: unknown): string {
 }
 
 function ConciergePage() {
+  const runConciergeChat = useServerFn(conciergeChat);
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", content: "Good day. I'm your Worldway concierge — where shall we begin?" },
   ]);
@@ -69,7 +71,7 @@ function ConciergePage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await conciergeChat({ data: { message: text, session_id: sessionId } });
+      const res = await runConciergeChat({ data: { message: text, session_id: sessionId } });
       if (!res.ok) setError(res.error ?? "Request failed");
       else setMessages([...next, { role: "assistant", content: extractReply(res.data) || "…" }]);
     } catch (err) {
