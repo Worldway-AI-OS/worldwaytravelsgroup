@@ -87,8 +87,16 @@ export function LocationAutocomplete({
     function onDoc(e: MouseEvent) {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
     }
+    function onSearchSubmit() {
+      setOpen(false);
+      setActive(-1);
+    }
     document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
+    window.addEventListener("wwtg:search-submit", onSearchSubmit);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      window.removeEventListener("wwtg:search-submit", onSearchSubmit);
+    };
   }, []);
 
   function pick(row: PartnerLookupRow) {
