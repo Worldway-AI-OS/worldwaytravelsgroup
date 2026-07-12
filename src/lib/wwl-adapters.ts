@@ -32,21 +32,33 @@ export function toPartnerFlightPayload(data: {
   cabin?: string;
   trip_type?: "one_way" | "round_trip" | "multi_city";
 }) {
+  const timeFor = (date: string, time?: string) => {
+    const t = time && /^\d{2}:\d{2}$/.test(time) ? `${time}:00` : "09:00:00";
+    return `${date}T${t}.000Z`;
+  };
   let segments: FlightLeg[] = [];
   if (data.legs && data.legs.length > 0) {
     segments = data.legs.map((l) => ({
       origin: l.origin,
       destination: l.destination,
       date: l.date,
-      preferredTime: l.preferredTime ?? l.date,
+      preferredTime: timeFor(l.date, l.preferredTime),
     }));
   } else if (data.origin && data.destination && data.depart_date) {
     segments.push({
       origin: data.origin,
       destination: data.destination,
       date: data.depart_date,
-      preferredTime: data.depart_date,
+      preferredTime: timeFor(data.depart_date),
     });
+    if (data.trip_type === "round_trip" && data.return_date) {
+      segments.push({
+        origin: data.destination,
+        destination: data.origin,
+        date: data.return_date,
+        preferredTime: timeFor(data.return_date),
+      });
+    }
   }
   return {
     tripType: data.trip_type ?? (segments.length > 1 ? "round_trip" : "one_way"),
