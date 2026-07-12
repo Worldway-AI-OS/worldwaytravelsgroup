@@ -28,7 +28,7 @@ const NAV: NavItem[] = [
 ];
 
 const linkClass =
-  "group relative whitespace-nowrap px-3 py-2 text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground transition-colors duration-300 hover:text-primary after:pointer-events-none after:absolute after:bottom-0 after:left-3 after:right-3 after:h-px after:origin-center after:scale-x-0 after:bg-gradient-to-r after:from-transparent after:via-primary after:to-transparent after:opacity-0 after:transition-all after:duration-500 hover:after:scale-x-100 hover:after:opacity-100";
+  "group relative whitespace-nowrap px-2 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors duration-300 hover:text-primary after:pointer-events-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-px after:origin-center after:scale-x-0 after:bg-gradient-to-r after:from-transparent after:via-primary after:to-transparent after:opacity-0 after:transition-all after:duration-500 hover:after:scale-x-100 hover:after:opacity-100";
 
 function FlightsDropdown({ item }: { item: Extract<NavItem, { children: unknown }> }) {
   const [open, setOpen] = useState(false);
@@ -96,19 +96,19 @@ export function SiteHeader() {
     : "/b2c";
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <Link to="/" aria-label="Worldway Travels Group home" className="flex items-center gap-3 font-serif text-xl tracking-widest text-primary">
-          <img src={logo.url} alt="Worldway Travels Group logo" className="h-11 w-11 rounded-full object-cover ring-1 ring-primary/40 shadow-[0_0_24px_-4px_oklch(0.82_0.13_85/0.55)]" />
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
+        <Link to="/" aria-label="Worldway Travels Group home" className="flex shrink-0 items-center gap-2.5 font-serif text-primary">
+          <img src={logo.url} alt="Worldway Travels Group logo" className="h-9 w-9 rounded-full object-cover ring-1 ring-primary/40 shadow-[0_0_18px_-6px_oklch(0.82_0.13_85/0.55)]" />
           <span className="flex flex-col leading-none whitespace-nowrap">
-            <span className="font-serif text-[1.05rem] tracking-[0.24em]">WORLDWAY <span className="text-foreground">TRAVELS GROUP</span></span>
-            <span className="mt-1.5 text-[0.55rem] uppercase tracking-[0.5em] text-muted-foreground">Luxury Journeys</span>
+            <span className="font-serif text-[0.82rem] tracking-[0.22em]">WORLDWAY <span className="text-foreground">TRAVELS GROUP</span></span>
+            <span className="mt-1 text-[0.5rem] uppercase tracking-[0.42em] text-muted-foreground">Luxury Journeys</span>
           </span>
         </Link>
-        <nav className="hidden items-center xl:flex">
+        <nav className="hidden min-w-0 flex-1 items-center justify-center xl:flex">
           {NAV.map((item, i) => (
             <div key={"to" in item ? item.to : item.label} className="flex items-center">
               {i > 0 ? (
-                <span aria-hidden className="mx-1 h-3 w-px bg-border/60" />
+                <span aria-hidden className="mx-0.5 h-2.5 w-px bg-border/50" />
               ) : null}
               {"to" in item ? (
                 <Link
@@ -124,18 +124,18 @@ export function SiteHeader() {
             </div>
           ))}
         </nav>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden shrink-0 items-center gap-2 md:flex">
           {session ? (
             <>
               <Link
                 to={roleHome}
-                className="max-w-[9rem] truncate rounded-full border border-primary/30 px-4 py-2 text-[10px] uppercase tracking-[0.24em] text-primary/90 transition-colors hover:bg-primary/10"
+                className="max-w-[7rem] truncate rounded-full border border-primary/30 px-3 py-1.5 text-[9px] uppercase tracking-[0.2em] text-primary/90 transition-colors hover:bg-primary/10"
               >
                 {session.name || session.email}
               </Link>
               <button
                 onClick={async () => { await portal.signOut(); nav({ to: "/" }); }}
-                className="whitespace-nowrap rounded-full px-3 py-2 text-[10px] uppercase tracking-[0.24em] text-muted-foreground transition-colors hover:text-primary"
+                className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[9px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-primary"
               >
                 Sign out
               </button>
@@ -143,7 +143,7 @@ export function SiteHeader() {
           ) : (
             <Link
               to="/auth"
-              className="rounded-full border border-primary/40 px-5 py-2 text-[10px] uppercase tracking-[0.28em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="rounded-full border border-primary/40 px-4 py-1.5 text-[9px] uppercase tracking-[0.24em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
             >
               Sign in
             </Link>
