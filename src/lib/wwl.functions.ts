@@ -9,8 +9,6 @@ import {
   getManifestCache,
   assertWalletOwner,
   toPartnerHotelPayload,
-  toPartnerPrivateJetPayload,
-  toPartnerTransferPayload,
   type AuthCtx,
   type PartnerResult,
   type PartnerLookupResult,
