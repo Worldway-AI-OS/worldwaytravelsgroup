@@ -63,6 +63,7 @@ function HotelsPage() {
                 kind="cities"
                 required
                 placeholder="Dubai, Positano, Kyoto…"
+                onChange={setDestination}
                 onSelect={(r) => setDestination(r.city ?? r.airport_name ?? "")}
               />
             </Field>

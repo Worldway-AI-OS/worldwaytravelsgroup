@@ -58,10 +58,12 @@ function BusesPage() {
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Field label="From">
               <LocationAutocomplete name="origin_visible" kind="cities" required placeholder="Delhi, Rome, Bangkok…"
+                onChange={setOrigin}
                 onSelect={(r) => setOrigin(r.city ?? r.airport_name ?? "")} />
             </Field>
             <Field label="To">
               <LocationAutocomplete name="destination_visible" kind="cities" required placeholder="Jaipur, Florence, Chiang Mai…"
+                onChange={setDestination}
                 onSelect={(r) => setDestination(r.city ?? r.airport_name ?? "")} />
             </Field>
             <Field label="Date"><input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} /></Field>
