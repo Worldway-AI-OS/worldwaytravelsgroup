@@ -421,7 +421,7 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
   const headers = partnerHeaders();
   if (!headers) {
     console.error("Missing partner API key configuration");
-    return makePartnerFallback(key, payload) ?? { ok: false, status: 500, error: "Service temporarily unavailable" };
+    return { ok: false, status: 500, error: "Partner API key is not configured" };
   }
   await ensureManifest();
   const path = normalizePartnerPath(manifestCache?.map[key] ?? ENDPOINTS[key]);
@@ -445,18 +445,15 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
         : typeof record?.message === "string"
           ? record.message
           : `Request failed (${res.status})`;
-      const fallback = makePartnerFallback(key, payload);
-      if (fallback && (res.status >= 500 || /no\s*data|server function info not found/i.test(msg))) return fallback;
+      console.error("Partner API request failed", { key, path, status: res.status, message: msg });
       return { ok: false, status: res.status, error: msg, data };
     }
     const normalized = normalizePartnerData(key, data, payload);
-    const fallback = makePartnerFallback(key, payload);
-    const errorText = partnerDataError(normalized);
-    if (fallback && errorText && /no\s*data|temporarily unavailable|upstream|provider|failed/i.test(errorText)) return fallback;
-    if (fallback && !hasUsablePartnerData(key, normalized)) return fallback;
     return { ok: true, status: res.status, data: normalized };
   } catch (err) {
-    return makePartnerFallback(key, payload) ?? { ok: false, status: 0, error: err instanceof Error ? err.message : "Network error" };
+    const message = err instanceof Error ? err.message : "Network error";
+    console.error("Partner API network error", { key, path, message });
+    return { ok: false, status: 0, error: message };
   }
 }
 
