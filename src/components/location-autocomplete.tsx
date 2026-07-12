@@ -48,6 +48,7 @@ export function LocationAutocomplete({
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const listId = useId();
   const lookup = useServerFn(lookupPartner);
 
@@ -73,7 +74,7 @@ export function LocationAutocomplete({
         } else {
           setRows(res.results ?? []);
           setError(null);
-          setOpen(true);
+          setOpen(document.activeElement === inputRef.current);
           setActive(-1);
         }
       } finally {
@@ -90,6 +91,7 @@ export function LocationAutocomplete({
     function onSearchSubmit() {
       setOpen(false);
       setActive(-1);
+      inputRef.current?.blur();
     }
     document.addEventListener("mousedown", onDoc);
     window.addEventListener("wwtg:search-submit", onSearchSubmit);
@@ -117,6 +119,7 @@ export function LocationAutocomplete({
         <span className="mb-1.5 block text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{label}</span>
       ) : null}
       <input
+        ref={inputRef}
         name={name}
         required={required}
         autoComplete="off"
