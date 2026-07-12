@@ -24,6 +24,16 @@ type Hotel = {
 };
 type HotelPayload = { hotels?: Hotel[]; message?: string } | null | undefined | unknown;
 
+function readHotels(data: unknown): Hotel[] {
+  if (!data || typeof data !== "object") return [];
+  const d = data as Record<string, unknown>;
+  const nested = d.data && typeof d.data === "object" && !Array.isArray(d.data) ? d.data as Record<string, unknown> : null;
+  const direct = d.hotels ?? d.properties ?? d.results ?? d.items;
+  const inner = nested ? nested.hotels ?? nested.properties ?? nested.results ?? nested.items : undefined;
+  const value = Array.isArray(direct) ? direct : Array.isArray(inner) ? inner : [];
+  return value as Hotel[];
+}
+
 function fmtPrice(v?: number, c?: string) {
   if (v == null || Number.isNaN(v)) return "—";
   try {
@@ -43,11 +53,7 @@ export function HotelResults({
   data: unknown;
 }) {
   const hotels = useMemo<Hotel[]>(() => {
-    const d = data as HotelPayload;
-    if (d && typeof d === "object" && Array.isArray((d as { hotels?: unknown }).hotels)) {
-      return (d as { hotels: Hotel[] }).hotels;
-    }
-    return [];
+    return readHotels(data as HotelPayload);
   }, [data]);
 
   return (

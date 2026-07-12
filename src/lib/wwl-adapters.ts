@@ -51,7 +51,7 @@ export function toPartnerFlightPayload(data: {
       date: data.depart_date,
       preferredTime: timeFor(data.depart_date),
     });
-    if (data.trip_type === "round_trip" && data.return_date) {
+    if (data.return_date && data.trip_type !== "one_way") {
       segments.push({
         origin: data.destination,
         destination: data.origin,

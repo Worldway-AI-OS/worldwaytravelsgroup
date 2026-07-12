@@ -121,6 +121,7 @@ export function LocationAutocomplete({
           setOpen(true);
         }}
         onFocus={() => { if (rows.length) setOpen(true); }}
+        onBlur={() => { window.setTimeout(() => setOpen(false), 120); }}
         onKeyDown={(e) => {
           if (!open || !rows.length) return;
           if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(rows.length - 1, i + 1)); }
