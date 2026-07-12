@@ -10,7 +10,7 @@ export function toPartnerHotelPayload(data: {
 }) {
   const rooms = Math.max(1, data.rooms ?? 1);
   const guests = Math.max(1, data.guests ?? 2);
-  const adultsPerRoom = Math.max(1, Math.floor(guests / rooms));
+  const adultsPerRoom = Math.max(1, Math.ceil(guests / rooms));
   return {
     destination: data.destination,
     checkIn: data.check_in,

@@ -94,7 +94,7 @@ function normalizePartnerPath(path: string): string {
 }
 
 export function partnerHeaders(): Record<string, string> | null {
-  const apiKey = process.env.WORLDWAY_PARTNER_API_KEY ?? process.env.WWL_PARTNER_API_KEY;
+  const apiKey = process.env.WWL_PARTNER_API_KEY || process.env.WORLDWAY_PARTNER_API_KEY;
   if (!apiKey) return null;
   const env = process.env.WORLDWAY_PARTNER_ENV ?? "production";
   return {
@@ -191,13 +191,21 @@ function pickArray(record: Record<string, Json> | null, keys: string[]): Json[] 
 }
 
 function normalizePartnerData(key: EndpointKey, data: Json, payload: unknown): Json {
+  if (Array.isArray(data)) {
+    return { ok: true, vertical: key.replace(/s$/, ""), [key]: data };
+  }
+  
   const top = asJsonRecord(data);
+  if (top && Array.isArray(top.data)) {
+    return { ok: true, vertical: key.replace(/s$/, ""), [key]: top.data };
+  }
+  
   const nested = asJsonRecord(top?.data);
   const source = nested ?? top;
   if (!top && !nested) return data;
 
   if (key === "flights") {
-    const flights = pickArray(top, ["flights", "results", "items"]) ?? pickArray(nested, ["flights", "results", "items"]);
+    const flights = pickArray(top, ["flights", "results", "items", "search_results"]) ?? pickArray(nested, ["flights", "results", "items", "search_results"]);
     return flights ? { ...(source ?? {}), ok: true, vertical: "flight", flights } : data;
   }
 
@@ -237,9 +245,9 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
     console.error("Missing partner API key configuration");
     return { ok: false, status: 500, error: "Service temporarily unavailable" };
   }
+  await ensureManifest();
   const path = normalizePartnerPath(manifestCache?.map[key] ?? ENDPOINTS[key]);
   try {
-    void ensureManifest();
     const res = await fetch(`${BASE}${path}`, {
       method: "POST",
       headers,
@@ -259,7 +267,7 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
         : typeof record?.message === "string"
           ? record.message
           : `Request failed (${res.status})`;
-      if (key === "buses" && res.status === 502 && msg.includes("Server function info not found")) {
+      if (key === "buses" && (res.status === 502 || res.status === 504) && msg.includes("Server function info not found")) {
         return makeBusFallback(payload);
       }
       return { ok: false, status: res.status, error: msg, data };
