@@ -53,8 +53,7 @@ export function LocationAutocomplete({
 
   useEffect(() => {
     onChange?.(value);
-     
-  }, [value]);
+  }, [value, onChange]);
 
   useEffect(() => {
     const q = value.trim();
