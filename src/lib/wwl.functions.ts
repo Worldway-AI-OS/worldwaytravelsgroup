@@ -162,6 +162,7 @@ export const searchTransfers = createServerFn({ method: "POST" })
   });
 
 export const buildTrip = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => tripBuilderSchema.parse(d))
   .handler(async ({ data }) => {
     const { callPartner } = await import("./wwl.server");
@@ -176,6 +177,7 @@ export const searchBuses = createServerFn({ method: "POST" })
   });
 
 export const quotePrivateJet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => privateJetsSchema.parse(d))
   .handler(async ({ data }) => {
     const { callPartner } = await import("./wwl.server");
@@ -183,9 +185,24 @@ export const quotePrivateJet = createServerFn({ method: "POST" })
   });
 
 export const conciergeChat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => conciergeSchema.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { callPartner } = await import("./wwl.server");
+    // Tier enforcement: AI Concierge is Elite / Elite+ (or admin/agent/B2B).
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    const { data: isSuper } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "super_admin" });
+    const { data: isAgent } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "agent" });
+    const { data: isB2b } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "b2b" });
+    let allowed = isAdmin === true || isSuper === true || isAgent === true || isB2b === true;
+    if (!allowed) {
+      const { data: prof } = await context.supabase.from("profiles").select("tier").eq("id", context.userId).maybeSingle();
+      const tier = (prof as { tier?: string } | null)?.tier ?? "traveler";
+      allowed = tier === "elite" || tier === "elite_plus";
+    }
+    if (!allowed) {
+      return { ok: false, status: 403, error: "AI Concierge requires an Elite membership." };
+    }
     return callPartner("concierge", data);
   });
 
