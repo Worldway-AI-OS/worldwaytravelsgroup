@@ -57,6 +57,7 @@ function FlightsPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    window.dispatchEvent(new Event("wwtg:search-submit"));
     if (!portal.canSearch()) { setGate(true); return; }
     setError(null);
     if (trip === "multi_city") {

@@ -30,6 +30,7 @@ function BusesPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    window.dispatchEvent(new Event("wwtg:search-submit"));
     if (!origin || !destination) { setError("Please choose both cities."); return; }
     if (!portal.canSearch()) { setGate(true); return; }
     setLoading(true); setError(null); setData(null);
