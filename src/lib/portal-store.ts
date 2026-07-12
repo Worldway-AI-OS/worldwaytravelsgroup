@@ -81,12 +81,12 @@ export const portal = {
     if (!s) return null;
     return s.tier ?? "traveler";
   },
-  async setTier(id: string, tier: MemberTier) {
-    const { supabase } = await import("@/integrations/supabase/client");
-    await supabase.from("profiles").update({ tier }).eq("id", id);
-    _users = _users.map((u) => (u.id === id ? { ...u, tier } : u));
-    if (_session && _session.id === id) _session = { ..._session, tier };
-    emit();
+  // Membership tier changes must originate from a verified payment webhook or
+  // admin action on the server. The client cannot self-upgrade — the profiles
+  // table has a BEFORE UPDATE trigger that rejects tier writes from non
+  // service-role sessions. This stub is kept only so legacy callers compile.
+  async setTier(_id: string, _tier: MemberTier) {
+    throw new Error("Membership upgrades must be completed via checkout — please contact the concierge.");
   },
   hasAiAccess(): boolean {
     const s = this.session();
