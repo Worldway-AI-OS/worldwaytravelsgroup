@@ -9,6 +9,8 @@ import {
   getManifestCache,
   assertWalletOwner,
   toPartnerHotelPayload,
+  toPartnerPrivateJetPayload,
+  toPartnerTransferPayload,
   type AuthCtx,
   type PartnerResult,
   type PartnerLookupResult,
@@ -157,8 +159,8 @@ export const searchActivities = createServerFn({ method: "POST" })
 export const searchTransfers = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => transfersSchema.parse(d))
   .handler(async ({ data }) => {
-    const { callPartner } = await import("./wwl.server");
-    return callPartner("transfers", data);
+    const { callPartner, toPartnerTransferPayload } = await import("./wwl.server");
+    return callPartner("transfers", toPartnerTransferPayload(data));
   });
 
 export const buildTrip = createServerFn({ method: "POST" })
@@ -180,8 +182,8 @@ export const quotePrivateJet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => privateJetsSchema.parse(d))
   .handler(async ({ data }) => {
-    const { callPartner } = await import("./wwl.server");
-    return callPartner("privateJets", data);
+    const { callPartner, toPartnerPrivateJetPayload } = await import("./wwl.server");
+    return callPartner("privateJets", toPartnerPrivateJetPayload(data));
   });
 
 export const conciergeChat = createServerFn({ method: "POST" })
