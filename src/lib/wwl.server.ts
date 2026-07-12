@@ -215,6 +215,54 @@ export async function callPartnerLookup(
   }
 }
 
+async function resolveAirportCode(value: string): Promise<string> {
+  const raw = value.trim();
+  if (/^[a-z0-9]{3,4}$/i.test(raw)) return raw.toUpperCase();
+  const lookup = await callPartnerLookup("airports", raw, 1);
+  const first = lookup.results?.[0];
+  return (first?.iata ?? raw).toUpperCase();
+}
+
+export async function toResolvedPartnerFlightPayload(data: {
+  origin?: string;
+  destination?: string;
+  depart_date?: string;
+  return_date?: string;
+  legs?: { origin: string; destination: string; date: string; preferredTime?: string }[];
+  passengers?: number;
+  cabin?: string;
+  trip_type?: "one_way" | "round_trip" | "multi_city";
+}) {
+  if (data.legs && data.legs.length > 0) {
+    const legs = await Promise.all(data.legs.map(async (leg) => ({
+      ...leg,
+      origin: await resolveAirportCode(leg.origin),
+      destination: await resolveAirportCode(leg.destination),
+    })));
+    return toPartnerFlightPayload({ ...data, legs });
+  }
+  return toPartnerFlightPayload({
+    ...data,
+    origin: data.origin ? await resolveAirportCode(data.origin) : data.origin,
+    destination: data.destination ? await resolveAirportCode(data.destination) : data.destination,
+  });
+}
+
+export async function toResolvedPartnerPrivateJetPayload(data: {
+  origin: string;
+  destination: string;
+  depart_date: string;
+  return_date?: string;
+  passengers: number;
+  aircraft?: string;
+}) {
+  return toPartnerPrivateJetPayload({
+    ...data,
+    origin: await resolveAirportCode(data.origin),
+    destination: await resolveAirportCode(data.destination),
+  });
+}
+
 export type AuthCtx = {
   userId: string;
   claims: { email?: string | null } & Record<string, unknown>;
