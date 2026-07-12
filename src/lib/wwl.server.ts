@@ -192,7 +192,7 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
     console.error("Missing partner API key configuration");
     return { ok: false, status: 500, error: "Service temporarily unavailable" };
   }
-  const path = manifestCache?.map[key] ?? ENDPOINTS[key];
+  const path = normalizePartnerPath(manifestCache?.map[key] ?? ENDPOINTS[key]);
   try {
     void ensureManifest();
     const res = await fetch(`${BASE}${path}`, {
