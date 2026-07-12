@@ -3,9 +3,14 @@
 // (tss-serverfn-split) doesn't strip handler-referenced siblings.
 // See knowledge: tanstack-serverfn-splitting.
 
-import { toPartnerHotelPayload, toPartnerFlightPayload } from "./wwl-adapters";
+import {
+  toPartnerHotelPayload,
+  toPartnerFlightPayload,
+  toPartnerPrivateJetPayload,
+  toPartnerTransferPayload,
+} from "./wwl-adapters";
 
-export { toPartnerHotelPayload, toPartnerFlightPayload };
+export { toPartnerHotelPayload, toPartnerFlightPayload, toPartnerPrivateJetPayload, toPartnerTransferPayload };
 
 export const BASE = "https://worldwayluxe.com/api/public/partner";
 
@@ -148,9 +153,12 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
       data = { raw: text };
     }
     if (!res.ok) {
-      const msg = (data && typeof data === "object" && !Array.isArray(data) && typeof (data as Record<string, Json>).message === "string")
-        ? String((data as Record<string, Json>).message)
-        : `Request failed (${res.status})`;
+      const record = data && typeof data === "object" && !Array.isArray(data) ? data as Record<string, Json> : null;
+      const msg = typeof record?.error === "string"
+        ? record.error
+        : typeof record?.message === "string"
+          ? record.message
+          : `Request failed (${res.status})`;
       return { ok: false, status: res.status, error: msg, data };
     }
     return { ok: true, status: res.status, data };
