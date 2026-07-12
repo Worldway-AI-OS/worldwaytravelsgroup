@@ -28,6 +28,7 @@ export function SearchForm({
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    window.dispatchEvent(new Event("wwtg:search-submit"));
     if (requireSession && !portal.session()) {
       setGateOpen(true);
       return;
