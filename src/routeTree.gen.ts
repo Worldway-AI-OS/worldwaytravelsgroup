@@ -16,6 +16,7 @@ import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PrivateJetsRouteImport } from './routes/private-jets'
 import { Route as PrePurchasedFlightsRouteImport } from './routes/pre-purchased-flights'
 import { Route as MembershipRouteImport } from './routes/membership'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as KycRouteImport } from './routes/kyc'
 import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as FlightsRouteImport } from './routes/flights'
@@ -50,6 +51,10 @@ import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminApiRouteImport } from './routes/admin.api'
 import { Route as AdminAgentsRouteImport } from './routes/admin.agents'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
@@ -84,6 +89,11 @@ const PrePurchasedFlightsRoute = PrePurchasedFlightsRouteImport.update({
 const MembershipRoute = MembershipRouteImport.update({
   id: '/membership',
   path: '/membership',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KycRoute = KycRouteImport.update({
@@ -257,6 +267,29 @@ const AdminAgentsRoute = AdminAgentsRouteImport.update({
   path: '/agents',
   getParentRoute: () => AdminRoute,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -274,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
+  '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
   '/pre-purchased-flights': typeof PrePurchasedFlightsRoute
   '/private-jets': typeof PrivateJetsRoute
@@ -281,6 +315,8 @@ export interface FileRoutesByFullPath {
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
   '/wallet': typeof WalletRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -300,6 +336,8 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -314,6 +352,7 @@ export interface FileRoutesByTo {
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
+  '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
   '/pre-purchased-flights': typeof PrePurchasedFlightsRoute
   '/private-jets': typeof PrivateJetsRoute
@@ -321,6 +360,8 @@ export interface FileRoutesByTo {
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
   '/wallet': typeof WalletRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -340,6 +381,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/agent': typeof AgentIndexRoute
   '/b2b': typeof B2bIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -358,6 +401,7 @@ export interface FileRoutesById {
   '/flights': typeof FlightsRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
+  '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
   '/pre-purchased-flights': typeof PrePurchasedFlightsRoute
   '/private-jets': typeof PrivateJetsRoute
@@ -365,6 +409,8 @@ export interface FileRoutesById {
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
   '/wallet': typeof WalletRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -384,6 +430,8 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -403,6 +451,7 @@ export interface FileRouteTypes {
     | '/flights'
     | '/hotels'
     | '/kyc'
+    | '/mcp'
     | '/membership'
     | '/pre-purchased-flights'
     | '/private-jets'
@@ -410,6 +459,8 @@ export interface FileRouteTypes {
     | '/transfers'
     | '/trip-builder'
     | '/wallet'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -429,6 +480,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/agent/'
     | '/b2b/'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -443,6 +496,7 @@ export interface FileRouteTypes {
     | '/flights'
     | '/hotels'
     | '/kyc'
+    | '/mcp'
     | '/membership'
     | '/pre-purchased-flights'
     | '/private-jets'
@@ -450,6 +504,8 @@ export interface FileRouteTypes {
     | '/transfers'
     | '/trip-builder'
     | '/wallet'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -469,6 +525,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/agent'
     | '/b2b'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
   id:
     | '__root__'
     | '/'
@@ -486,6 +544,7 @@ export interface FileRouteTypes {
     | '/flights'
     | '/hotels'
     | '/kyc'
+    | '/mcp'
     | '/membership'
     | '/pre-purchased-flights'
     | '/private-jets'
@@ -493,6 +552,8 @@ export interface FileRouteTypes {
     | '/transfers'
     | '/trip-builder'
     | '/wallet'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -512,6 +573,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/agent/'
     | '/b2b/'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -530,6 +593,7 @@ export interface RootRouteChildren {
   FlightsRoute: typeof FlightsRoute
   HotelsRoute: typeof HotelsRoute
   KycRoute: typeof KycRoute
+  McpRoute: typeof McpRoute
   MembershipRoute: typeof MembershipRoute
   PrePurchasedFlightsRoute: typeof PrePurchasedFlightsRoute
   PrivateJetsRoute: typeof PrivateJetsRoute
@@ -537,7 +601,11 @@ export interface RootRouteChildren {
   TransfersRoute: typeof TransfersRoute
   TripBuilderRoute: typeof TripBuilderRoute
   WalletRoute: typeof WalletRoute
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   PrivateAviationEmptyLegsRoute: typeof PrivateAviationEmptyLegsRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -589,6 +657,13 @@ declare module '@tanstack/react-router' {
       path: '/membership'
       fullPath: '/membership'
       preLoaderRoute: typeof MembershipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kyc': {
@@ -829,6 +904,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAgentsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -908,6 +1011,7 @@ const rootRouteChildren: RootRouteChildren = {
   FlightsRoute: FlightsRoute,
   HotelsRoute: HotelsRoute,
   KycRoute: KycRoute,
+  McpRoute: McpRoute,
   MembershipRoute: MembershipRoute,
   PrePurchasedFlightsRoute: PrePurchasedFlightsRoute,
   PrivateJetsRoute: PrivateJetsRoute,
@@ -915,7 +1019,12 @@ const rootRouteChildren: RootRouteChildren = {
   TransfersRoute: TransfersRoute,
   TripBuilderRoute: TripBuilderRoute,
   WalletRoute: WalletRoute,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   PrivateAviationEmptyLegsRoute: PrivateAviationEmptyLegsRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
