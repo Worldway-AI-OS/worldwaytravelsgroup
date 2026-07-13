@@ -17,11 +17,15 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Sign in or create your Worldway Travels Group account — clients, agents, and admins." },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>) => ({
+    next: typeof s.next === "string" ? s.next : undefined,
+  }),
   component: AuthPage,
 });
 
 function AuthPage() {
   const nav = useNavigate();
+  const { next } = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [role, setRole] = useState<Role>("b2c");
   const [email, setEmail] = useState("");
@@ -30,7 +34,16 @@ function AuthPage() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  function safeNext(): string | null {
+    if (!next) return null;
+    // Only allow same-origin relative paths.
+    if (!next.startsWith("/") || next.startsWith("//")) return null;
+    return next;
+  }
+
   function routeFor(r: Role) {
+    const n = safeNext();
+    if (n) return n;
     if (r === "super_admin") return "/admin/super";
     if (r === "admin") return "/admin";
     if (r === "agent") return "/agent";
@@ -42,12 +55,12 @@ function AuthPage() {
   useEffect(() => {
     const unsub = portal.subscribe(() => {
       const s = portal.session();
-      if (s) nav({ to: routeFor(s.role) });
+      if (s) window.location.href = routeFor(s.role);
     });
     const s = portal.session();
-    if (s) nav({ to: routeFor(s.role) });
+    if (s) window.location.href = routeFor(s.role);
     return unsub;
-  }, [nav]);
+  }, [nav, next]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -59,11 +72,12 @@ function AuthPage() {
         if (error) throw error;
       } else {
         const requestedRole: Role = role === "super_admin" || role === "admin" ? "b2c" : role;
+        const n = safeNext();
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: n ? window.location.origin + n : window.location.origin,
             data: {
               full_name: name || email.split("@")[0],
               requested_role: requestedRole,
@@ -84,8 +98,9 @@ function AuthPage() {
     setErr(null);
     setBusy(true);
     try {
+      const n = safeNext();
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: n ? window.location.origin + n : window.location.origin,
       });
       if (result.error) throw result.error;
       // if redirected: browser navigates away
