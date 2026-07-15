@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { refreshPartnerManifest, getPartnerManifest } from "@/lib/wwl.functions";
 import { admin, ENDPOINTS, type ApiKey } from "@/lib/admin-store";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -30,6 +32,8 @@ function ApiPage() {
         <p className="text-sm text-muted-foreground">Keys, webhooks, endpoints, and usage across the Worldway partner platform.</p>
       </div>
 
+      <PartnerManifestPanel />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile label="Active keys" value={String(keys.filter((k) => k.status === "active").length)} />
         <StatTile label="Requests (30d)" value={totalReq.toLocaleString()} />
@@ -55,6 +59,59 @@ function ApiPage() {
 
 function Card({ children }: { children: React.ReactNode }) {
   return <div className="mt-4 overflow-hidden rounded-2xl border border-border/60 bg-card/60" style={{ boxShadow: "var(--shadow-portal)" }}>{children}</div>;
+}
+
+function PartnerManifestPanel() {
+  const runRefresh = useServerFn(refreshPartnerManifest);
+  const runGet = useServerFn(getPartnerManifest);
+  const [state, setState] = useState<{ version: string | null; endpoints: number | null; fetchedAt: number | null; loading: boolean; error: string | null; msg: string | null }>({
+    version: null, endpoints: null, fetchedAt: null, loading: false, error: null, msg: null,
+  });
+
+  async function load() {
+    setState((s) => ({ ...s, loading: true, error: null, msg: null }));
+    try {
+      const r = await runGet();
+      setState((s) => ({ ...s, loading: false, version: r.version, endpoints: r.endpoints?.length ?? 0, fetchedAt: r.fetchedAt }));
+    } catch (e) {
+      setState((s) => ({ ...s, loading: false, error: e instanceof Error ? e.message : "Failed to load manifest" }));
+    }
+  }
+
+  async function doRefresh() {
+    setState((s) => ({ ...s, loading: true, error: null, msg: null }));
+    try {
+      const r = await runRefresh();
+      setState((s) => ({ ...s, loading: false, version: r.version, endpoints: r.endpoints, fetchedAt: Date.now(), msg: r.ok ? `Manifest refreshed — ${r.endpoints} endpoints, v${r.version ?? "?"}` : "Refresh returned no manifest" }));
+    } catch (e) {
+      setState((s) => ({ ...s, loading: false, error: e instanceof Error ? e.message : "Refresh failed" }));
+    }
+  }
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-6" style={{ boxShadow: "var(--shadow-portal)" }}>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="text-[0.65rem] uppercase tracking-[0.3em] text-primary">Worldwayluxe partner</div>
+          <h2 className="mt-1 font-serif text-xl text-primary">Live manifest</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Pulls the latest endpoints (flights, hotels, jets, concierge tools) from worldwayluxe.com. Concierge replies are already live — this only refreshes route discovery.</p>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={load} disabled={state.loading} className="rounded-md border border-border/60 px-3 py-2 text-xs uppercase tracking-widest text-muted-foreground disabled:opacity-50">Check</button>
+          <button onClick={doRefresh} disabled={state.loading} className="rounded-md bg-primary px-3 py-2 text-xs uppercase tracking-widest text-primary-foreground disabled:opacity-50">
+            {state.loading ? "Refreshing…" : "Refresh manifest"}
+          </button>
+        </div>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3 text-sm">
+        <div className="rounded-lg border border-border/40 bg-background/40 p-3"><div className="text-[0.6rem] uppercase tracking-widest text-muted-foreground">Version</div><div className="mt-1 font-mono">{state.version ?? "—"}</div></div>
+        <div className="rounded-lg border border-border/40 bg-background/40 p-3"><div className="text-[0.6rem] uppercase tracking-widest text-muted-foreground">Endpoints</div><div className="mt-1 font-mono">{state.endpoints ?? "—"}</div></div>
+        <div className="rounded-lg border border-border/40 bg-background/40 p-3"><div className="text-[0.6rem] uppercase tracking-widest text-muted-foreground">Fetched</div><div className="mt-1 font-mono">{state.fetchedAt ? new Date(state.fetchedAt).toLocaleString() : "—"}</div></div>
+      </div>
+      {state.msg ? <div className="mt-3 text-xs text-primary">{state.msg}</div> : null}
+      {state.error ? <div className="mt-3 text-xs text-destructive">{state.error}</div> : null}
+    </div>
+  );
 }
 
 function KeysPanel({ keys, refresh }: { keys: ApiKey[]; refresh: () => void }) {
