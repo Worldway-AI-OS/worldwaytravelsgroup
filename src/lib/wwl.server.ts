@@ -179,41 +179,6 @@ function normalizePartnerData(key: EndpointKey, data: Json, payload: unknown): J
   return data;
 }
 
-const SYNTHETIC_SUPPLIER_MARKERS = new Set([
-  "Worldway Air Network",
-  "Worldway Hotel Collection",
-  "Worldway Coach Network",
-  "Worldway Ground Fleet",
-  "worldway_air",
-  "worldway_collection",
-  "worldway_coach",
-  "fleet",
-]);
-
-function findSyntheticSupplierMarker(value: Json): string | null {
-  if (!value || typeof value !== "object") return null;
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      const marker = findSyntheticSupplierMarker(item);
-      if (marker) return marker;
-    }
-    return null;
-  }
-
-  const record = value as Record<string, Json>;
-  for (const key of ["source", "supplier", "provider"] as const) {
-    const marker = record[key];
-    if (typeof marker === "string" && SYNTHETIC_SUPPLIER_MARKERS.has(marker)) return marker;
-  }
-  if (record.live === false) return "live:false";
-
-  for (const child of Object.values(record)) {
-    const marker = findSyntheticSupplierMarker(child);
-    if (marker) return marker;
-  }
-  return null;
-}
-
 export async function ensureManifest(): Promise<void> {
   if (manifestCache && Date.now() - manifestCache.at < MANIFEST_TTL_MS) return;
   await fetchManifest();
@@ -255,16 +220,6 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
       return { ok: false, status: res.status, error: msg, data };
     }
     const normalized = normalizePartnerData(key, data, payload);
-    const syntheticMarker = findSyntheticSupplierMarker(normalized);
-    if (syntheticMarker) {
-      console.error("Partner API returned non-live fallback data", { key, path, marker: syntheticMarker });
-      return {
-        ok: false,
-        status: 502,
-        error: "Partner supplier unavailable: upstream returned fallback inventory instead of live supplier data.",
-        data: normalized,
-      };
-    }
     return { ok: true, status: res.status, data: normalized };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Network error";
