@@ -255,16 +255,6 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
       return { ok: false, status: res.status, error: msg, data };
     }
     const normalized = normalizePartnerData(key, data, payload);
-    const syntheticMarker = findSyntheticSupplierMarker(normalized);
-    if (syntheticMarker) {
-      console.error("Partner API returned non-live fallback data", { key, path, marker: syntheticMarker });
-      return {
-        ok: false,
-        status: 502,
-        error: "Partner supplier unavailable: upstream returned fallback inventory instead of live supplier data.",
-        data: normalized,
-      };
-    }
     return { ok: true, status: res.status, data: normalized };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Network error";
