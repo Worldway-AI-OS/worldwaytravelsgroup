@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { PageShell, PageHero } from "@/components/search-shell";
 import { portal, type MemberTier } from "@/lib/portal-store";
 import { Check, Crown, Sparkles, Building2 } from "lucide-react";
@@ -107,11 +108,12 @@ function MembershipPage() {
   function choose(id: Plan["id"]) {
     if (id === "enterprise") { nav({ to: "/b2b" }); return; }
     if (!session) { nav({ to: "/auth" }); return; }
-    // Paid tier upgrades run through a verified payment flow on the server —
-    // never a direct client write. Route the member to their account to
-    // continue via the concierge until checkout is wired up.
-    void id;
-    nav({ to: "/account" });
+    if (id === "traveler") { nav({ to: "/account" }); return; }
+    // Paid tier upgrades run through a verified payment flow. Until checkout
+    // is wired, hand the member off to the concierge to complete the upgrade.
+    const label = PLANS.find((p) => p.id === id)?.name ?? "this plan";
+    toast.success(`Our concierge will help you upgrade to ${label}.`);
+    nav({ to: "/concierge" });
   }
 
   return (
