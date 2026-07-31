@@ -35,6 +35,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as B2bIndexRouteImport } from './routes/b2b.index'
 import { Route as AgentIndexRouteImport } from './routes/agent.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as PrivateAviationEmptyLegsRouteImport } from './routes/private-aviation.empty-legs'
 import { Route as B2bTeamRouteImport } from './routes/b2b.team'
 import { Route as B2bReportsRouteImport } from './routes/b2b.reports'
@@ -51,6 +52,12 @@ import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminApiRouteImport } from './routes/admin.api'
 import { Route as AdminAgentsRouteImport } from './routes/admin.agents'
+import { Route as AccountTripsRouteImport } from './routes/account.trips'
+import { Route as AccountTravellersRouteImport } from './routes/account.travellers'
+import { Route as AccountSavedRouteImport } from './routes/account.saved'
+import { Route as AccountNotificationsRouteImport } from './routes/account.notifications'
+import { Route as AccountDocumentsRouteImport } from './routes/account.documents'
+import { Route as AccountBookingsRouteImport } from './routes/account.bookings'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
@@ -186,6 +193,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AccountIndexRoute = AccountIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AccountRoute,
+} as any)
 const PrivateAviationEmptyLegsRoute =
   PrivateAviationEmptyLegsRouteImport.update({
     id: '/private-aviation/empty-legs',
@@ -267,6 +279,36 @@ const AdminAgentsRoute = AdminAgentsRouteImport.update({
   path: '/agents',
   getParentRoute: () => AdminRoute,
 } as any)
+const AccountTripsRoute = AccountTripsRouteImport.update({
+  id: '/trips',
+  path: '/trips',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountTravellersRoute = AccountTravellersRouteImport.update({
+  id: '/travellers',
+  path: '/travellers',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountSavedRoute = AccountSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountNotificationsRoute = AccountNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountDocumentsRoute = AccountDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountBookingsRoute = AccountBookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
+  getParentRoute: () => AccountRoute,
+} as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
@@ -293,7 +335,7 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
+  '/account': typeof AccountRouteWithChildren
   '/activities': typeof ActivitiesRoute
   '/admin': typeof AdminRouteWithChildren
   '/agent': typeof AgentRouteWithChildren
@@ -317,6 +359,12 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/account/bookings': typeof AccountBookingsRoute
+  '/account/documents': typeof AccountDocumentsRoute
+  '/account/notifications': typeof AccountNotificationsRoute
+  '/account/saved': typeof AccountSavedRoute
+  '/account/travellers': typeof AccountTravellersRoute
+  '/account/trips': typeof AccountTripsRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -333,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
+  '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
@@ -341,7 +390,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
   '/activities': typeof ActivitiesRoute
   '/aircraft': typeof AircraftRoute
   '/auth': typeof AuthRoute
@@ -362,6 +410,12 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/account/bookings': typeof AccountBookingsRoute
+  '/account/documents': typeof AccountDocumentsRoute
+  '/account/notifications': typeof AccountNotificationsRoute
+  '/account/saved': typeof AccountSavedRoute
+  '/account/travellers': typeof AccountTravellersRoute
+  '/account/trips': typeof AccountTripsRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -378,6 +432,7 @@ export interface FileRoutesByTo {
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
+  '/account': typeof AccountIndexRoute
   '/admin': typeof AdminIndexRoute
   '/agent': typeof AgentIndexRoute
   '/b2b': typeof B2bIndexRoute
@@ -387,7 +442,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
+  '/account': typeof AccountRouteWithChildren
   '/activities': typeof ActivitiesRoute
   '/admin': typeof AdminRouteWithChildren
   '/agent': typeof AgentRouteWithChildren
@@ -411,6 +466,12 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/account/bookings': typeof AccountBookingsRoute
+  '/account/documents': typeof AccountDocumentsRoute
+  '/account/notifications': typeof AccountNotificationsRoute
+  '/account/saved': typeof AccountSavedRoute
+  '/account/travellers': typeof AccountTravellersRoute
+  '/account/trips': typeof AccountTripsRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -427,6 +488,7 @@ export interface FileRoutesById {
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
+  '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
@@ -461,6 +523,12 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/account/bookings'
+    | '/account/documents'
+    | '/account/notifications'
+    | '/account/saved'
+    | '/account/travellers'
+    | '/account/trips'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -477,6 +545,7 @@ export interface FileRouteTypes {
     | '/b2b/reports'
     | '/b2b/team'
     | '/private-aviation/empty-legs'
+    | '/account/'
     | '/admin/'
     | '/agent/'
     | '/b2b/'
@@ -485,7 +554,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/account'
     | '/activities'
     | '/aircraft'
     | '/auth'
@@ -506,6 +574,12 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/account/bookings'
+    | '/account/documents'
+    | '/account/notifications'
+    | '/account/saved'
+    | '/account/travellers'
+    | '/account/trips'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -522,6 +596,7 @@ export interface FileRouteTypes {
     | '/b2b/reports'
     | '/b2b/team'
     | '/private-aviation/empty-legs'
+    | '/account'
     | '/admin'
     | '/agent'
     | '/b2b'
@@ -554,6 +629,12 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/account/bookings'
+    | '/account/documents'
+    | '/account/notifications'
+    | '/account/saved'
+    | '/account/travellers'
+    | '/account/trips'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -570,6 +651,7 @@ export interface FileRouteTypes {
     | '/b2b/reports'
     | '/b2b/team'
     | '/private-aviation/empty-legs'
+    | '/account/'
     | '/admin/'
     | '/agent/'
     | '/b2b/'
@@ -579,7 +661,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AccountRoute: typeof AccountRoute
+  AccountRoute: typeof AccountRouteWithChildren
   ActivitiesRoute: typeof ActivitiesRoute
   AdminRoute: typeof AdminRouteWithChildren
   AgentRoute: typeof AgentRouteWithChildren
@@ -792,6 +874,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/account/': {
+      id: '/account/'
+      path: '/'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AccountIndexRouteImport
+      parentRoute: typeof AccountRoute
+    }
     '/private-aviation/empty-legs': {
       id: '/private-aviation/empty-legs'
       path: '/private-aviation/empty-legs'
@@ -904,6 +993,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAgentsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/account/trips': {
+      id: '/account/trips'
+      path: '/trips'
+      fullPath: '/account/trips'
+      preLoaderRoute: typeof AccountTripsRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/travellers': {
+      id: '/account/travellers'
+      path: '/travellers'
+      fullPath: '/account/travellers'
+      preLoaderRoute: typeof AccountTravellersRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/saved': {
+      id: '/account/saved'
+      path: '/saved'
+      fullPath: '/account/saved'
+      preLoaderRoute: typeof AccountSavedRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/notifications': {
+      id: '/account/notifications'
+      path: '/notifications'
+      fullPath: '/account/notifications'
+      preLoaderRoute: typeof AccountNotificationsRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/documents': {
+      id: '/account/documents'
+      path: '/documents'
+      fullPath: '/account/documents'
+      preLoaderRoute: typeof AccountDocumentsRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/bookings': {
+      id: '/account/bookings'
+      path: '/bookings'
+      fullPath: '/account/bookings'
+      preLoaderRoute: typeof AccountBookingsRouteImport
+      parentRoute: typeof AccountRoute
+    }
     '/.well-known/oauth-protected-resource': {
       id: '/.well-known/oauth-protected-resource'
       path: '/.well-known/oauth-protected-resource'
@@ -934,6 +1065,29 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AccountRouteChildren {
+  AccountBookingsRoute: typeof AccountBookingsRoute
+  AccountDocumentsRoute: typeof AccountDocumentsRoute
+  AccountNotificationsRoute: typeof AccountNotificationsRoute
+  AccountSavedRoute: typeof AccountSavedRoute
+  AccountTravellersRoute: typeof AccountTravellersRoute
+  AccountTripsRoute: typeof AccountTripsRoute
+  AccountIndexRoute: typeof AccountIndexRoute
+}
+
+const AccountRouteChildren: AccountRouteChildren = {
+  AccountBookingsRoute: AccountBookingsRoute,
+  AccountDocumentsRoute: AccountDocumentsRoute,
+  AccountNotificationsRoute: AccountNotificationsRoute,
+  AccountSavedRoute: AccountSavedRoute,
+  AccountTravellersRoute: AccountTravellersRoute,
+  AccountTripsRoute: AccountTripsRoute,
+  AccountIndexRoute: AccountIndexRoute,
+}
+
+const AccountRouteWithChildren =
+  AccountRoute._addFileChildren(AccountRouteChildren)
 
 interface AdminRouteChildren {
   AdminAgentsRoute: typeof AdminAgentsRoute
@@ -997,7 +1151,7 @@ const B2bRouteWithChildren = B2bRoute._addFileChildren(B2bRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AccountRoute: AccountRoute,
+  AccountRoute: AccountRouteWithChildren,
   ActivitiesRoute: ActivitiesRoute,
   AdminRoute: AdminRouteWithChildren,
   AgentRoute: AgentRouteWithChildren,
