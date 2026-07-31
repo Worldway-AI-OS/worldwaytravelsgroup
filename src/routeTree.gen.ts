@@ -53,6 +53,10 @@ import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminApiRouteImport } from './routes/admin.api'
 import { Route as AdminAgentsRouteImport } from './routes/admin.agents'
 import { Route as AccountTripsRouteImport } from './routes/account.trips'
+import { Route as AccountTravellersRouteImport } from './routes/account.travellers'
+import { Route as AccountSavedRouteImport } from './routes/account.saved'
+import { Route as AccountNotificationsRouteImport } from './routes/account.notifications'
+import { Route as AccountDocumentsRouteImport } from './routes/account.documents'
 import { Route as AccountBookingsRouteImport } from './routes/account.bookings'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
@@ -280,6 +284,26 @@ const AccountTripsRoute = AccountTripsRouteImport.update({
   path: '/trips',
   getParentRoute: () => AccountRoute,
 } as any)
+const AccountTravellersRoute = AccountTravellersRouteImport.update({
+  id: '/travellers',
+  path: '/travellers',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountSavedRoute = AccountSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountNotificationsRoute = AccountNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountDocumentsRoute = AccountDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => AccountRoute,
+} as any)
 const AccountBookingsRoute = AccountBookingsRouteImport.update({
   id: '/bookings',
   path: '/bookings',
@@ -336,6 +360,10 @@ export interface FileRoutesByFullPath {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/account/bookings': typeof AccountBookingsRoute
+  '/account/documents': typeof AccountDocumentsRoute
+  '/account/notifications': typeof AccountNotificationsRoute
+  '/account/saved': typeof AccountSavedRoute
+  '/account/travellers': typeof AccountTravellersRoute
   '/account/trips': typeof AccountTripsRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
@@ -383,6 +411,10 @@ export interface FileRoutesByTo {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/account/bookings': typeof AccountBookingsRoute
+  '/account/documents': typeof AccountDocumentsRoute
+  '/account/notifications': typeof AccountNotificationsRoute
+  '/account/saved': typeof AccountSavedRoute
+  '/account/travellers': typeof AccountTravellersRoute
   '/account/trips': typeof AccountTripsRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
@@ -435,6 +467,10 @@ export interface FileRoutesById {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/account/bookings': typeof AccountBookingsRoute
+  '/account/documents': typeof AccountDocumentsRoute
+  '/account/notifications': typeof AccountNotificationsRoute
+  '/account/saved': typeof AccountSavedRoute
+  '/account/travellers': typeof AccountTravellersRoute
   '/account/trips': typeof AccountTripsRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
@@ -488,6 +524,10 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/account/bookings'
+    | '/account/documents'
+    | '/account/notifications'
+    | '/account/saved'
+    | '/account/travellers'
     | '/account/trips'
     | '/admin/agents'
     | '/admin/api'
@@ -535,6 +575,10 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/account/bookings'
+    | '/account/documents'
+    | '/account/notifications'
+    | '/account/saved'
+    | '/account/travellers'
     | '/account/trips'
     | '/admin/agents'
     | '/admin/api'
@@ -586,6 +630,10 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/account/bookings'
+    | '/account/documents'
+    | '/account/notifications'
+    | '/account/saved'
+    | '/account/travellers'
     | '/account/trips'
     | '/admin/agents'
     | '/admin/api'
@@ -952,6 +1000,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountTripsRouteImport
       parentRoute: typeof AccountRoute
     }
+    '/account/travellers': {
+      id: '/account/travellers'
+      path: '/travellers'
+      fullPath: '/account/travellers'
+      preLoaderRoute: typeof AccountTravellersRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/saved': {
+      id: '/account/saved'
+      path: '/saved'
+      fullPath: '/account/saved'
+      preLoaderRoute: typeof AccountSavedRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/notifications': {
+      id: '/account/notifications'
+      path: '/notifications'
+      fullPath: '/account/notifications'
+      preLoaderRoute: typeof AccountNotificationsRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/documents': {
+      id: '/account/documents'
+      path: '/documents'
+      fullPath: '/account/documents'
+      preLoaderRoute: typeof AccountDocumentsRouteImport
+      parentRoute: typeof AccountRoute
+    }
     '/account/bookings': {
       id: '/account/bookings'
       path: '/bookings'
@@ -992,12 +1068,20 @@ declare module '@tanstack/react-router' {
 
 interface AccountRouteChildren {
   AccountBookingsRoute: typeof AccountBookingsRoute
+  AccountDocumentsRoute: typeof AccountDocumentsRoute
+  AccountNotificationsRoute: typeof AccountNotificationsRoute
+  AccountSavedRoute: typeof AccountSavedRoute
+  AccountTravellersRoute: typeof AccountTravellersRoute
   AccountTripsRoute: typeof AccountTripsRoute
   AccountIndexRoute: typeof AccountIndexRoute
 }
 
 const AccountRouteChildren: AccountRouteChildren = {
   AccountBookingsRoute: AccountBookingsRoute,
+  AccountDocumentsRoute: AccountDocumentsRoute,
+  AccountNotificationsRoute: AccountNotificationsRoute,
+  AccountSavedRoute: AccountSavedRoute,
+  AccountTravellersRoute: AccountTravellersRoute,
   AccountTripsRoute: AccountTripsRoute,
   AccountIndexRoute: AccountIndexRoute,
 }
