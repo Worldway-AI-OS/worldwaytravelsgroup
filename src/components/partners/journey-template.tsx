@@ -16,14 +16,13 @@ import {
 } from "@/components/ui/accordion";
 import { JourneyGrid, DemoNotice } from "@/components/partners/journey-ui";
 import { QuoteRequestDialog } from "@/components/catalogue/quote-request-dialog";
-import { formatJourneyPrice, type Journey } from "@/lib/journeys";
+import { formatJourneyPrice, journeyToProduct, type Journey } from "@/lib/journeys";
 import {
   templateForKind,
   getTemplate,
   hasSection,
   type VerticalTemplate,
 } from "@/lib/partners/templates";
-import type { CatalogueProduct } from "@/lib/catalogue-types";
 import {
   Check,
   MapPin,
@@ -36,39 +35,6 @@ import {
   UtensilsCrossed,
   FileText,
 } from "lucide-react";
-
-export function journeyToProduct(j: Journey): CatalogueProduct {
-  return {
-    slug: j.code.toLowerCase(),
-    subtitle: j.subtitle,
-    highlights: j.highlights,
-    title: j.title,
-    location: `${j.cities[0] ?? j.country}, ${j.country}`,
-    description: j.subtitle,
-    image: j.media.hero,
-    priceFrom: j.priceFrom,
-    currency: j.currency,
-    duration: `${j.durationDays} days`,
-    tags: j.interests,
-    region: j.region,
-    kind: j.collectionKind as CatalogueProduct["kind"],
-    collectionTitle: j.collection,
-    detailBase: "/journeys",
-    supplier: j.partnerName,
-    supplierStatus: "on-request",
-    rating: j.rating,
-    reviewCount: j.reviewCount,
-    luxuryLevel: j.luxuryLevel,
-    travelStyles: [j.groupStyle],
-    interests: j.interests,
-    durationNights: j.durationNights,
-    familyFriendly: j.interests.includes("family"),
-    accessible: false,
-    groupSize: j.groupStyle === "private" || j.groupStyle === "charter" ? "private" : "small-group",
-    departureMonths: j.departures.map((d) => d.date.slice(0, 7)),
-    country: j.country,
-  } as CatalogueProduct;
-}
 
 function specValue(j: Journey, key: string): { label: string; value: string; icon: ReactNode } {
   switch (key) {

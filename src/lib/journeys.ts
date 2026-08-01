@@ -4,6 +4,7 @@
 // this shape, so no consumer needs to change.
 import { ALL_DEMO_JOURNEYS } from "./partners/demo-journeys-verticals";
 import type { Journey } from "./partners/types";
+import type { CatalogueProduct } from "./catalogue-types";
 
 export type { Journey };
 
@@ -95,4 +96,39 @@ export function relatedJourneys(j: Journey, limit = 3): Journey[] {
     .sort((a, b) => b.s - a.s)
     .slice(0, limit)
     .map((r) => r.x);
+}
+
+/** Adapts a journey to the shared catalogue product shape used by the
+ *  quote/booking dialog and cross-collection components. */
+export function journeyToProduct(j: Journey): CatalogueProduct {
+  return {
+    slug: j.code.toLowerCase(),
+    subtitle: j.subtitle,
+    highlights: j.highlights,
+    title: j.title,
+    location: `${j.cities[0] ?? j.country}, ${j.country}`,
+    description: j.subtitle,
+    image: j.media.hero,
+    priceFrom: j.priceFrom,
+    currency: j.currency,
+    duration: `${j.durationDays} days`,
+    tags: j.interests,
+    region: j.region,
+    kind: j.collectionKind as CatalogueProduct["kind"],
+    collectionTitle: j.collection,
+    detailBase: "/journeys",
+    supplier: j.partnerName,
+    supplierStatus: "on-request",
+    rating: j.rating,
+    reviewCount: j.reviewCount,
+    luxuryLevel: j.luxuryLevel,
+    travelStyles: [j.groupStyle],
+    interests: j.interests,
+    durationNights: j.durationNights,
+    familyFriendly: j.interests.includes("family"),
+    accessible: false,
+    groupSize: j.groupStyle === "private" || j.groupStyle === "charter" ? "private" : "small-group",
+    departureMonths: j.departures.map((d) => d.date.slice(0, 7)),
+    country: j.country,
+  } as CatalogueProduct;
 }
