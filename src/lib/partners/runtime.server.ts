@@ -518,6 +518,11 @@ export async function syncCatalogue(
   const missing = missingSecrets(cfg);
 
   if (missing.length || !cfg.endpoints.catalog) {
+    // A partner may license a bulk feed instead of a REST catalogue.
+    if (!missing.length && cfg.feed) {
+      const viaFeed = await syncFromFeed(cfg, started, cacheKey);
+      if (viaFeed) return viaFeed;
+    }
     log({
       at: new Date().toISOString(),
       partnerId: cfg.id,
