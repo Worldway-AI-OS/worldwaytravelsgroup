@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 const COMPANY = [
   { to: "/about", label: "About us" },
   { to: "/trust", label: "Trust & safety" },
+  { to: "/executive", label: "Partner readiness" },
   { to: "/help", label: "Help centre" },
   { to: "/contact", label: "Contact" },
 ] as const;
