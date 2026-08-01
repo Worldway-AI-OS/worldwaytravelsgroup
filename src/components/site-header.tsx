@@ -17,12 +17,40 @@ const NAV: NavItem[] = [
   },
   { to: "/hotels", label: "Hotels" },
   {
+    label: "Voyages",
+    children: [
+      { to: "/cruises", label: "Luxury Cruises" },
+      { to: "/expedition-cruises", label: "Expedition Cruises" },
+      { to: "/river-cruises", label: "River Cruises" },
+      { to: "/world-cruises", label: "World Cruises" },
+      { to: "/rail", label: "Luxury Rail" },
+      { to: "/yachts", label: "Yacht Charters" },
+    ],
+  },
+  {
+    label: "Journeys",
+    children: [
+      { to: "/tours", label: "Ultra-Luxury Tours" },
+      { to: "/small-group", label: "Small Group" },
+      { to: "/tailor-made", label: "Tailor-Made" },
+      { to: "/safari", label: "Safari" },
+      { to: "/polar-expeditions", label: "Polar Expeditions" },
+      { to: "/cultural", label: "Cultural & Heritage" },
+      { to: "/honeymoon", label: "Honeymoon" },
+      { to: "/wellness", label: "Wellness" },
+      { to: "/family", label: "Family" },
+      { to: "/villas", label: "Villas & Estates" },
+    ],
+  },
+  {
     label: "Experiences",
     children: [
       { to: "/activities", label: "Activities" },
       { to: "/transfers", label: "Transfers" },
       { to: "/buses", label: "Coach & Bus" },
       { to: "/trip-builder", label: "Trip Builder" },
+      { to: "/insurance", label: "Travel Insurance" },
+      { to: "/visa", label: "Visa Services" },
     ],
   },
   {
