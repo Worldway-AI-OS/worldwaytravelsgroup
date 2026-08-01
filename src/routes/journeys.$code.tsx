@@ -1,18 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { JourneyGrid, DemoNotice } from "@/components/partners/journey-ui";
-import { getJourney, formatJourneyPrice, relatedJourneys, type Journey } from "@/lib/journeys";
-import { QuoteRequestDialog } from "@/components/catalogue/quote-request-dialog";
-import type { CatalogueProduct } from "@/lib/catalogue-types";
-import { Check, MapPin, Users, CalendarDays, Star } from "lucide-react";
+import { JourneyTemplate } from "@/components/partners/journey-template";
+import { getJourney, relatedJourneys, type Journey } from "@/lib/journeys";
+import { templateForKind, getTemplate } from "@/lib/partners/templates";
 
 export const Route = createFileRoute("/journeys/$code")({
   loader: ({ params }) => {
