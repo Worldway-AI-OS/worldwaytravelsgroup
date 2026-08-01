@@ -31,6 +31,9 @@ export type ViatorSearchResult = {
   pageSize: number;
   currency: string;
   products: ViatorProduct[];
+  /** "search" = destination/keyword scoped, "catalogue" = full worldwide catalogue walk */
+  mode?: "search" | "catalogue";
+  hasMore?: boolean;
 };
 
 const PROD_BASE = "https://api.viator.com/partner";
