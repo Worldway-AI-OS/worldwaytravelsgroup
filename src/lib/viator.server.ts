@@ -31,6 +31,9 @@ export type ViatorSearchResult = {
   pageSize: number;
   currency: string;
   products: ViatorProduct[];
+  /** "search" = destination/keyword scoped, "catalogue" = full worldwide catalogue walk */
+  mode?: "search" | "catalogue";
+  hasMore?: boolean;
 };
 
 const PROD_BASE = "https://api.viator.com/partner";
@@ -157,6 +160,7 @@ type RawProduct = {
   productCode?: string;
   title?: string;
   description?: string;
+  status?: string;
   images?: {
     variants?: { url?: string; width?: number; height?: number }[];
     isCover?: boolean;
@@ -223,6 +227,88 @@ export function normaliseProduct(p: RawProduct, fallbackCurrency: string): Viato
 
 // ---------- search ----------
 
+// ---------- full worldwide catalogue (all ~400k+ active products) ----------
+// Viator exposes the complete catalogue only through the ingestion endpoint
+// `/products/modified-since`, which is cursor-paged. We cache the cursor chain
+// in module memory so page N is reachable without re-walking from the start.
+
+const CATALOGUE_PAGE_SIZE = 24;
+// cursorChain[i] = cursor that returns catalogue page i+1 ("" = first page)
+let cursorChain: string[] = [""];
+let cursorChainAt = 0;
+const CURSOR_TTL_MS = 6 * 60 * 60 * 1000;
+// Hard cap on cursor walks per request so a deep page never hangs the worker.
+const MAX_WALK_STEPS = 8;
+
+type ModifiedSinceResponse = { products?: RawProduct[]; nextCursor?: string };
+
+async function fetchCataloguePage(cursor: string, count: number) {
+  const qs = new URLSearchParams({ count: String(count) });
+  if (cursor) qs.set("cursor", cursor);
+  return viatorFetch<ModifiedSinceResponse>(`/products/modified-since?${qs.toString()}`, {
+    method: "GET",
+  });
+}
+
+export async function browseFullCatalogue(
+  page: number,
+  pageSize: number,
+  currency: string,
+): Promise<ViatorSearchResult> {
+  const base: ViatorSearchResult = {
+    ok: false,
+    status: 502,
+    configured: viatorConfigured(),
+    environment: viatorEnvironment(),
+    totalCount: 0,
+    page,
+    pageSize,
+    currency,
+    products: [],
+    destination: null,
+    mode: "catalogue",
+  };
+
+  if (Date.now() - cursorChainAt > CURSOR_TTL_MS) {
+    cursorChain = [""];
+    cursorChainAt = Date.now();
+  }
+
+  // Walk forward until we have a cursor for the requested page.
+  let steps = 0;
+  while (cursorChain.length < page && steps < MAX_WALK_STEPS) {
+    const from = cursorChain[cursorChain.length - 1];
+    const res = await fetchCataloguePage(from, pageSize);
+    if (!res.ok) return { ...base, status: res.status, error: res.error };
+    const next = res.data?.nextCursor;
+    if (!next) break;
+    cursorChain.push(next);
+    steps += 1;
+  }
+
+  const cursor = cursorChain[Math.min(page, cursorChain.length) - 1] ?? "";
+  const res = await fetchCataloguePage(cursor, pageSize);
+  if (!res.ok) return { ...base, status: res.status, error: res.error };
+
+  const rows = (res.data?.products ?? []).filter(
+    (p) => !p.status || p.status.toUpperCase() === "ACTIVE",
+  );
+  const nextCursor = res.data?.nextCursor;
+  if (nextCursor && cursorChain.length === page) cursorChain.push(nextCursor);
+  const hasMore = Boolean(nextCursor) && rows.length > 0;
+
+  return {
+    ...base,
+    ok: true,
+    status: 200,
+    hasMore,
+    // The ingestion feed reports no grand total; expose a forward-only count so
+    // pagination stays honest instead of inventing a page count.
+    totalCount: (page - 1) * pageSize + rows.length + (hasMore ? pageSize : 0),
+    products: rows.map((p) => normaliseProduct(p, currency)),
+  };
+}
+
 export type ViatorSearchInput = {
   destination?: string;
   destinationId?: number;
@@ -268,6 +354,11 @@ export async function searchViator(input: ViatorSearchInput): Promise<ViatorSear
     dest = await resolveDestination(input.destination);
   }
 
+  // No destination and no keyword → browse the complete worldwide catalogue.
+  if (!dest && !(input.q || input.destination || "").trim()) {
+    return browseFullCatalogue(page, pageSize || CATALOGUE_PAGE_SIZE, currency);
+  }
+
   const start = (page - 1) * pageSize + 1;
 
   // Destination-scoped browsing uses /products/search (full catalogue + filters).
@@ -298,6 +389,7 @@ export async function searchViator(input: ViatorSearchInput): Promise<ViatorSear
       ...base,
       ok: true,
       status: 200,
+      mode: "search",
       destination: { id: dest.destinationId, name: dest.name || (input.destination ?? "") },
       totalCount: res.data?.totalCount ?? res.data?.products?.length ?? 0,
       products: (res.data?.products ?? []).map((p) => normaliseProduct(p, currency)),
@@ -333,6 +425,7 @@ export async function searchViator(input: ViatorSearchInput): Promise<ViatorSear
     ...base,
     ok: true,
     status: 200,
+    mode: "search",
     totalCount: res.data?.products?.totalCount ?? 0,
     products: (res.data?.products?.results ?? []).map((p) => normaliseProduct(p, currency)),
   };
