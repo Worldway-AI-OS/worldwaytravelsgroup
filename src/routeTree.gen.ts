@@ -59,7 +59,6 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AircraftRouteImport } from './routes/aircraft'
 import { Route as AgentRouteImport } from './routes/agent'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -86,6 +85,7 @@ import { Route as CruisesIndexRouteImport } from './routes/cruises.index'
 import { Route as B2bIndexRouteImport } from './routes/b2b.index'
 import { Route as AgentIndexRouteImport } from './routes/agent.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as ActivitiesIndexRouteImport } from './routes/activities.index'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as YachtsSlugRouteImport } from './routes/yachts.$slug'
 import { Route as WorldCruisesSlugRouteImport } from './routes/world-cruises.$slug'
@@ -124,6 +124,7 @@ import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminApiRouteImport } from './routes/admin.api'
 import { Route as AdminAgentsRouteImport } from './routes/admin.agents'
+import { Route as ActivitiesCodeRouteImport } from './routes/activities.$code'
 import { Route as AccountTripsRouteImport } from './routes/account.trips'
 import { Route as AccountTravellersRouteImport } from './routes/account.travellers'
 import { Route as AccountSavedRouteImport } from './routes/account.saved'
@@ -388,11 +389,6 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ActivitiesRoute = ActivitiesRouteImport.update({
-  id: '/activities',
-  path: '/activities',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -522,6 +518,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
+} as any)
+const ActivitiesIndexRoute = ActivitiesIndexRouteImport.update({
+  id: '/activities/',
+  path: '/activities/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AccountIndexRoute = AccountIndexRouteImport.update({
   id: '/',
@@ -714,6 +715,11 @@ const AdminAgentsRoute = AdminAgentsRouteImport.update({
   path: '/agents',
   getParentRoute: () => AdminRoute,
 } as any)
+const ActivitiesCodeRoute = ActivitiesCodeRouteImport.update({
+  id: '/activities/$code',
+  path: '/activities/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountTripsRoute = AccountTripsRouteImport.update({
   id: '/trips',
   path: '/trips',
@@ -789,7 +795,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRouteWithChildren
-  '/activities': typeof ActivitiesRoute
   '/admin': typeof AdminRouteWithChildren
   '/agent': typeof AgentRouteWithChildren
   '/aircraft': typeof AircraftRoute
@@ -848,6 +853,7 @@ export interface FileRoutesByFullPath {
   '/account/saved': typeof AccountSavedRoute
   '/account/travellers': typeof AccountTravellersRoute
   '/account/trips': typeof AccountTripsRoute
+  '/activities/$code': typeof ActivitiesCodeRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -886,6 +892,7 @@ export interface FileRoutesByFullPath {
   '/world-cruises/$slug': typeof WorldCruisesSlugRoute
   '/yachts/$slug': typeof YachtsSlugRoute
   '/account/': typeof AccountIndexRoute
+  '/activities/': typeof ActivitiesIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
@@ -918,7 +925,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/activities': typeof ActivitiesRoute
   '/aircraft': typeof AircraftRoute
   '/auth': typeof AuthRoute
   '/b2c': typeof B2cRoute
@@ -954,6 +960,7 @@ export interface FileRoutesByTo {
   '/account/saved': typeof AccountSavedRoute
   '/account/travellers': typeof AccountTravellersRoute
   '/account/trips': typeof AccountTripsRoute
+  '/activities/$code': typeof ActivitiesCodeRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -992,6 +999,7 @@ export interface FileRoutesByTo {
   '/world-cruises/$slug': typeof WorldCruisesSlugRoute
   '/yachts/$slug': typeof YachtsSlugRoute
   '/account': typeof AccountIndexRoute
+  '/activities': typeof ActivitiesIndexRoute
   '/admin': typeof AdminIndexRoute
   '/agent': typeof AgentIndexRoute
   '/b2b': typeof B2bIndexRoute
@@ -1026,7 +1034,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRouteWithChildren
-  '/activities': typeof ActivitiesRoute
   '/admin': typeof AdminRouteWithChildren
   '/agent': typeof AgentRouteWithChildren
   '/aircraft': typeof AircraftRoute
@@ -1085,6 +1092,7 @@ export interface FileRoutesById {
   '/account/saved': typeof AccountSavedRoute
   '/account/travellers': typeof AccountTravellersRoute
   '/account/trips': typeof AccountTripsRoute
+  '/activities/$code': typeof ActivitiesCodeRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/api': typeof AdminApiRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -1123,6 +1131,7 @@ export interface FileRoutesById {
   '/world-cruises/$slug': typeof WorldCruisesSlugRoute
   '/yachts/$slug': typeof YachtsSlugRoute
   '/account/': typeof AccountIndexRoute
+  '/activities/': typeof ActivitiesIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
@@ -1158,7 +1167,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
-    | '/activities'
     | '/admin'
     | '/agent'
     | '/aircraft'
@@ -1217,6 +1225,7 @@ export interface FileRouteTypes {
     | '/account/saved'
     | '/account/travellers'
     | '/account/trips'
+    | '/activities/$code'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -1255,6 +1264,7 @@ export interface FileRouteTypes {
     | '/world-cruises/$slug'
     | '/yachts/$slug'
     | '/account/'
+    | '/activities/'
     | '/admin/'
     | '/agent/'
     | '/b2b/'
@@ -1287,7 +1297,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/activities'
     | '/aircraft'
     | '/auth'
     | '/b2c'
@@ -1323,6 +1332,7 @@ export interface FileRouteTypes {
     | '/account/saved'
     | '/account/travellers'
     | '/account/trips'
+    | '/activities/$code'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -1361,6 +1371,7 @@ export interface FileRouteTypes {
     | '/world-cruises/$slug'
     | '/yachts/$slug'
     | '/account'
+    | '/activities'
     | '/admin'
     | '/agent'
     | '/b2b'
@@ -1394,7 +1405,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
-    | '/activities'
     | '/admin'
     | '/agent'
     | '/aircraft'
@@ -1453,6 +1463,7 @@ export interface FileRouteTypes {
     | '/account/saved'
     | '/account/travellers'
     | '/account/trips'
+    | '/activities/$code'
     | '/admin/agents'
     | '/admin/api'
     | '/admin/audit'
@@ -1491,6 +1502,7 @@ export interface FileRouteTypes {
     | '/world-cruises/$slug'
     | '/yachts/$slug'
     | '/account/'
+    | '/activities/'
     | '/admin/'
     | '/agent/'
     | '/b2b/'
@@ -1525,7 +1537,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRouteWithChildren
-  ActivitiesRoute: typeof ActivitiesRoute
   AdminRoute: typeof AdminRouteWithChildren
   AgentRoute: typeof AgentRouteWithChildren
   AircraftRoute: typeof AircraftRoute
@@ -1578,7 +1589,9 @@ export interface RootRouteChildren {
   YachtsRoute: typeof YachtsRouteWithChildren
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  ActivitiesCodeRoute: typeof ActivitiesCodeRoute
   PrivateAviationEmptyLegsRoute: typeof PrivateAviationEmptyLegsRoute
+  ActivitiesIndexRoute: typeof ActivitiesIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
 }
@@ -1935,13 +1948,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/activities': {
-      id: '/activities'
-      path: '/activities'
-      fullPath: '/activities'
-      preLoaderRoute: typeof ActivitiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/account': {
       id: '/account'
       path: '/account'
@@ -2123,6 +2129,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/activities/': {
+      id: '/activities/'
+      path: '/activities'
+      fullPath: '/activities/'
+      preLoaderRoute: typeof ActivitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/account/': {
       id: '/account/'
@@ -2389,6 +2402,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/agents'
       preLoaderRoute: typeof AdminAgentsRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/activities/$code': {
+      id: '/activities/$code'
+      path: '/activities/$code'
+      fullPath: '/activities/$code'
+      preLoaderRoute: typeof ActivitiesCodeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/account/trips': {
       id: '/account/trips'
@@ -2868,7 +2888,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRouteWithChildren,
-  ActivitiesRoute: ActivitiesRoute,
   AdminRoute: AdminRouteWithChildren,
   AgentRoute: AgentRouteWithChildren,
   AircraftRoute: AircraftRoute,
@@ -2922,20 +2941,12 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  ActivitiesCodeRoute: ActivitiesCodeRoute,
   PrivateAviationEmptyLegsRoute: PrivateAviationEmptyLegsRoute,
+  ActivitiesIndexRoute: ActivitiesIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
