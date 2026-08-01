@@ -129,6 +129,7 @@ import { Route as AccountDocumentsRouteImport } from './routes/account.documents
 import { Route as AccountBookingsRouteImport } from './routes/account.bookings'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as DestinationsRegionCountryRouteImport } from './routes/destinations.$region.$country'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 
@@ -735,6 +736,12 @@ const Char91DotmcpChar93ListToolsRoute =
     path: '/.mcp/list-tools',
     getParentRoute: () => rootRouteImport,
   } as any)
+const DestinationsRegionCountryRoute =
+  DestinationsRegionCountryRouteImport.update({
+    id: '/$country',
+    path: '/$country',
+    getParentRoute: () => DestinationsRegionRoute,
+  } as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
   Char91DotmcpChar93InvokeToolToolRouteImport.update({
     id: '/.mcp/invoke-tool/$tool',
@@ -825,7 +832,7 @@ export interface FileRoutesByFullPath {
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
   '/cultural/$slug': typeof CulturalSlugRoute
-  '/destinations/$region': typeof DestinationsRegionRoute
+  '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
   '/family/$slug': typeof FamilySlugRoute
   '/honeymoon/$slug': typeof HoneymoonSlugRoute
@@ -870,6 +877,7 @@ export interface FileRoutesByFullPath {
   '/yachts/': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/destinations/$region/$country': typeof DestinationsRegionCountryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -925,7 +933,7 @@ export interface FileRoutesByTo {
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
   '/cultural/$slug': typeof CulturalSlugRoute
-  '/destinations/$region': typeof DestinationsRegionRoute
+  '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
   '/family/$slug': typeof FamilySlugRoute
   '/honeymoon/$slug': typeof HoneymoonSlugRoute
@@ -970,6 +978,7 @@ export interface FileRoutesByTo {
   '/yachts': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/destinations/$region/$country': typeof DestinationsRegionCountryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1050,7 +1059,7 @@ export interface FileRoutesById {
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
   '/cultural/$slug': typeof CulturalSlugRoute
-  '/destinations/$region': typeof DestinationsRegionRoute
+  '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
   '/family/$slug': typeof FamilySlugRoute
   '/honeymoon/$slug': typeof HoneymoonSlugRoute
@@ -1095,6 +1104,7 @@ export interface FileRoutesById {
   '/yachts/': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/destinations/$region/$country': typeof DestinationsRegionCountryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1221,6 +1231,7 @@ export interface FileRouteTypes {
     | '/yachts/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/destinations/$region/$country'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1321,6 +1332,7 @@ export interface FileRouteTypes {
     | '/yachts'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/destinations/$region/$country'
   id:
     | '__root__'
     | '/'
@@ -1445,6 +1457,7 @@ export interface FileRouteTypes {
     | '/yachts/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/destinations/$region/$country'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2348,6 +2361,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/destinations/$region/$country': {
+      id: '/destinations/$region/$country'
+      path: '/$country'
+      fullPath: '/destinations/$region/$country'
+      preLoaderRoute: typeof DestinationsRegionCountryRouteImport
+      parentRoute: typeof DestinationsRegionRoute
+    }
     '/.mcp/invoke-tool/$tool': {
       id: '/.mcp/invoke-tool/$tool'
       path: '/.mcp/invoke-tool/$tool'
@@ -2477,13 +2497,24 @@ const CulturalRouteWithChildren = CulturalRoute._addFileChildren(
   CulturalRouteChildren,
 )
 
+interface DestinationsRegionRouteChildren {
+  DestinationsRegionCountryRoute: typeof DestinationsRegionCountryRoute
+}
+
+const DestinationsRegionRouteChildren: DestinationsRegionRouteChildren = {
+  DestinationsRegionCountryRoute: DestinationsRegionCountryRoute,
+}
+
+const DestinationsRegionRouteWithChildren =
+  DestinationsRegionRoute._addFileChildren(DestinationsRegionRouteChildren)
+
 interface DestinationsRouteChildren {
-  DestinationsRegionRoute: typeof DestinationsRegionRoute
+  DestinationsRegionRoute: typeof DestinationsRegionRouteWithChildren
   DestinationsIndexRoute: typeof DestinationsIndexRoute
 }
 
 const DestinationsRouteChildren: DestinationsRouteChildren = {
-  DestinationsRegionRoute: DestinationsRegionRoute,
+  DestinationsRegionRoute: DestinationsRegionRouteWithChildren,
   DestinationsIndexRoute: DestinationsIndexRoute,
 }
 
