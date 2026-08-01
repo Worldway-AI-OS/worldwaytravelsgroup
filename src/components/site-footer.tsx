@@ -1,3 +1,18 @@
+import { Link } from "@tanstack/react-router";
+
+const COMPANY = [
+  { to: "/about", label: "About us" },
+  { to: "/trust", label: "Trust & safety" },
+  { to: "/help", label: "Help centre" },
+  { to: "/contact", label: "Contact" },
+] as const;
+
+const LEGAL = [
+  { to: "/privacy", label: "Privacy" },
+  { to: "/terms", label: "Terms" },
+  { to: "/cookies", label: "Cookies" },
+] as const;
+
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border/60 bg-background">
@@ -11,13 +26,18 @@ export function SiteFooter() {
         <div>
           <div className="text-xs uppercase tracking-[0.2em] text-primary">Journeys</div>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li>Private Jets</li><li>Yacht & Rail</li><li>Villa Residences</li><li>Expedition</li>
+            <li><Link to="/private-jets" className="hover:text-foreground">Private Jets</Link></li>
+            <li><Link to="/flights" className="hover:text-foreground">Flights</Link></li>
+            <li><Link to="/hotels" className="hover:text-foreground">Residences & Hotels</Link></li>
+            <li><Link to="/activities" className="hover:text-foreground">Experiences</Link></li>
           </ul>
         </div>
         <div>
-          <div className="text-xs uppercase tracking-[0.2em] text-primary">Atelier</div>
+          <div className="text-xs uppercase tracking-[0.2em] text-primary">Company</div>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li>AI Concierge</li><li>Trip Builder</li><li>Membership</li><li>Press</li>
+            {COMPANY.map((l) => (
+              <li key={l.to}><Link to={l.to} className="hover:text-foreground">{l.label}</Link></li>
+            ))}
           </ul>
         </div>
         <div>
@@ -30,7 +50,12 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border/60 py-6 text-center text-xs tracking-widest text-muted-foreground">
-        © {new Date().getFullYear()} WORLDWAY TRAVELS GROUP · ALL RIGHTS RESERVED
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          {LEGAL.map((l) => (
+            <Link key={l.to} to={l.to} className="hover:text-foreground">{l.label}</Link>
+          ))}
+        </div>
+        <div className="mt-3">© {new Date().getFullYear()} WORLDWAY TRAVELS GROUP · ALL RIGHTS RESERVED</div>
       </div>
     </footer>
   );
