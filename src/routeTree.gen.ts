@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as TrustRouteImport } from './routes/trust'
 import { Route as TripBuilderRouteImport } from './routes/trip-builder'
 import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as ProductsRouteImport } from './routes/products'
@@ -19,6 +20,7 @@ import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as KycRouteImport } from './routes/kyc'
 import { Route as HotelsRouteImport } from './routes/hotels'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as FdFlightsRouteImport } from './routes/fd-flights'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -70,6 +72,11 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrustRoute = TrustRouteImport.update({
+  id: '/trust',
+  path: '/trust',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TripBuilderRoute = TripBuilderRouteImport.update({
   id: '/trip-builder',
   path: '/trip-builder',
@@ -113,6 +120,11 @@ const KycRoute = KycRouteImport.update({
 const HotelsRoute = HotelsRouteImport.update({
   id: '/hotels',
   path: '/hotels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FlightsRoute = FlightsRouteImport.update({
@@ -361,6 +373,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
+  '/help': typeof HelpRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
@@ -370,6 +383,7 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
+  '/trust': typeof TrustRoute
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -414,6 +428,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
+  '/help': typeof HelpRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
@@ -423,6 +438,7 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
+  '/trust': typeof TrustRoute
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -472,6 +488,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
+  '/help': typeof HelpRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
@@ -481,6 +498,7 @@ export interface FileRoutesById {
   '/products': typeof ProductsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
+  '/trust': typeof TrustRoute
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -531,6 +549,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/fd-flights'
     | '/flights'
+    | '/help'
     | '/hotels'
     | '/kyc'
     | '/mcp'
@@ -540,6 +559,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/transfers'
     | '/trip-builder'
+    | '/trust'
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -584,6 +604,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/fd-flights'
     | '/flights'
+    | '/help'
     | '/hotels'
     | '/kyc'
     | '/mcp'
@@ -593,6 +614,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/transfers'
     | '/trip-builder'
+    | '/trust'
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -641,6 +663,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/fd-flights'
     | '/flights'
+    | '/help'
     | '/hotels'
     | '/kyc'
     | '/mcp'
@@ -650,6 +673,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/transfers'
     | '/trip-builder'
+    | '/trust'
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -699,6 +723,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FdFlightsRoute: typeof FdFlightsRoute
   FlightsRoute: typeof FlightsRoute
+  HelpRoute: typeof HelpRoute
   HotelsRoute: typeof HotelsRoute
   KycRoute: typeof KycRoute
   McpRoute: typeof McpRoute
@@ -708,6 +733,7 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   TransfersRoute: typeof TransfersRoute
   TripBuilderRoute: typeof TripBuilderRoute
+  TrustRoute: typeof TrustRoute
   WalletRoute: typeof WalletRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -723,6 +749,13 @@ declare module '@tanstack/react-router' {
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trust': {
+      id: '/trust'
+      path: '/trust'
+      fullPath: '/trust'
+      preLoaderRoute: typeof TrustRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/trip-builder': {
@@ -786,6 +819,13 @@ declare module '@tanstack/react-router' {
       path: '/hotels'
       fullPath: '/hotels'
       preLoaderRoute: typeof HotelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/flights': {
@@ -1205,6 +1245,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FdFlightsRoute: FdFlightsRoute,
   FlightsRoute: FlightsRoute,
+  HelpRoute: HelpRoute,
   HotelsRoute: HotelsRoute,
   KycRoute: KycRoute,
   McpRoute: McpRoute,
@@ -1214,6 +1255,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   TransfersRoute: TransfersRoute,
   TripBuilderRoute: TripBuilderRoute,
+  TrustRoute: TrustRoute,
   WalletRoute: WalletRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
