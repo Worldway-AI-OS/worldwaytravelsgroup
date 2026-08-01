@@ -57,6 +57,24 @@ import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as YachtsIndexRouteImport } from './routes/yachts.index'
+import { Route as WorldCruisesIndexRouteImport } from './routes/world-cruises.index'
+import { Route as WellnessIndexRouteImport } from './routes/wellness.index'
+import { Route as VisaIndexRouteImport } from './routes/visa.index'
+import { Route as VillasIndexRouteImport } from './routes/villas.index'
+import { Route as ToursIndexRouteImport } from './routes/tours.index'
+import { Route as TailorMadeIndexRouteImport } from './routes/tailor-made.index'
+import { Route as SmallGroupIndexRouteImport } from './routes/small-group.index'
+import { Route as SafariIndexRouteImport } from './routes/safari.index'
+import { Route as RiverCruisesIndexRouteImport } from './routes/river-cruises.index'
+import { Route as RailIndexRouteImport } from './routes/rail.index'
+import { Route as PolarExpeditionsIndexRouteImport } from './routes/polar-expeditions.index'
+import { Route as InsuranceIndexRouteImport } from './routes/insurance.index'
+import { Route as HoneymoonIndexRouteImport } from './routes/honeymoon.index'
+import { Route as FamilyIndexRouteImport } from './routes/family.index'
+import { Route as ExpeditionCruisesIndexRouteImport } from './routes/expedition-cruises.index'
+import { Route as CulturalIndexRouteImport } from './routes/cultural.index'
+import { Route as CruisesIndexRouteImport } from './routes/cruises.index'
 import { Route as B2bIndexRouteImport } from './routes/b2b.index'
 import { Route as AgentIndexRouteImport } from './routes/agent.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -345,6 +363,96 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const YachtsIndexRoute = YachtsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => YachtsRoute,
+} as any)
+const WorldCruisesIndexRoute = WorldCruisesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WorldCruisesRoute,
+} as any)
+const WellnessIndexRoute = WellnessIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WellnessRoute,
+} as any)
+const VisaIndexRoute = VisaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => VisaRoute,
+} as any)
+const VillasIndexRoute = VillasIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => VillasRoute,
+} as any)
+const ToursIndexRoute = ToursIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ToursRoute,
+} as any)
+const TailorMadeIndexRoute = TailorMadeIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TailorMadeRoute,
+} as any)
+const SmallGroupIndexRoute = SmallGroupIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SmallGroupRoute,
+} as any)
+const SafariIndexRoute = SafariIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SafariRoute,
+} as any)
+const RiverCruisesIndexRoute = RiverCruisesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RiverCruisesRoute,
+} as any)
+const RailIndexRoute = RailIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RailRoute,
+} as any)
+const PolarExpeditionsIndexRoute = PolarExpeditionsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PolarExpeditionsRoute,
+} as any)
+const InsuranceIndexRoute = InsuranceIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InsuranceRoute,
+} as any)
+const HoneymoonIndexRoute = HoneymoonIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => HoneymoonRoute,
+} as any)
+const FamilyIndexRoute = FamilyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FamilyRoute,
+} as any)
+const ExpeditionCruisesIndexRoute = ExpeditionCruisesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ExpeditionCruisesRoute,
+} as any)
+const CulturalIndexRoute = CulturalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CulturalRoute,
+} as any)
+const CruisesIndexRoute = CruisesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CruisesRoute,
 } as any)
 const B2bIndexRoute = B2bIndexRouteImport.update({
   id: '/',
@@ -686,6 +794,24 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
+  '/cruises/': typeof CruisesIndexRoute
+  '/cultural/': typeof CulturalIndexRoute
+  '/expedition-cruises/': typeof ExpeditionCruisesIndexRoute
+  '/family/': typeof FamilyIndexRoute
+  '/honeymoon/': typeof HoneymoonIndexRoute
+  '/insurance/': typeof InsuranceIndexRoute
+  '/polar-expeditions/': typeof PolarExpeditionsIndexRoute
+  '/rail/': typeof RailIndexRoute
+  '/river-cruises/': typeof RiverCruisesIndexRoute
+  '/safari/': typeof SafariIndexRoute
+  '/small-group/': typeof SmallGroupIndexRoute
+  '/tailor-made/': typeof TailorMadeIndexRoute
+  '/tours/': typeof ToursIndexRoute
+  '/villas/': typeof VillasIndexRoute
+  '/visa/': typeof VisaIndexRoute
+  '/wellness/': typeof WellnessIndexRoute
+  '/world-cruises/': typeof WorldCruisesIndexRoute
+  '/yachts/': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
@@ -700,40 +826,22 @@ export interface FileRoutesByTo {
   '/concierge': typeof ConciergeRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
-  '/cruises': typeof CruisesRouteWithChildren
-  '/cultural': typeof CulturalRouteWithChildren
-  '/expedition-cruises': typeof ExpeditionCruisesRouteWithChildren
-  '/family': typeof FamilyRouteWithChildren
   '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
   '/help': typeof HelpRoute
-  '/honeymoon': typeof HoneymoonRouteWithChildren
   '/hotels': typeof HotelsRoute
-  '/insurance': typeof InsuranceRouteWithChildren
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
-  '/polar-expeditions': typeof PolarExpeditionsRouteWithChildren
   '/pre-purchased-flights': typeof PrePurchasedFlightsRoute
   '/privacy': typeof PrivacyRoute
   '/private-jets': typeof PrivateJetsRoute
   '/products': typeof ProductsRoute
-  '/rail': typeof RailRouteWithChildren
-  '/river-cruises': typeof RiverCruisesRouteWithChildren
-  '/safari': typeof SafariRouteWithChildren
-  '/small-group': typeof SmallGroupRouteWithChildren
-  '/tailor-made': typeof TailorMadeRouteWithChildren
   '/terms': typeof TermsRoute
-  '/tours': typeof ToursRouteWithChildren
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
   '/trust': typeof TrustRoute
-  '/villas': typeof VillasRouteWithChildren
-  '/visa': typeof VisaRouteWithChildren
   '/wallet': typeof WalletRoute
-  '/wellness': typeof WellnessRouteWithChildren
-  '/world-cruises': typeof WorldCruisesRouteWithChildren
-  '/yachts': typeof YachtsRouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/account/bookings': typeof AccountBookingsRoute
@@ -780,6 +888,24 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/agent': typeof AgentIndexRoute
   '/b2b': typeof B2bIndexRoute
+  '/cruises': typeof CruisesIndexRoute
+  '/cultural': typeof CulturalIndexRoute
+  '/expedition-cruises': typeof ExpeditionCruisesIndexRoute
+  '/family': typeof FamilyIndexRoute
+  '/honeymoon': typeof HoneymoonIndexRoute
+  '/insurance': typeof InsuranceIndexRoute
+  '/polar-expeditions': typeof PolarExpeditionsIndexRoute
+  '/rail': typeof RailIndexRoute
+  '/river-cruises': typeof RiverCruisesIndexRoute
+  '/safari': typeof SafariIndexRoute
+  '/small-group': typeof SmallGroupIndexRoute
+  '/tailor-made': typeof TailorMadeIndexRoute
+  '/tours': typeof ToursIndexRoute
+  '/villas': typeof VillasIndexRoute
+  '/visa': typeof VisaIndexRoute
+  '/wellness': typeof WellnessIndexRoute
+  '/world-cruises': typeof WorldCruisesIndexRoute
+  '/yachts': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
@@ -879,6 +1005,24 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
+  '/cruises/': typeof CruisesIndexRoute
+  '/cultural/': typeof CulturalIndexRoute
+  '/expedition-cruises/': typeof ExpeditionCruisesIndexRoute
+  '/family/': typeof FamilyIndexRoute
+  '/honeymoon/': typeof HoneymoonIndexRoute
+  '/insurance/': typeof InsuranceIndexRoute
+  '/polar-expeditions/': typeof PolarExpeditionsIndexRoute
+  '/rail/': typeof RailIndexRoute
+  '/river-cruises/': typeof RiverCruisesIndexRoute
+  '/safari/': typeof SafariIndexRoute
+  '/small-group/': typeof SmallGroupIndexRoute
+  '/tailor-made/': typeof TailorMadeIndexRoute
+  '/tours/': typeof ToursIndexRoute
+  '/villas/': typeof VillasIndexRoute
+  '/visa/': typeof VisaIndexRoute
+  '/wellness/': typeof WellnessIndexRoute
+  '/world-cruises/': typeof WorldCruisesIndexRoute
+  '/yachts/': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
@@ -979,6 +1123,24 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/agent/'
     | '/b2b/'
+    | '/cruises/'
+    | '/cultural/'
+    | '/expedition-cruises/'
+    | '/family/'
+    | '/honeymoon/'
+    | '/insurance/'
+    | '/polar-expeditions/'
+    | '/rail/'
+    | '/river-cruises/'
+    | '/safari/'
+    | '/small-group/'
+    | '/tailor-made/'
+    | '/tours/'
+    | '/villas/'
+    | '/visa/'
+    | '/wellness/'
+    | '/world-cruises/'
+    | '/yachts/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
   fileRoutesByTo: FileRoutesByTo
@@ -993,40 +1155,22 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/contact'
     | '/cookies'
-    | '/cruises'
-    | '/cultural'
-    | '/expedition-cruises'
-    | '/family'
     | '/fd-flights'
     | '/flights'
     | '/help'
-    | '/honeymoon'
     | '/hotels'
-    | '/insurance'
     | '/kyc'
     | '/mcp'
     | '/membership'
-    | '/polar-expeditions'
     | '/pre-purchased-flights'
     | '/privacy'
     | '/private-jets'
     | '/products'
-    | '/rail'
-    | '/river-cruises'
-    | '/safari'
-    | '/small-group'
-    | '/tailor-made'
     | '/terms'
-    | '/tours'
     | '/transfers'
     | '/trip-builder'
     | '/trust'
-    | '/villas'
-    | '/visa'
     | '/wallet'
-    | '/wellness'
-    | '/world-cruises'
-    | '/yachts'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/account/bookings'
@@ -1073,6 +1217,24 @@ export interface FileRouteTypes {
     | '/admin'
     | '/agent'
     | '/b2b'
+    | '/cruises'
+    | '/cultural'
+    | '/expedition-cruises'
+    | '/family'
+    | '/honeymoon'
+    | '/insurance'
+    | '/polar-expeditions'
+    | '/rail'
+    | '/river-cruises'
+    | '/safari'
+    | '/small-group'
+    | '/tailor-made'
+    | '/tours'
+    | '/villas'
+    | '/visa'
+    | '/wellness'
+    | '/world-cruises'
+    | '/yachts'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
   id:
@@ -1171,6 +1333,24 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/agent/'
     | '/b2b/'
+    | '/cruises/'
+    | '/cultural/'
+    | '/expedition-cruises/'
+    | '/family/'
+    | '/honeymoon/'
+    | '/insurance/'
+    | '/polar-expeditions/'
+    | '/rail/'
+    | '/river-cruises/'
+    | '/safari/'
+    | '/small-group/'
+    | '/tailor-made/'
+    | '/tours/'
+    | '/villas/'
+    | '/visa/'
+    | '/wellness/'
+    | '/world-cruises/'
+    | '/yachts/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
   fileRoutesById: FileRoutesById
@@ -1568,6 +1748,132 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/yachts/': {
+      id: '/yachts/'
+      path: '/'
+      fullPath: '/yachts/'
+      preLoaderRoute: typeof YachtsIndexRouteImport
+      parentRoute: typeof YachtsRoute
+    }
+    '/world-cruises/': {
+      id: '/world-cruises/'
+      path: '/'
+      fullPath: '/world-cruises/'
+      preLoaderRoute: typeof WorldCruisesIndexRouteImport
+      parentRoute: typeof WorldCruisesRoute
+    }
+    '/wellness/': {
+      id: '/wellness/'
+      path: '/'
+      fullPath: '/wellness/'
+      preLoaderRoute: typeof WellnessIndexRouteImport
+      parentRoute: typeof WellnessRoute
+    }
+    '/visa/': {
+      id: '/visa/'
+      path: '/'
+      fullPath: '/visa/'
+      preLoaderRoute: typeof VisaIndexRouteImport
+      parentRoute: typeof VisaRoute
+    }
+    '/villas/': {
+      id: '/villas/'
+      path: '/'
+      fullPath: '/villas/'
+      preLoaderRoute: typeof VillasIndexRouteImport
+      parentRoute: typeof VillasRoute
+    }
+    '/tours/': {
+      id: '/tours/'
+      path: '/'
+      fullPath: '/tours/'
+      preLoaderRoute: typeof ToursIndexRouteImport
+      parentRoute: typeof ToursRoute
+    }
+    '/tailor-made/': {
+      id: '/tailor-made/'
+      path: '/'
+      fullPath: '/tailor-made/'
+      preLoaderRoute: typeof TailorMadeIndexRouteImport
+      parentRoute: typeof TailorMadeRoute
+    }
+    '/small-group/': {
+      id: '/small-group/'
+      path: '/'
+      fullPath: '/small-group/'
+      preLoaderRoute: typeof SmallGroupIndexRouteImport
+      parentRoute: typeof SmallGroupRoute
+    }
+    '/safari/': {
+      id: '/safari/'
+      path: '/'
+      fullPath: '/safari/'
+      preLoaderRoute: typeof SafariIndexRouteImport
+      parentRoute: typeof SafariRoute
+    }
+    '/river-cruises/': {
+      id: '/river-cruises/'
+      path: '/'
+      fullPath: '/river-cruises/'
+      preLoaderRoute: typeof RiverCruisesIndexRouteImport
+      parentRoute: typeof RiverCruisesRoute
+    }
+    '/rail/': {
+      id: '/rail/'
+      path: '/'
+      fullPath: '/rail/'
+      preLoaderRoute: typeof RailIndexRouteImport
+      parentRoute: typeof RailRoute
+    }
+    '/polar-expeditions/': {
+      id: '/polar-expeditions/'
+      path: '/'
+      fullPath: '/polar-expeditions/'
+      preLoaderRoute: typeof PolarExpeditionsIndexRouteImport
+      parentRoute: typeof PolarExpeditionsRoute
+    }
+    '/insurance/': {
+      id: '/insurance/'
+      path: '/'
+      fullPath: '/insurance/'
+      preLoaderRoute: typeof InsuranceIndexRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/honeymoon/': {
+      id: '/honeymoon/'
+      path: '/'
+      fullPath: '/honeymoon/'
+      preLoaderRoute: typeof HoneymoonIndexRouteImport
+      parentRoute: typeof HoneymoonRoute
+    }
+    '/family/': {
+      id: '/family/'
+      path: '/'
+      fullPath: '/family/'
+      preLoaderRoute: typeof FamilyIndexRouteImport
+      parentRoute: typeof FamilyRoute
+    }
+    '/expedition-cruises/': {
+      id: '/expedition-cruises/'
+      path: '/'
+      fullPath: '/expedition-cruises/'
+      preLoaderRoute: typeof ExpeditionCruisesIndexRouteImport
+      parentRoute: typeof ExpeditionCruisesRoute
+    }
+    '/cultural/': {
+      id: '/cultural/'
+      path: '/'
+      fullPath: '/cultural/'
+      preLoaderRoute: typeof CulturalIndexRouteImport
+      parentRoute: typeof CulturalRoute
+    }
+    '/cruises/': {
+      id: '/cruises/'
+      path: '/'
+      fullPath: '/cruises/'
+      preLoaderRoute: typeof CruisesIndexRouteImport
+      parentRoute: typeof CruisesRoute
     }
     '/b2b/': {
       id: '/b2b/'
@@ -1993,10 +2299,12 @@ const B2bRouteWithChildren = B2bRoute._addFileChildren(B2bRouteChildren)
 
 interface CruisesRouteChildren {
   CruisesSlugRoute: typeof CruisesSlugRoute
+  CruisesIndexRoute: typeof CruisesIndexRoute
 }
 
 const CruisesRouteChildren: CruisesRouteChildren = {
   CruisesSlugRoute: CruisesSlugRoute,
+  CruisesIndexRoute: CruisesIndexRoute,
 }
 
 const CruisesRouteWithChildren =
@@ -2004,10 +2312,12 @@ const CruisesRouteWithChildren =
 
 interface CulturalRouteChildren {
   CulturalSlugRoute: typeof CulturalSlugRoute
+  CulturalIndexRoute: typeof CulturalIndexRoute
 }
 
 const CulturalRouteChildren: CulturalRouteChildren = {
   CulturalSlugRoute: CulturalSlugRoute,
+  CulturalIndexRoute: CulturalIndexRoute,
 }
 
 const CulturalRouteWithChildren = CulturalRoute._addFileChildren(
@@ -2016,10 +2326,12 @@ const CulturalRouteWithChildren = CulturalRoute._addFileChildren(
 
 interface ExpeditionCruisesRouteChildren {
   ExpeditionCruisesSlugRoute: typeof ExpeditionCruisesSlugRoute
+  ExpeditionCruisesIndexRoute: typeof ExpeditionCruisesIndexRoute
 }
 
 const ExpeditionCruisesRouteChildren: ExpeditionCruisesRouteChildren = {
   ExpeditionCruisesSlugRoute: ExpeditionCruisesSlugRoute,
+  ExpeditionCruisesIndexRoute: ExpeditionCruisesIndexRoute,
 }
 
 const ExpeditionCruisesRouteWithChildren =
@@ -2027,10 +2339,12 @@ const ExpeditionCruisesRouteWithChildren =
 
 interface FamilyRouteChildren {
   FamilySlugRoute: typeof FamilySlugRoute
+  FamilyIndexRoute: typeof FamilyIndexRoute
 }
 
 const FamilyRouteChildren: FamilyRouteChildren = {
   FamilySlugRoute: FamilySlugRoute,
+  FamilyIndexRoute: FamilyIndexRoute,
 }
 
 const FamilyRouteWithChildren =
@@ -2038,10 +2352,12 @@ const FamilyRouteWithChildren =
 
 interface HoneymoonRouteChildren {
   HoneymoonSlugRoute: typeof HoneymoonSlugRoute
+  HoneymoonIndexRoute: typeof HoneymoonIndexRoute
 }
 
 const HoneymoonRouteChildren: HoneymoonRouteChildren = {
   HoneymoonSlugRoute: HoneymoonSlugRoute,
+  HoneymoonIndexRoute: HoneymoonIndexRoute,
 }
 
 const HoneymoonRouteWithChildren = HoneymoonRoute._addFileChildren(
@@ -2050,10 +2366,12 @@ const HoneymoonRouteWithChildren = HoneymoonRoute._addFileChildren(
 
 interface InsuranceRouteChildren {
   InsuranceSlugRoute: typeof InsuranceSlugRoute
+  InsuranceIndexRoute: typeof InsuranceIndexRoute
 }
 
 const InsuranceRouteChildren: InsuranceRouteChildren = {
   InsuranceSlugRoute: InsuranceSlugRoute,
+  InsuranceIndexRoute: InsuranceIndexRoute,
 }
 
 const InsuranceRouteWithChildren = InsuranceRoute._addFileChildren(
@@ -2062,10 +2380,12 @@ const InsuranceRouteWithChildren = InsuranceRoute._addFileChildren(
 
 interface PolarExpeditionsRouteChildren {
   PolarExpeditionsSlugRoute: typeof PolarExpeditionsSlugRoute
+  PolarExpeditionsIndexRoute: typeof PolarExpeditionsIndexRoute
 }
 
 const PolarExpeditionsRouteChildren: PolarExpeditionsRouteChildren = {
   PolarExpeditionsSlugRoute: PolarExpeditionsSlugRoute,
+  PolarExpeditionsIndexRoute: PolarExpeditionsIndexRoute,
 }
 
 const PolarExpeditionsRouteWithChildren =
@@ -2073,20 +2393,24 @@ const PolarExpeditionsRouteWithChildren =
 
 interface RailRouteChildren {
   RailSlugRoute: typeof RailSlugRoute
+  RailIndexRoute: typeof RailIndexRoute
 }
 
 const RailRouteChildren: RailRouteChildren = {
   RailSlugRoute: RailSlugRoute,
+  RailIndexRoute: RailIndexRoute,
 }
 
 const RailRouteWithChildren = RailRoute._addFileChildren(RailRouteChildren)
 
 interface RiverCruisesRouteChildren {
   RiverCruisesSlugRoute: typeof RiverCruisesSlugRoute
+  RiverCruisesIndexRoute: typeof RiverCruisesIndexRoute
 }
 
 const RiverCruisesRouteChildren: RiverCruisesRouteChildren = {
   RiverCruisesSlugRoute: RiverCruisesSlugRoute,
+  RiverCruisesIndexRoute: RiverCruisesIndexRoute,
 }
 
 const RiverCruisesRouteWithChildren = RiverCruisesRoute._addFileChildren(
@@ -2095,10 +2419,12 @@ const RiverCruisesRouteWithChildren = RiverCruisesRoute._addFileChildren(
 
 interface SafariRouteChildren {
   SafariSlugRoute: typeof SafariSlugRoute
+  SafariIndexRoute: typeof SafariIndexRoute
 }
 
 const SafariRouteChildren: SafariRouteChildren = {
   SafariSlugRoute: SafariSlugRoute,
+  SafariIndexRoute: SafariIndexRoute,
 }
 
 const SafariRouteWithChildren =
@@ -2106,10 +2432,12 @@ const SafariRouteWithChildren =
 
 interface SmallGroupRouteChildren {
   SmallGroupSlugRoute: typeof SmallGroupSlugRoute
+  SmallGroupIndexRoute: typeof SmallGroupIndexRoute
 }
 
 const SmallGroupRouteChildren: SmallGroupRouteChildren = {
   SmallGroupSlugRoute: SmallGroupSlugRoute,
+  SmallGroupIndexRoute: SmallGroupIndexRoute,
 }
 
 const SmallGroupRouteWithChildren = SmallGroupRoute._addFileChildren(
@@ -2118,10 +2446,12 @@ const SmallGroupRouteWithChildren = SmallGroupRoute._addFileChildren(
 
 interface TailorMadeRouteChildren {
   TailorMadeSlugRoute: typeof TailorMadeSlugRoute
+  TailorMadeIndexRoute: typeof TailorMadeIndexRoute
 }
 
 const TailorMadeRouteChildren: TailorMadeRouteChildren = {
   TailorMadeSlugRoute: TailorMadeSlugRoute,
+  TailorMadeIndexRoute: TailorMadeIndexRoute,
 }
 
 const TailorMadeRouteWithChildren = TailorMadeRoute._addFileChildren(
@@ -2130,20 +2460,24 @@ const TailorMadeRouteWithChildren = TailorMadeRoute._addFileChildren(
 
 interface ToursRouteChildren {
   ToursSlugRoute: typeof ToursSlugRoute
+  ToursIndexRoute: typeof ToursIndexRoute
 }
 
 const ToursRouteChildren: ToursRouteChildren = {
   ToursSlugRoute: ToursSlugRoute,
+  ToursIndexRoute: ToursIndexRoute,
 }
 
 const ToursRouteWithChildren = ToursRoute._addFileChildren(ToursRouteChildren)
 
 interface VillasRouteChildren {
   VillasSlugRoute: typeof VillasSlugRoute
+  VillasIndexRoute: typeof VillasIndexRoute
 }
 
 const VillasRouteChildren: VillasRouteChildren = {
   VillasSlugRoute: VillasSlugRoute,
+  VillasIndexRoute: VillasIndexRoute,
 }
 
 const VillasRouteWithChildren =
@@ -2151,20 +2485,24 @@ const VillasRouteWithChildren =
 
 interface VisaRouteChildren {
   VisaSlugRoute: typeof VisaSlugRoute
+  VisaIndexRoute: typeof VisaIndexRoute
 }
 
 const VisaRouteChildren: VisaRouteChildren = {
   VisaSlugRoute: VisaSlugRoute,
+  VisaIndexRoute: VisaIndexRoute,
 }
 
 const VisaRouteWithChildren = VisaRoute._addFileChildren(VisaRouteChildren)
 
 interface WellnessRouteChildren {
   WellnessSlugRoute: typeof WellnessSlugRoute
+  WellnessIndexRoute: typeof WellnessIndexRoute
 }
 
 const WellnessRouteChildren: WellnessRouteChildren = {
   WellnessSlugRoute: WellnessSlugRoute,
+  WellnessIndexRoute: WellnessIndexRoute,
 }
 
 const WellnessRouteWithChildren = WellnessRoute._addFileChildren(
@@ -2173,10 +2511,12 @@ const WellnessRouteWithChildren = WellnessRoute._addFileChildren(
 
 interface WorldCruisesRouteChildren {
   WorldCruisesSlugRoute: typeof WorldCruisesSlugRoute
+  WorldCruisesIndexRoute: typeof WorldCruisesIndexRoute
 }
 
 const WorldCruisesRouteChildren: WorldCruisesRouteChildren = {
   WorldCruisesSlugRoute: WorldCruisesSlugRoute,
+  WorldCruisesIndexRoute: WorldCruisesIndexRoute,
 }
 
 const WorldCruisesRouteWithChildren = WorldCruisesRoute._addFileChildren(
@@ -2185,10 +2525,12 @@ const WorldCruisesRouteWithChildren = WorldCruisesRoute._addFileChildren(
 
 interface YachtsRouteChildren {
   YachtsSlugRoute: typeof YachtsSlugRoute
+  YachtsIndexRoute: typeof YachtsIndexRoute
 }
 
 const YachtsRouteChildren: YachtsRouteChildren = {
   YachtsSlugRoute: YachtsSlugRoute,
+  YachtsIndexRoute: YachtsIndexRoute,
 }
 
 const YachtsRouteWithChildren =

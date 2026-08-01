@@ -1,32 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { CollectionLanding } from "@/components/CollectionTemplate";
-import { getCollection } from "@/lib/collections";
-
-const KIND = "wellness" as const;
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/wellness")({
-  loader: () => getCollection(KIND),
-  head: () => {
-    const meta = getCollection(KIND).meta;
-    const url = "https://worldwaytravelsgroup.com/wellness";
-    const description = meta.intro.slice(0, 155);
-    return {
-      meta: [
-        { title: `${meta.title} — Worldway Travels Group` },
-        { name: "description", content: description },
-        { property: "og:title", content: `${meta.title} — Worldway Travels Group` },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "website" },
-        { property: "og:url", content: url },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-      links: [{ rel: "canonical", href: url }],
-    };
-  },
-  component: Page,
+  component: () => <Outlet />,
 });
-
-function Page() {
-  const { items } = Route.useLoaderData();
-  return <CollectionLanding kind={KIND} items={items} />;
-}
