@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero } from "@/components/search-shell";
 import { ViatorProducts } from "@/components/viator-products";
 
-export const Route = createFileRoute("/activities")({
+export const Route = createFileRoute("/activities/")({
   head: () => ({
     meta: [
       { title: "Activities & Experiences — Worldway Travels Group" },
