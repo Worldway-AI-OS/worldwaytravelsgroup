@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getPartnerReadiness } from "@/lib/partners/readiness.functions";
+import type { PartnerReadiness } from "@/lib/partners/types";
 import { allJourneys, journeyPartners } from "@/lib/journeys";
 import { allRegions, countRegion } from "@/lib/destinations";
 import { allCollections } from "@/lib/collections";
@@ -47,7 +48,7 @@ const MODE_LABEL: Record<string, string> = {
 };
 
 function ExecutivePage() {
-  const { partners, generatedAt } = Route.useLoaderData();
+  const { partners, generatedAt } = Route.useLoaderData() as PartnerReadiness;
   const regions = allRegions();
   const journeys = allJourneys();
   const countries = regions.reduce((n, r) => n + countRegion(r).countries, 0);

@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { PartnerReadiness } from "./types";
 
 /**
  * Public, non-sensitive connector readiness summary for the executive console.
  * Never returns secret values — only whether each required credential is present.
  */
-export const getPartnerReadiness = createServerFn({ method: "GET" }).handler(async () => {
+export const getPartnerReadiness = createServerFn({ method: "GET" }).handler(async (): Promise<PartnerReadiness> => {
   const { PARTNER_CONNECTORS } = await import("./registry");
   const { missingSecrets, resolveMode } = await import("./runtime.server");
   return {
