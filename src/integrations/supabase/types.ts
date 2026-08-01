@@ -118,6 +118,39 @@ export type Database = {
           },
         ]
       }
+      catalogue_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          filters: Json
+          id: string
+          kind: string | null
+          query: string | null
+          slug: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          filters?: Json
+          id?: string
+          kind?: string | null
+          query?: string | null
+          slug?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          filters?: Json
+          id?: string
+          kind?: string | null
+          query?: string | null
+          slug?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           category: string
@@ -262,6 +295,57 @@ export type Database = {
           phone?: string | null
           tier?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      quote_requests: {
+        Row: {
+          budget: string | null
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          message: string | null
+          party_size: number | null
+          phone: string | null
+          product_kind: string
+          product_slug: string
+          product_title: string
+          status: string
+          travel_month: string | null
+          user_id: string | null
+        }
+        Insert: {
+          budget?: string | null
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          message?: string | null
+          party_size?: number | null
+          phone?: string | null
+          product_kind: string
+          product_slug: string
+          product_title: string
+          status?: string
+          travel_month?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          budget?: string | null
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          message?: string | null
+          party_size?: number | null
+          phone?: string | null
+          product_kind?: string
+          product_slug?: string
+          product_title?: string
+          status?: string
+          travel_month?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
