@@ -475,6 +475,54 @@ export function normaliseJourney(
 }
 
 // ------------------------------------------------------------------- sync
+
+/** Ingest an authorised bulk feed (XML/JSON/CSV) and normalise it. */
+async function syncFromFeed(
+  cfg: PartnerConnectorConfig,
+  started: number,
+  cacheKey: string,
+): Promise<PartnerSyncResult | null> {
+  const { fetchFeed } = await import("./feeds.server");
+  const feed = await fetchFeed(cfg);
+  if (!feed.ok || feed.records.length === 0) {
+    log({
+      at: new Date().toISOString(),
+      partnerId: cfg.id,
+      operation: "feed",
+      status: "error",
+      durationMs: feed.durationMs,
+      detail: feed.error ?? "empty feed",
+    });
+    return null;
+  }
+  const journeys = feed.records.map((r) => normaliseJourney(cfg, r));
+  log({
+    at: new Date().toISOString(),
+    partnerId: cfg.id,
+    operation: "feed",
+    status: "ok",
+    durationMs: feed.durationMs,
+    detail: `${journeys.length} records`,
+  });
+  const result: PartnerSyncResult = {
+    partnerId: cfg.id,
+    partnerName: cfg.name,
+    mode: "live",
+    journeys,
+    received: journeys.length,
+    created: journeys.length,
+    updated: 0,
+    unchanged: 0,
+    cursor: new Date().toISOString(),
+    fromCache: false,
+    durationMs: Date.now() - started,
+    warnings: [],
+    syncedAt: new Date().toISOString(),
+  };
+  cacheSet(cacheKey, result, cfg.cacheTtlSeconds);
+  return result;
+}
+
 export async function syncCatalogue(
   partnerId: string,
   opts: { since?: string; force?: boolean } = {},
