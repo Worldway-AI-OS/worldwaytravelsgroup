@@ -132,6 +132,7 @@ import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]
 import { Route as DestinationsRegionCountryRouteImport } from './routes/destinations.$region.$country'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as DestinationsRegionCountryDestinationRouteImport } from './routes/destinations.$region.$country.$destination'
 
 const YachtsRoute = YachtsRouteImport.update({
   id: '/yachts',
@@ -753,6 +754,12 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DestinationsRegionCountryDestinationRoute =
+  DestinationsRegionCountryDestinationRouteImport.update({
+    id: '/$destination',
+    path: '/$destination',
+    getParentRoute: () => DestinationsRegionCountryRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -877,7 +884,8 @@ export interface FileRoutesByFullPath {
   '/yachts/': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/destinations/$region/$country': typeof DestinationsRegionCountryRoute
+  '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -978,7 +986,8 @@ export interface FileRoutesByTo {
   '/yachts': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/destinations/$region/$country': typeof DestinationsRegionCountryRoute
+  '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1104,7 +1113,8 @@ export interface FileRoutesById {
   '/yachts/': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/destinations/$region/$country': typeof DestinationsRegionCountryRoute
+  '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1232,6 +1242,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
+    | '/destinations/$region/$country/$destination'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1333,6 +1344,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
+    | '/destinations/$region/$country/$destination'
   id:
     | '__root__'
     | '/'
@@ -1458,6 +1470,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
+    | '/destinations/$region/$country/$destination'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2382,6 +2395,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/destinations/$region/$country/$destination': {
+      id: '/destinations/$region/$country/$destination'
+      path: '/$destination'
+      fullPath: '/destinations/$region/$country/$destination'
+      preLoaderRoute: typeof DestinationsRegionCountryDestinationRouteImport
+      parentRoute: typeof DestinationsRegionCountryRoute
+    }
   }
 }
 
@@ -2497,12 +2517,27 @@ const CulturalRouteWithChildren = CulturalRoute._addFileChildren(
   CulturalRouteChildren,
 )
 
+interface DestinationsRegionCountryRouteChildren {
+  DestinationsRegionCountryDestinationRoute: typeof DestinationsRegionCountryDestinationRoute
+}
+
+const DestinationsRegionCountryRouteChildren: DestinationsRegionCountryRouteChildren =
+  {
+    DestinationsRegionCountryDestinationRoute:
+      DestinationsRegionCountryDestinationRoute,
+  }
+
+const DestinationsRegionCountryRouteWithChildren =
+  DestinationsRegionCountryRoute._addFileChildren(
+    DestinationsRegionCountryRouteChildren,
+  )
+
 interface DestinationsRegionRouteChildren {
-  DestinationsRegionCountryRoute: typeof DestinationsRegionCountryRoute
+  DestinationsRegionCountryRoute: typeof DestinationsRegionCountryRouteWithChildren
 }
 
 const DestinationsRegionRouteChildren: DestinationsRegionRouteChildren = {
-  DestinationsRegionCountryRoute: DestinationsRegionCountryRoute,
+  DestinationsRegionCountryRoute: DestinationsRegionCountryRouteWithChildren,
 }
 
 const DestinationsRegionRouteWithChildren =
