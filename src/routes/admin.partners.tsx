@@ -51,7 +51,7 @@ function PartnersConsole() {
   async function refresh() {
     setLoading(true);
     try {
-      const res = await fetchHealth({ data: {} });
+      const res = await fetchHealth();
       setHealth(res.health as PartnerHealth[]);
       setLogs(res.logs as PartnerLogEntry[]);
     } catch (err) {
