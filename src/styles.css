@@ -158,3 +158,25 @@
     color: var(--color-foreground);
   }
 }
+
+/* Collections design tokens */
+@theme inline {
+  --color-gold: oklch(0.82 0.13 85);
+  --color-gold-foreground: oklch(0.16 0.02 260);
+  --shadow-soft: 0 12px 40px -24px oklch(0 0 0 / 0.7);
+  --shadow-elegant: 0 24px 70px -30px oklch(0 0 0 / 0.8), 0 0 0 1px oklch(0.82 0.13 85 / 0.12);
+}
+
+@utility container-lux {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: 1.5rem;
+}
+
+@utility eyebrow {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--muted-foreground);
+}
