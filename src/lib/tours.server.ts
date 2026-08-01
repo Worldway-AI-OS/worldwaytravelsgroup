@@ -250,8 +250,40 @@ export async function searchTours(input: TourSearchInput): Promise<TourSearchRes
 
   const results = res.data?.results ?? [];
   let tours = results.map((r) => normaliseTour(r, currency));
+
+  // Keep only journeys with live, future departures and attach the next departure date.
+  const today = new Date().toISOString().slice(0, 10);
+  const probes = await Promise.all(
+    tours.map(async (t) => {
+      const probe = await gFetch<{ count?: number; results?: RawDeparture[] }>(
+        `/tours/${encodeURIComponent(t.id)}/departures?start_date__gte=${today}&max_per_page=1`,
+      );
+      const first = probe.data?.results?.[0];
+      return {
+        id: t.id,
+        live: Boolean(probe.ok && (probe.data?.count ?? 0) > 0),
+        next: first?.start_date ?? null,
+        price:
+          (first?.lowest_pp2a_prices ?? []).find((p) => p.currency === currency)?.amount ?? null,
+      };
+    }),
+  );
+  const liveById = new Map(probes.map((p) => [p.id, p]));
+  tours = tours
+    .filter((t) => liveById.get(t.id)?.live)
+    .map((t) => {
+      const p = liveById.get(t.id)!;
+      return {
+        ...t,
+        departuresStart: p.next ?? t.departuresStart,
+        fromPrice: t.fromPrice ?? (p.price ? Number(p.price) : null),
+      };
+    });
   if (input.sort === "PRICE") {
     tours = tours.sort((a, b) => (a.fromPrice ?? Infinity) - (b.fromPrice ?? Infinity));
+  }
+  if (input.sort === "DEPARTURE") {
+    tours = tours.sort((a, b) => (a.departuresStart ?? "9999").localeCompare(b.departuresStart ?? "9999"));
   }
   const totalCount = res.data?.count ?? tours.length;
   return {
