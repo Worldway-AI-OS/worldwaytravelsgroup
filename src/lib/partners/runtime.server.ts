@@ -607,6 +607,10 @@ export async function syncCatalogue(
   const res = await partnerRequest(cfg, path);
 
   if (!res.ok) {
+    if (cfg.feed) {
+      const viaFeed = await syncFromFeed(cfg, started, cacheKey);
+      if (viaFeed) return { ...viaFeed, warnings: ["REST catalogue unavailable; feed ingested."] };
+    }
     const result: PartnerSyncResult = {
       partnerId: cfg.id,
       partnerName: cfg.name,
