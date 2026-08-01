@@ -2,13 +2,13 @@
 // model. Today it is fed by the demonstration dataset; once a connector has
 // credentials the same records arrive from `syncPartnerCatalogue` in exactly
 // this shape, so no consumer needs to change.
-import { DEMO_JOURNEYS } from "./partners/demo-journeys";
+import { ALL_DEMO_JOURNEYS } from "./partners/demo-journeys-verticals";
 import type { Journey } from "./partners/types";
 
 export type { Journey };
 
 export function allJourneys(): Journey[] {
-  return DEMO_JOURNEYS;
+  return ALL_DEMO_JOURNEYS;
 }
 
 export function getJourney(code: string): Journey | null {

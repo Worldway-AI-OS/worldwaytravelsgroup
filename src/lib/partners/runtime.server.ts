@@ -4,7 +4,7 @@
 // only. Until credentials exist a connector runs in demonstration mode and
 // serves clearly-flagged internal sample records.
 import { PARTNER_CONNECTORS, getConnector } from "./registry";
-import { DEMO_JOURNEYS } from "./demo-journeys";
+import { ALL_DEMO_JOURNEYS as DEMO_JOURNEYS } from "./demo-journeys-verticals";
 import type {
   Journey,
   PartnerConnectorConfig,
