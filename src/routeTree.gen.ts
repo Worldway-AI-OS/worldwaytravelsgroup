@@ -132,6 +132,7 @@ import { Route as AccountDocumentsRouteImport } from './routes/account.documents
 import { Route as AccountBookingsRouteImport } from './routes/account.bookings'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as ToursJourneyIdRouteImport } from './routes/tours.journey.$id'
 import { Route as DestinationsRegionCountryRouteImport } from './routes/destinations.$region.$country'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
@@ -755,6 +756,11 @@ const Char91DotmcpChar93ListToolsRoute =
     path: '/.mcp/list-tools',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ToursJourneyIdRoute = ToursJourneyIdRouteImport.update({
+  id: '/journey/$id',
+  path: '/journey/$id',
+  getParentRoute: () => ToursRoute,
+} as any)
 const DestinationsRegionCountryRoute =
   DestinationsRegionCountryRouteImport.update({
     id: '/$country',
@@ -906,6 +912,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/tours/journey/$id': typeof ToursJourneyIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRoutesByTo {
@@ -1011,6 +1018,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/tours/journey/$id': typeof ToursJourneyIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRoutesById {
@@ -1141,6 +1149,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/tours/journey/$id': typeof ToursJourneyIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRouteTypes {
@@ -1272,6 +1281,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
+    | '/tours/journey/$id'
     | '/destinations/$region/$country/$destination'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1377,6 +1387,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
+    | '/tours/journey/$id'
     | '/destinations/$region/$country/$destination'
   id:
     | '__root__'
@@ -1506,6 +1517,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
+    | '/tours/journey/$id'
     | '/destinations/$region/$country/$destination'
   fileRoutesById: FileRoutesById
 }
@@ -2434,6 +2446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tours/journey/$id': {
+      id: '/tours/journey/$id'
+      path: '/journey/$id'
+      fullPath: '/tours/journey/$id'
+      preLoaderRoute: typeof ToursJourneyIdRouteImport
+      parentRoute: typeof ToursRoute
+    }
     '/destinations/$region/$country': {
       id: '/destinations/$region/$country'
       path: '/$country'
@@ -2768,11 +2787,13 @@ const TailorMadeRouteWithChildren = TailorMadeRoute._addFileChildren(
 interface ToursRouteChildren {
   ToursSlugRoute: typeof ToursSlugRoute
   ToursIndexRoute: typeof ToursIndexRoute
+  ToursJourneyIdRoute: typeof ToursJourneyIdRoute
 }
 
 const ToursRouteChildren: ToursRouteChildren = {
   ToursSlugRoute: ToursSlugRoute,
   ToursIndexRoute: ToursIndexRoute,
+  ToursJourneyIdRoute: ToursJourneyIdRoute,
 }
 
 const ToursRouteWithChildren = ToursRoute._addFileChildren(ToursRouteChildren)
