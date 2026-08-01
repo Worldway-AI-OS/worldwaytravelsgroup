@@ -1,7 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { TrendingUp, TrendingDown } from "lucide-react";
 
-export const Route = createFileRoute("/b2b/reports")({ component: Reports });
+export const Route = createFileRoute("/b2b/reports")({ head: () => ({
+    meta: [
+      { title: "Travel Reports — Worldway" },
+      { name: "description", content: "Spend and compliance reporting for corporate travel." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Travel Reports — Worldway" },
+      { property: "og:description", content: "Spend and compliance reporting for corporate travel." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }), component: Reports });
 
 function Reports() {
   const rows = [

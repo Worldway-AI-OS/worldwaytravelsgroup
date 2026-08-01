@@ -6,7 +6,17 @@ import { Button } from "@/components/ui/button";
 import { StatTile } from "@/components/portal-shell";
 import { Trash2 } from "lucide-react";
 
-export const Route = createFileRoute("/admin/bookings")({ component: BookingsPage });
+export const Route = createFileRoute("/admin/bookings")({ head: () => ({
+    meta: [
+      { title: "Bookings — Worldway Admin" },
+      { name: "description", content: "Review and manage all customer bookings." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Bookings — Worldway Admin" },
+      { property: "og:description", content: "Review and manage all customer bookings." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }), component: BookingsPage });
 
 function BookingsPage() {
   const [tick, setTick] = useState(0); void tick;

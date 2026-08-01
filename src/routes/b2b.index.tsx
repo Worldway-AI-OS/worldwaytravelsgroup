@@ -2,7 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { StatTile, PortalCard } from "@/components/portal-shell";
 import { Plane, Hotel, Route as RouteIcon, PlaneTakeoff, ShieldCheck, Receipt, Users, Globe2 } from "lucide-react";
 
-export const Route = createFileRoute("/b2b/")({ component: B2BOverview });
+export const Route = createFileRoute("/b2b/")({ head: () => ({
+    meta: [
+      { title: "Corporate Travel — Worldway" },
+      { name: "description", content: "Corporate travel dashboard for your organisation." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Corporate Travel — Worldway" },
+      { property: "og:description", content: "Corporate travel dashboard for your organisation." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }), component: B2BOverview });
 
 function B2BOverview() {
   const stats = [

@@ -2,7 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Plane, Hotel, Car, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
-export const Route = createFileRoute("/b2b/policies")({ component: Policies });
+export const Route = createFileRoute("/b2b/policies")({ head: () => ({
+    meta: [
+      { title: "Travel Policies — Worldway" },
+      { name: "description", content: "Configure corporate travel policies and approvals." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Travel Policies — Worldway" },
+      { property: "og:description", content: "Configure corporate travel policies and approvals." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }), component: Policies });
 
 function Policies() {
   const policies: { t: string; d: string; i: ReactNode }[] = [

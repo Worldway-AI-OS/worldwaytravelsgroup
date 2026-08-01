@@ -2,7 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/b2b/team")({ component: Team });
+export const Route = createFileRoute("/b2b/team")({ head: () => ({
+    meta: [
+      { title: "Team — Worldway Corporate" },
+      { name: "description", content: "Manage travellers and approvers in your organisation." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Team — Worldway Corporate" },
+      { property: "og:description", content: "Manage travellers and approvers in your organisation." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }), component: Team });
 
 const TEAM = [
   { name: "Priya Nair", email: "priya@acme.co", role: "Traveler",  trips: 6 },

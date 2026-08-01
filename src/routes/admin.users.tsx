@@ -4,7 +4,17 @@ import { portal, type PortalUser, type Role } from "@/lib/portal-store";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/admin/users")({ component: UsersPage });
+export const Route = createFileRoute("/admin/users")({ head: () => ({
+    meta: [
+      { title: "Users — Worldway Admin" },
+      { name: "description", content: "Manage customer accounts, roles and access." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Users — Worldway Admin" },
+      { property: "og:description", content: "Manage customer accounts, roles and access." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }), component: UsersPage });
 
 function UsersPage() {
   const [users, setUsers] = useState<PortalUser[]>([]);

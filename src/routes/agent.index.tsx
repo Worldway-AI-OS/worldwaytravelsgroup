@@ -2,7 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PortalCard, StatTile } from "@/components/portal-shell";
 import { Plane, Route as RouteIcon, PlaneTakeoff } from "lucide-react";
 
-export const Route = createFileRoute("/agent/")({ component: AgentHome });
+export const Route = createFileRoute("/agent/")({ head: () => ({
+    meta: [
+      { title: "Agent Portal — Worldway" },
+      { name: "description", content: "Travel agent workspace for bookings and commissions." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Agent Portal — Worldway" },
+      { property: "og:description", content: "Travel agent workspace for bookings and commissions." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }), component: AgentHome });
 
 function AgentHome() {
   const stats = [

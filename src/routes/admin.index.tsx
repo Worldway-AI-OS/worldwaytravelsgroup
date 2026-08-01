@@ -5,7 +5,17 @@ import { admin } from "@/lib/admin-store";
 import { StatTile } from "@/components/portal-shell";
 
 export const Route = createFileRoute("/admin/")({
-  component: AdminOverview,
+  head: () => ({
+    meta: [
+      { title: "Admin Console — Worldway" },
+      { name: "description", content: "Operations overview for the Worldway platform." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Admin Console — Worldway" },
+      { property: "og:description", content: "Operations overview for the Worldway platform." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }), component: AdminOverview,
 });
 
 function AdminOverview() {

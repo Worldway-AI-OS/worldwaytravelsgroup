@@ -4,7 +4,17 @@ import { portal, type PortalUser } from "@/lib/portal-store";
 import { Button } from "@/components/ui/button";
 import { UserCircle2 } from "lucide-react";
 
-export const Route = createFileRoute("/admin/agents")({ component: AgentsPage });
+export const Route = createFileRoute("/admin/agents")({ head: () => ({
+    meta: [
+      { title: "Agents — Worldway Admin" },
+      { name: "description", content: "Manage travel agent accounts and commissions." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Agents — Worldway Admin" },
+      { property: "og:description", content: "Manage travel agent accounts and commissions." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }), component: AgentsPage });
 
 function AgentsPage() {
   const [agents, setAgents] = useState<PortalUser[]>([]);
