@@ -71,6 +71,7 @@ import { Route as SafariIndexRouteImport } from './routes/safari.index'
 import { Route as RiverCruisesIndexRouteImport } from './routes/river-cruises.index'
 import { Route as RailIndexRouteImport } from './routes/rail.index'
 import { Route as PolarExpeditionsIndexRouteImport } from './routes/polar-expeditions.index'
+import { Route as JourneysIndexRouteImport } from './routes/journeys.index'
 import { Route as InsuranceIndexRouteImport } from './routes/insurance.index'
 import { Route as HoneymoonIndexRouteImport } from './routes/honeymoon.index'
 import { Route as FamilyIndexRouteImport } from './routes/family.index'
@@ -437,6 +438,11 @@ const PolarExpeditionsIndexRoute = PolarExpeditionsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PolarExpeditionsRoute,
 } as any)
+const JourneysIndexRoute = JourneysIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => JourneysRoute,
+} as any)
 const InsuranceIndexRoute = InsuranceIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -742,7 +748,7 @@ export interface FileRoutesByFullPath {
   '/honeymoon': typeof HoneymoonRouteWithChildren
   '/hotels': typeof HotelsRoute
   '/insurance': typeof InsuranceRouteWithChildren
-  '/journeys': typeof JourneysRoute
+  '/journeys': typeof JourneysRouteWithChildren
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
@@ -821,6 +827,7 @@ export interface FileRoutesByFullPath {
   '/family/': typeof FamilyIndexRoute
   '/honeymoon/': typeof HoneymoonIndexRoute
   '/insurance/': typeof InsuranceIndexRoute
+  '/journeys/': typeof JourneysIndexRoute
   '/polar-expeditions/': typeof PolarExpeditionsIndexRoute
   '/rail/': typeof RailIndexRoute
   '/river-cruises/': typeof RiverCruisesIndexRoute
@@ -851,7 +858,6 @@ export interface FileRoutesByTo {
   '/flights': typeof FlightsRoute
   '/help': typeof HelpRoute
   '/hotels': typeof HotelsRoute
-  '/journeys': typeof JourneysRoute
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
@@ -918,6 +924,7 @@ export interface FileRoutesByTo {
   '/family': typeof FamilyIndexRoute
   '/honeymoon': typeof HoneymoonIndexRoute
   '/insurance': typeof InsuranceIndexRoute
+  '/journeys': typeof JourneysIndexRoute
   '/polar-expeditions': typeof PolarExpeditionsIndexRoute
   '/rail': typeof RailIndexRoute
   '/river-cruises': typeof RiverCruisesIndexRoute
@@ -959,7 +966,7 @@ export interface FileRoutesById {
   '/honeymoon': typeof HoneymoonRouteWithChildren
   '/hotels': typeof HotelsRoute
   '/insurance': typeof InsuranceRouteWithChildren
-  '/journeys': typeof JourneysRoute
+  '/journeys': typeof JourneysRouteWithChildren
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
@@ -1038,6 +1045,7 @@ export interface FileRoutesById {
   '/family/': typeof FamilyIndexRoute
   '/honeymoon/': typeof HoneymoonIndexRoute
   '/insurance/': typeof InsuranceIndexRoute
+  '/journeys/': typeof JourneysIndexRoute
   '/polar-expeditions/': typeof PolarExpeditionsIndexRoute
   '/rail/': typeof RailIndexRoute
   '/river-cruises/': typeof RiverCruisesIndexRoute
@@ -1159,6 +1167,7 @@ export interface FileRouteTypes {
     | '/family/'
     | '/honeymoon/'
     | '/insurance/'
+    | '/journeys/'
     | '/polar-expeditions/'
     | '/rail/'
     | '/river-cruises/'
@@ -1189,7 +1198,6 @@ export interface FileRouteTypes {
     | '/flights'
     | '/help'
     | '/hotels'
-    | '/journeys'
     | '/kyc'
     | '/mcp'
     | '/membership'
@@ -1256,6 +1264,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/honeymoon'
     | '/insurance'
+    | '/journeys'
     | '/polar-expeditions'
     | '/rail'
     | '/river-cruises'
@@ -1375,6 +1384,7 @@ export interface FileRouteTypes {
     | '/family/'
     | '/honeymoon/'
     | '/insurance/'
+    | '/journeys/'
     | '/polar-expeditions/'
     | '/rail/'
     | '/river-cruises/'
@@ -1416,7 +1426,7 @@ export interface RootRouteChildren {
   HoneymoonRoute: typeof HoneymoonRouteWithChildren
   HotelsRoute: typeof HotelsRoute
   InsuranceRoute: typeof InsuranceRouteWithChildren
-  JourneysRoute: typeof JourneysRoute
+  JourneysRoute: typeof JourneysRouteWithChildren
   KycRoute: typeof KycRoute
   McpRoute: typeof McpRoute
   MembershipRoute: typeof MembershipRoute
@@ -1884,6 +1894,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/polar-expeditions/'
       preLoaderRoute: typeof PolarExpeditionsIndexRouteImport
       parentRoute: typeof PolarExpeditionsRoute
+    }
+    '/journeys/': {
+      id: '/journeys/'
+      path: '/'
+      fullPath: '/journeys/'
+      preLoaderRoute: typeof JourneysIndexRouteImport
+      parentRoute: typeof JourneysRoute
     }
     '/insurance/': {
       id: '/insurance/'
@@ -2439,6 +2456,18 @@ const InsuranceRouteWithChildren = InsuranceRoute._addFileChildren(
   InsuranceRouteChildren,
 )
 
+interface JourneysRouteChildren {
+  JourneysIndexRoute: typeof JourneysIndexRoute
+}
+
+const JourneysRouteChildren: JourneysRouteChildren = {
+  JourneysIndexRoute: JourneysIndexRoute,
+}
+
+const JourneysRouteWithChildren = JourneysRoute._addFileChildren(
+  JourneysRouteChildren,
+)
+
 interface PolarExpeditionsRouteChildren {
   PolarExpeditionsSlugRoute: typeof PolarExpeditionsSlugRoute
   PolarExpeditionsIndexRoute: typeof PolarExpeditionsIndexRoute
@@ -2622,7 +2651,7 @@ const rootRouteChildren: RootRouteChildren = {
   HoneymoonRoute: HoneymoonRouteWithChildren,
   HotelsRoute: HotelsRoute,
   InsuranceRoute: InsuranceRouteWithChildren,
-  JourneysRoute: JourneysRoute,
+  JourneysRoute: JourneysRouteWithChildren,
   KycRoute: KycRoute,
   McpRoute: McpRoute,
   MembershipRoute: MembershipRoute,
