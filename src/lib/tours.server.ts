@@ -477,17 +477,42 @@ export async function getTourDetail(
   const summary = normaliseTour(raw, currency);
 
   const start = fromDate || new Date().toISOString().slice(0, 10);
-  const itinRef = (raw.structured_itineraries ?? []).slice(-1)[0];
-  const [itinRes, depRes] = await Promise.all([
-    itinRef?.id && itinRef?.variation_id
-      ? gFetch<RawItinerary>(`/itineraries/${itinRef.id}/${itinRef.variation_id}`)
-      : Promise.resolve({ ok: false, status: 404 } as Res<RawItinerary>),
+  const today = new Date().toISOString().slice(0, 10);
+  const refs = (raw.structured_itineraries ?? []).filter((r) => r.id && r.variation_id);
+  // Prefer the itinerary variation valid today; otherwise walk the list until
+  // one returns days so the day-by-day plan is never blank.
+  const ordered = [
+    ...refs.filter((r) =>
+      (r.valid_during_ranges ?? []).some(
+        (v) => (v.start_date ?? "0000") <= today && (!v.end_date || v.end_date >= today),
+      ),
+    ),
+    ...refs.slice().reverse(),
+  ];
+  const seen = new Set<string>();
+  const candidates = ordered.filter((r) => {
+    const k = `${r.id}/${r.variation_id}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+
+  async function loadItinerary(): Promise<RawItinerary | undefined> {
+    for (const ref of candidates.slice(0, 4)) {
+      const r = await gFetch<RawItinerary>(`/itineraries/${ref.id}/${ref.variation_id}`);
+      if (r.ok && (r.data?.days?.length ?? 0) > 0) return r.data;
+    }
+    return undefined;
+  }
+
+  const [itinRaw, depRes] = await Promise.all([
+    loadItinerary(),
     gFetch<{ results?: RawDeparture[] }>(
       `/tours/${encodeURIComponent(id)}/departures?start_date__gte=${start}&max_per_page=40`,
     ),
   ]);
 
-  const itinerary = normaliseDays(itinRes.ok ? itinRes.data : undefined);
+  const itinerary = normaliseDays(itinRaw);
   const departures = (depRes.ok ? (depRes.data?.results ?? []) : [])
     .map((d) => normaliseDeparture(d, currency))
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
