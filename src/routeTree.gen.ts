@@ -95,6 +95,7 @@ import { Route as RiverCruisesSlugRouteImport } from './routes/river-cruises.$sl
 import { Route as RailSlugRouteImport } from './routes/rail.$slug'
 import { Route as PrivateAviationEmptyLegsRouteImport } from './routes/private-aviation.empty-legs'
 import { Route as PolarExpeditionsSlugRouteImport } from './routes/polar-expeditions.$slug'
+import { Route as JourneysCodeRouteImport } from './routes/journeys.$code'
 import { Route as InsuranceSlugRouteImport } from './routes/insurance.$slug'
 import { Route as HoneymoonSlugRouteImport } from './routes/honeymoon.$slug'
 import { Route as FamilySlugRouteImport } from './routes/family.$slug'
@@ -559,6 +560,11 @@ const PolarExpeditionsSlugRoute = PolarExpeditionsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => PolarExpeditionsRoute,
 } as any)
+const JourneysCodeRoute = JourneysCodeRouteImport.update({
+  id: '/$code',
+  path: '/$code',
+  getParentRoute: () => JourneysRoute,
+} as any)
 const InsuranceSlugRoute = InsuranceSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -804,6 +810,7 @@ export interface FileRoutesByFullPath {
   '/family/$slug': typeof FamilySlugRoute
   '/honeymoon/$slug': typeof HoneymoonSlugRoute
   '/insurance/$slug': typeof InsuranceSlugRoute
+  '/journeys/$code': typeof JourneysCodeRoute
   '/polar-expeditions/$slug': typeof PolarExpeditionsSlugRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/rail/$slug': typeof RailSlugRoute
@@ -901,6 +908,7 @@ export interface FileRoutesByTo {
   '/family/$slug': typeof FamilySlugRoute
   '/honeymoon/$slug': typeof HoneymoonSlugRoute
   '/insurance/$slug': typeof InsuranceSlugRoute
+  '/journeys/$code': typeof JourneysCodeRoute
   '/polar-expeditions/$slug': typeof PolarExpeditionsSlugRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/rail/$slug': typeof RailSlugRoute
@@ -1022,6 +1030,7 @@ export interface FileRoutesById {
   '/family/$slug': typeof FamilySlugRoute
   '/honeymoon/$slug': typeof HoneymoonSlugRoute
   '/insurance/$slug': typeof InsuranceSlugRoute
+  '/journeys/$code': typeof JourneysCodeRoute
   '/polar-expeditions/$slug': typeof PolarExpeditionsSlugRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/rail/$slug': typeof RailSlugRoute
@@ -1144,6 +1153,7 @@ export interface FileRouteTypes {
     | '/family/$slug'
     | '/honeymoon/$slug'
     | '/insurance/$slug'
+    | '/journeys/$code'
     | '/polar-expeditions/$slug'
     | '/private-aviation/empty-legs'
     | '/rail/$slug'
@@ -1241,6 +1251,7 @@ export interface FileRouteTypes {
     | '/family/$slug'
     | '/honeymoon/$slug'
     | '/insurance/$slug'
+    | '/journeys/$code'
     | '/polar-expeditions/$slug'
     | '/private-aviation/empty-legs'
     | '/rail/$slug'
@@ -1361,6 +1372,7 @@ export interface FileRouteTypes {
     | '/family/$slug'
     | '/honeymoon/$slug'
     | '/insurance/$slug'
+    | '/journeys/$code'
     | '/polar-expeditions/$slug'
     | '/private-aviation/empty-legs'
     | '/rail/$slug'
@@ -2063,6 +2075,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PolarExpeditionsSlugRouteImport
       parentRoute: typeof PolarExpeditionsRoute
     }
+    '/journeys/$code': {
+      id: '/journeys/$code'
+      path: '/$code'
+      fullPath: '/journeys/$code'
+      preLoaderRoute: typeof JourneysCodeRouteImport
+      parentRoute: typeof JourneysRoute
+    }
     '/insurance/$slug': {
       id: '/insurance/$slug'
       path: '/$slug'
@@ -2457,10 +2476,12 @@ const InsuranceRouteWithChildren = InsuranceRoute._addFileChildren(
 )
 
 interface JourneysRouteChildren {
+  JourneysCodeRoute: typeof JourneysCodeRoute
   JourneysIndexRoute: typeof JourneysIndexRoute
 }
 
 const JourneysRouteChildren: JourneysRouteChildren = {
+  JourneysCodeRoute: JourneysCodeRoute,
   JourneysIndexRoute: JourneysIndexRoute,
 }
 
