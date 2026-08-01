@@ -22,6 +22,7 @@ import { Route as ToursRouteImport } from './routes/tours'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TailorMadeRouteImport } from './routes/tailor-made'
 import { Route as SmallGroupRouteImport } from './routes/small-group'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as SafariRouteImport } from './routes/safari'
 import { Route as RiverCruisesRouteImport } from './routes/river-cruises'
 import { Route as RailRouteImport } from './routes/rail'
@@ -187,6 +188,11 @@ const TailorMadeRoute = TailorMadeRouteImport.update({
 const SmallGroupRoute = SmallGroupRouteImport.update({
   id: '/small-group',
   path: '/small-group',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SafariRoute = SafariRouteImport.update({
@@ -735,6 +741,7 @@ export interface FileRoutesByFullPath {
   '/rail': typeof RailRouteWithChildren
   '/river-cruises': typeof RiverCruisesRouteWithChildren
   '/safari': typeof SafariRouteWithChildren
+  '/search': typeof SearchRoute
   '/small-group': typeof SmallGroupRouteWithChildren
   '/tailor-made': typeof TailorMadeRouteWithChildren
   '/terms': typeof TermsRoute
@@ -837,6 +844,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/private-jets': typeof PrivateJetsRoute
   '/products': typeof ProductsRoute
+  '/search': typeof SearchRoute
   '/terms': typeof TermsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
@@ -946,6 +954,7 @@ export interface FileRoutesById {
   '/rail': typeof RailRouteWithChildren
   '/river-cruises': typeof RiverCruisesRouteWithChildren
   '/safari': typeof SafariRouteWithChildren
+  '/search': typeof SearchRoute
   '/small-group': typeof SmallGroupRouteWithChildren
   '/tailor-made': typeof TailorMadeRouteWithChildren
   '/terms': typeof TermsRoute
@@ -1064,6 +1073,7 @@ export interface FileRouteTypes {
     | '/rail'
     | '/river-cruises'
     | '/safari'
+    | '/search'
     | '/small-group'
     | '/tailor-made'
     | '/terms'
@@ -1166,6 +1176,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/private-jets'
     | '/products'
+    | '/search'
     | '/terms'
     | '/transfers'
     | '/trip-builder'
@@ -1274,6 +1285,7 @@ export interface FileRouteTypes {
     | '/rail'
     | '/river-cruises'
     | '/safari'
+    | '/search'
     | '/small-group'
     | '/tailor-made'
     | '/terms'
@@ -1391,6 +1403,7 @@ export interface RootRouteChildren {
   RailRoute: typeof RailRouteWithChildren
   RiverCruisesRoute: typeof RiverCruisesRouteWithChildren
   SafariRoute: typeof SafariRouteWithChildren
+  SearchRoute: typeof SearchRoute
   SmallGroupRoute: typeof SmallGroupRouteWithChildren
   TailorMadeRoute: typeof TailorMadeRouteWithChildren
   TermsRoute: typeof TermsRoute
@@ -1502,6 +1515,13 @@ declare module '@tanstack/react-router' {
       path: '/small-group'
       fullPath: '/small-group'
       preLoaderRoute: typeof SmallGroupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/safari': {
@@ -2572,6 +2592,7 @@ const rootRouteChildren: RootRouteChildren = {
   RailRoute: RailRouteWithChildren,
   RiverCruisesRoute: RiverCruisesRouteWithChildren,
   SafariRoute: SafariRouteWithChildren,
+  SearchRoute: SearchRoute,
   SmallGroupRoute: SmallGroupRouteWithChildren,
   TailorMadeRoute: TailorMadeRouteWithChildren,
   TermsRoute: TermsRoute,

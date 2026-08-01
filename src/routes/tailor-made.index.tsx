@@ -27,6 +27,5 @@ export const Route = createFileRoute("/tailor-made/")({
 });
 
 function Page() {
-  const { items } = Route.useLoaderData();
-  return <CollectionLanding kind={KIND} items={items} />;
+  return <CollectionLanding kind={KIND} />;
 }

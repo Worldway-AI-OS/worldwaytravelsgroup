@@ -1,11 +1,17 @@
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Check, Star } from "lucide-react";
+import { ChevronRight, Check, Star, Heart, Share2, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import {
   type CollectionKind,
-  type CollectionItem,
   collectionsMeta,
   formatMoney,
 } from "@/lib/collections";
+import type { CatalogueFilters, CatalogueProduct, SortKey } from "@/lib/catalogue-types";
+import { queryCatalogue, relatedProducts } from "@/lib/catalogue-engine";
+import { CollectionToolbar } from "@/components/catalogue/collection-toolbar";
+import { QuoteRequestDialog } from "@/components/catalogue/quote-request-dialog";
+import { saveToWishlist, trackCatalogueEvent } from "@/lib/catalogue-client";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -53,7 +59,7 @@ export function CollectionItemCard({
   item,
   detailBase,
 }: {
-  item: CollectionItem;
+  item: CatalogueProduct;
   detailBase: string;
 }) {
   return (
@@ -71,6 +77,9 @@ export function CollectionItemCard({
             Signature
           </span>
         )}
+        <span className="absolute right-3 top-3 rounded-sm bg-background/85 px-2 py-1 text-[0.6rem] uppercase tracking-wider text-foreground">
+          {item.supplierStatus === "live" ? "Live availability" : "On request"}
+        </span>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <p className="eyebrow">{item.location}</p>
@@ -86,6 +95,7 @@ export function CollectionItemCard({
           <Link
             to={`${detailBase}/$slug` as "/cruises/$slug"}
             params={{ slug: item.slug }}
+            onClick={() => trackCatalogueEvent("cta_click", { kind: item.kind, slug: item.slug })}
             className="text-xs uppercase tracking-widest text-gold hover:text-foreground"
           >
             View →
@@ -96,13 +106,38 @@ export function CollectionItemCard({
   );
 }
 
-export function CollectionLanding({ kind, items }: { kind: CollectionKind; items: CollectionItem[] }) {
+const PAGE_SIZE = 9;
+
+export function CollectionLanding({ kind }: { kind: CollectionKind }) {
   const meta = collectionsMeta[kind];
+  const [filters, setFilters] = useState<CatalogueFilters>({});
+  const [sort, setSort] = useState<SortKey>("recommended");
+  const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const result = useMemo(
+    () => queryCatalogue({ kind, ...filters, sort, page, pageSize: PAGE_SIZE }),
+    [kind, filters, sort, page],
+  );
+
+  useEffect(() => {
+    trackCatalogueEvent("collection_view", { kind });
+  }, [kind]);
+
+  const applyFilters = (next: CatalogueFilters) => {
+    setFilters(next);
+    setPage(1);
+    trackCatalogueEvent("filter_used", { kind, query: next.q, filters: next as Record<string, unknown> });
+  };
+
   const crumbs = [
     { label: "Home", to: "/" },
     ...(meta.breadcrumbParent ? [meta.breadcrumbParent] : []),
     { label: meta.title },
   ];
+  const relatedCollections = Object.values(collectionsMeta)
+    .filter((m) => m.slug !== kind && (m.breadcrumbParent?.to === meta.detailBasePath || meta.breadcrumbParent?.to === m.detailBasePath || m.slug.split("-")[0] === kind.split("-")[0]))
+    .slice(0, 4);
 
   return (
     <>
@@ -144,12 +179,72 @@ export function CollectionLanding({ kind, items }: { kind: CollectionKind; items
           title={`Selected ${meta.itemNounPlural}`}
           intro={`Hand-picked ${meta.itemNounPlural} across our full ${meta.title.toLowerCase()} collection. Speak with a specialist to explore the entire portfolio.`}
         />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => (
-            <CollectionItemCard key={item.slug} item={item} detailBase={meta.detailBasePath} />
-          ))}
+        <div className="mt-8">
+          <CollectionToolbar
+            filters={filters}
+            facets={result.facets}
+            sort={sort}
+            total={result.total}
+            itemNounPlural={meta.itemNounPlural}
+            onFilters={applyFilters}
+            onSort={(s) => { setSort(s); setPage(1); }}
+            open={filtersOpen}
+            onOpenChange={setFiltersOpen}
+          />
         </div>
+
+        {result.supplierNote && (
+          <p className="mt-4 flex items-start gap-2 rounded-sm border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+            {result.supplierNote}
+          </p>
+        )}
+
+        {result.items.length === 0 ? (
+          <div className="mt-10 rounded-sm border border-border bg-card p-10 text-center">
+            <p className="font-serif text-2xl">No {meta.itemNounPlural} match those filters</p>
+            <p className="mt-2 text-sm text-muted-foreground">Broaden your criteria, or let a specialist source it for you.</p>
+            <Button className="mt-5" variant="outline" onClick={() => applyFilters({})}>Reset filters</Button>
+          </div>
+        ) : (
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {result.items.map((item) => (
+              <CollectionItemCard key={item.slug} item={item} detailBase={meta.detailBasePath} />
+            ))}
+          </div>
+        )}
+
+        {result.pageCount > 1 && (
+          <div className="mt-10 flex items-center justify-center gap-3">
+            <Button variant="outline" size="sm" disabled={result.page <= 1} onClick={() => setPage((p) => p - 1)}>
+              Previous
+            </Button>
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">
+              Page {result.page} of {result.pageCount}
+            </span>
+            <Button variant="outline" size="sm" disabled={result.page >= result.pageCount} onClick={() => setPage((p) => p + 1)}>
+              Next
+            </Button>
+          </div>
+        )}
       </section>
+
+      {relatedCollections.length > 0 && (
+        <section className="container-lux pb-16">
+          <SectionHeading eyebrow="Explore further" title="Related collections" />
+          <div className="mt-6 flex flex-wrap gap-3">
+            {relatedCollections.map((m) => (
+              <Link
+                key={m.slug}
+                to={m.detailBasePath}
+                className="rounded-sm border border-border bg-card px-4 py-2 text-sm hover:border-gold hover:text-gold"
+              >
+                {m.title}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="bg-card/40">
         <div className="container-lux py-16">
@@ -184,8 +279,37 @@ export function CollectionLanding({ kind, items }: { kind: CollectionKind; items
   );
 }
 
-export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: CollectionItem }) {
+export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: CatalogueProduct }) {
   const meta = collectionsMeta[kind];
+  const related = useMemo(() => relatedProducts(item), [item]);
+
+  useEffect(() => {
+    trackCatalogueEvent("product_view", { kind, slug: item.slug });
+  }, [kind, item.slug]);
+
+  async function onSave() {
+    try {
+      await saveToWishlist(item);
+      toast.success("Saved to your wishlist.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save this.");
+    }
+  }
+
+  async function onShare() {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    try {
+      if (typeof navigator !== "undefined" && navigator.share) {
+        await navigator.share({ title: item.title, text: item.subtitle, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied to clipboard.");
+      }
+    } catch {
+      /* share cancelled */
+    }
+  }
+
   const crumbs = [
     { label: "Home", to: "/" },
     ...(meta.breadcrumbParent ? [meta.breadcrumbParent] : []),
@@ -244,6 +368,62 @@ export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: C
                 </ul>
               </>
             )}
+
+            <h3 className="mt-10 font-serif text-2xl">Not included</h3>
+            <ul className="mt-4 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+              <li>Personal expenses, spa treatments and premium beverages unless stated</li>
+              <li>Travel insurance (arranged separately by our team)</li>
+              <li>Visas, vaccinations and consular fees</li>
+              <li>Discretionary gratuities where not stated</li>
+            </ul>
+
+            <h3 className="mt-10 font-serif text-2xl">Where you'll be</h3>
+            <div className="mt-4 overflow-hidden rounded-sm border border-border">
+              <iframe
+                title={`Map of ${item.location}`}
+                loading="lazy"
+                className="h-[320px] w-full"
+                referrerPolicy="no-referrer-when-downgrade"
+                src={`https://www.openstreetmap.org/export/embed.html?bbox=-180%2C-60%2C180%2C75&layer=mapnik&marker=`}
+              />
+              <p className="flex items-center gap-2 border-t border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+                <MapPin className="h-4 w-4 text-gold" /> {item.location}
+                {item.region ? ` · ${item.region}` : ""}
+              </p>
+            </div>
+
+            <h3 className="mt-10 font-serif text-2xl">Supplier</h3>
+            <div className="mt-4 rounded-sm border border-border bg-card p-5 text-sm">
+              <p className="font-medium">{item.supplier}</p>
+              <p className="mt-1 text-muted-foreground">
+                {item.supplierStatus === "live"
+                  ? "Connected to live supplier availability — pricing confirmed at time of booking."
+                  : "Availability and final pricing confirmed by a Worldway specialist within 24 hours."}
+              </p>
+            </div>
+
+            <h3 className="mt-10 font-serif text-2xl">Cancellation policy</h3>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Deposits are refundable up to 90 days before departure, less any supplier fees. Between 90 and 45 days,
+              50% of the total is retained; inside 45 days the booking is non-refundable. Cancel-for-any-reason cover
+              is available through our <Link to="/insurance" className="text-gold hover:underline">travel insurance</Link> desk.
+            </p>
+
+            <div className="mt-10 rounded-sm border border-border bg-card p-6">
+              <p className="eyebrow text-gold">AI Concierge</p>
+              <h3 className="mt-2 font-serif text-2xl">Plan this with the concierge</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Compare this {meta.itemNoun} against alternatives, build a full itinerary around it and generate an
+                indicative quotation in seconds.
+              </p>
+              <Link
+                to="/concierge"
+                search={{ prompt: `Help me plan ${item.title} in ${item.location}. Compare it with similar ${meta.itemNounPlural} and outline an itinerary and budget.` } as never}
+                onClick={() => trackCatalogueEvent("ai_assisted_conversion", { kind, slug: item.slug })}
+              >
+                <Button className="mt-4"><Sparkles className="mr-2 h-4 w-4" /> Ask the AI Concierge</Button>
+              </Link>
+            </div>
           </div>
 
           <aside className="h-fit rounded-sm border border-border bg-card p-6 shadow-soft lg:sticky lg:top-28">
@@ -256,12 +436,35 @@ export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: C
               <li className="flex justify-between"><span className="text-muted-foreground">Location</span><span>{item.location}</span></li>
             </ul>
             <div className="mt-6 flex flex-col gap-2">
-              <Link to="/contact"><Button className="w-full">Enquire</Button></Link>
+              <QuoteRequestDialog product={item} trigger={<Button className="w-full">Request a quote</Button>} />
               <Link to="/trip-builder"><Button variant="outline" className="w-full">Customise</Button></Link>
+              <div className="flex gap-2">
+                <Button variant="ghost" className="flex-1" onClick={onSave}>
+                  <Heart className="mr-2 h-4 w-4" /> Save
+                </Button>
+                <Button variant="ghost" className="flex-1" onClick={onShare}>
+                  <Share2 className="mr-2 h-4 w-4" /> Share
+                </Button>
+              </div>
             </div>
+            <p className="mt-5 border-t border-border pt-4 text-xs text-muted-foreground">
+              Members receive priority allocation, complimentary upgrades where available and a dedicated specialist
+              for this {meta.itemNoun}.
+            </p>
           </aside>
         </div>
       </section>
+
+      {related.length > 0 && (
+        <section className="container-lux pb-16">
+          <SectionHeading eyebrow="You may also like" title="Related journeys" />
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((r) => (
+              <CollectionItemCard key={`${r.kind}-${r.slug}`} item={r} detailBase={r.detailBase} />
+            ))}
+          </div>
+        </section>
+      )}
       </main>
       <SiteFooter />
     </>

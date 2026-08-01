@@ -1,12 +1,13 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CollectionDetail } from "@/components/CollectionTemplate";
-import { getCollectionItem, collectionsMeta } from "@/lib/collections";
+import { collectionsMeta } from "@/lib/collections";
+import { getCatalogueProductBySlug } from "@/lib/catalogue-engine";
 
 const KIND = "cultural" as const;
 
 export const Route = createFileRoute("/cultural/$slug")({
   loader: ({ params }) => {
-    const item = getCollectionItem(KIND, params.slug);
+    const item = getCatalogueProductBySlug(KIND, params.slug);
     if (!item) throw notFound();
     return { item };
   },

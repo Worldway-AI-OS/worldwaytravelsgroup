@@ -11,6 +11,9 @@ import { MembershipUpgradeDialog } from "@/components/membership-upgrade-dialog"
 import { LocationAutocomplete } from "@/components/location-autocomplete";
 
 export const Route = createFileRoute("/concierge")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    prompt: typeof search.prompt === "string" ? search.prompt.slice(0, 400) : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "AI Concierge — Worldway Travels Group" },
@@ -37,10 +40,11 @@ function extractReply(data: unknown): string {
 
 function ConciergePage() {
   const runConciergeChat = useServerFn(conciergeChat);
+  const { prompt } = Route.useSearch();
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", content: "Good day. I'm your Worldway concierge — where shall we begin?" },
   ]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState<string>(prompt ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gate, setGate] = useState(false);
