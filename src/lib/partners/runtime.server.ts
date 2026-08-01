@@ -418,10 +418,7 @@ export function normaliseJourney(
     rating: num(raw.rating, 4.8),
     reviewCount: num(raw.reviewCount, 0),
     interests: arr(raw.interests),
-    templateId:
-      str(raw.templateId) ||
-      cfg.templates?.[0] ||
-      undefined,
+    templateId: str(raw.templateId) || cfg.templates?.[0] || undefined,
     waypoints: Array.isArray(raw.waypoints)
       ? (raw.waypoints as Record<string, unknown>[])
           .map((w) => ({
@@ -438,8 +435,9 @@ export function normaliseJourney(
           .map((d) => ({
             title: str(d.title ?? d.name, "Document"),
             url: str(d.url ?? d.href),
-            kind: (str(d.kind, "other") ||
-              "other") as NonNullable<Journey["documents"]>[number]["kind"],
+            kind: (str(d.kind, "other") || "other") as NonNullable<
+              Journey["documents"]
+            >[number]["kind"],
           }))
           .filter((d) => d.url)
       : undefined,

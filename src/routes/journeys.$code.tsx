@@ -39,7 +39,9 @@ export const Route = createFileRoute("/journeys/$code")({
           type: "application/ld+json",
           children: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": ((j.templateId ? getTemplate(j.templateId) : null) ?? templateForKind(j.collectionKind)).schemaType,
+            "@type": (
+              (j.templateId ? getTemplate(j.templateId) : null) ?? templateForKind(j.collectionKind)
+            ).schemaType,
             name: j.title,
             description: j.subtitle,
             touristType: j.groupStyle,
