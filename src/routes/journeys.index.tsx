@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { JourneyGrid, DemoNotice } from "@/components/partners/journey-ui";
 import { allJourneys, filterJourneys, journeyPartners } from "@/lib/journeys";
 import { allRegions } from "@/lib/destinations";
+import { VERTICAL_TEMPLATES, templateForKind } from "@/lib/partners/templates";
 
 export const Route = createFileRoute("/journeys/")({
   head: () => {
@@ -33,16 +34,29 @@ function JourneysIndex() {
   const [q, setQ] = useState("");
   const [partner, setPartner] = useState<string>("");
   const [region, setRegion] = useState<string>("");
+  const [vertical, setVertical] = useState<string>("");
   const partners = useMemo(() => journeyPartners(), []);
   const regions = useMemo(() => allRegions(), []);
+  const verticals = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const j of allJourneys()) {
+      const id = j.templateId ?? templateForKind(j.collectionKind).id;
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    return VERTICAL_TEMPLATES.map((t) => ({ ...t, count: counts.get(t.id) ?? 0 })).filter(
+      (t) => t.count > 0,
+    );
+  }, []);
   const results = useMemo(
     () =>
       filterJourneys({
         q: q || undefined,
         partnerId: partner || undefined,
         region: region || undefined,
-      }),
-    [q, partner, region],
+      }).filter(
+        (j) => !vertical || (j.templateId ?? templateForKind(j.collectionKind).id) === vertical,
+      ),
+    [q, partner, region, vertical],
   );
 
   return (
@@ -100,6 +114,29 @@ function JourneysIndex() {
             onClick={() => setRegion(r.slug)}
           >
             {r.name}
+          </Button>
+        ))}
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant={vertical ? "outline" : "secondary"}
+          onClick={() => setVertical("")}
+        >
+          All collections
+        </Button>
+        {verticals.map((t) => (
+          <Button
+            key={t.id}
+            size="sm"
+            variant={vertical === t.id ? "secondary" : "outline"}
+            onClick={() => setVertical(t.id)}
+          >
+            {t.label}
+            <Badge variant="outline" className="ml-2">
+              {t.count}
+            </Badge>
           </Button>
         ))}
       </div>
