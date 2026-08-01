@@ -93,6 +93,8 @@ export const getViatorCategories = createServerFn({ method: "GET" }).handler(asy
   const source = roots.length >= 8 ? roots : rows.filter((t) => t.parents.length === 0);
   return {
     categories: source
+      // never surface supplier branding or operational noise as a facet
+      .filter((t) => !/viator|sanitation/i.test(t.name))
       .map((t) => ({ id: t.id, name: t.name }))
       .sort((a, b) => a.name.localeCompare(b.name))
       .slice(0, 40),
