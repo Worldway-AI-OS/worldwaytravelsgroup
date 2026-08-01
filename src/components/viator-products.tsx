@@ -28,6 +28,8 @@ type SearchResult = {
   page: number;
   pageSize: number;
   products: Product[];
+  mode?: "search" | "catalogue";
+  hasMore?: boolean;
 };
 
 const PAGE_SIZE = 24;
@@ -99,7 +101,7 @@ export function ViatorProducts({ initialDestination = "" }: { initialDestination
   );
 
   useEffect(() => {
-    void load(1, initialDestination || "Paris", "", "DEFAULT");
+    void load(1, initialDestination, "", "DEFAULT");
   }, [load, initialDestination]);
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -140,7 +142,7 @@ export function ViatorProducts({ initialDestination = "" }: { initialDestination
                   className={inputClass}
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
-                  placeholder="Paris, Kyoto, Marrakech…"
+                  placeholder="All destinations — Paris, Kyoto, Marrakech…"
                 />
               </Field>
               <Field label="Date">
@@ -184,10 +186,14 @@ export function ViatorProducts({ initialDestination = "" }: { initialDestination
             <h2 className="font-serif text-2xl text-foreground">
               {result.destination?.name
                 ? `Experiences in ${result.destination.name}`
-                : "Experiences"}
+                : result.mode === "catalogue"
+                  ? "The complete Viator catalogue"
+                  : "Experiences"}
             </h2>
             <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">
-              {result.totalCount.toLocaleString()} products · page {result.page} of {pageCount}
+              {result.mode === "catalogue"
+                ? `All destinations · 400,000+ experiences · page ${result.page}`
+                : `${result.totalCount.toLocaleString()} products · page ${result.page} of ${pageCount}`}
             </p>
           </div>
         ) : null}
@@ -272,7 +278,7 @@ export function ViatorProducts({ initialDestination = "" }: { initialDestination
           </div>
         ) : null}
 
-        {result?.ok && pageCount > 1 ? (
+        {result?.ok && (pageCount > 1 || result.hasMore) ? (
           <div className="mt-10 flex items-center justify-center gap-4">
             <button
               onClick={() => goto(page - 1)}
@@ -282,11 +288,11 @@ export function ViatorProducts({ initialDestination = "" }: { initialDestination
               Previous
             </button>
             <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground">
-              {page} / {pageCount}
+              {result.mode === "catalogue" ? `Page ${page}` : `${page} / ${pageCount}`}
             </span>
             <button
               onClick={() => goto(page + 1)}
-              disabled={page >= pageCount || loading}
+              disabled={loading || (result.mode === "catalogue" ? !result.hasMore : page >= pageCount)}
               className="rounded-full border border-border/60 px-5 py-2 text-xs uppercase tracking-[0.25em] text-muted-foreground disabled:opacity-40"
             >
               Next
