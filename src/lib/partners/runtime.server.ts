@@ -417,6 +417,59 @@ export function normaliseJourney(
     rating: num(raw.rating, 4.8),
     reviewCount: num(raw.reviewCount, 0),
     interests: arr(raw.interests),
+    templateId:
+      str(raw.templateId) ||
+      cfg.templates?.[0] ||
+      undefined,
+    waypoints: Array.isArray(raw.waypoints)
+      ? (raw.waypoints as Record<string, unknown>[])
+          .map((w) => ({
+            name: str(w.name ?? w.port ?? w.city),
+            lat: num(w.lat ?? w.latitude, NaN),
+            lng: num(w.lng ?? w.lon ?? w.longitude, NaN),
+            day: typeof w.day === "number" ? w.day : undefined,
+            kind: (str(w.kind) || undefined) as Journey["waypoints"] extends undefined
+              ? never
+              : NonNullable<Journey["waypoints"]>[number]["kind"],
+          }))
+          .filter((w) => w.name && Number.isFinite(w.lat) && Number.isFinite(w.lng))
+      : undefined,
+    documents: Array.isArray(raw.documents)
+      ? (raw.documents as Record<string, unknown>[])
+          .map((d) => ({
+            title: str(d.title ?? d.name, "Document"),
+            url: str(d.url ?? d.href),
+            kind: (str(d.kind, "other") ||
+              "other") as NonNullable<Journey["documents"]>[number]["kind"],
+          }))
+          .filter((d) => d.url)
+      : undefined,
+    faqs: Array.isArray(raw.faqs)
+      ? (raw.faqs as Record<string, unknown>[])
+          .map((f) => ({
+            question: str(f.question ?? f.q),
+            answer: str(f.answer ?? f.a),
+          }))
+          .filter((f) => f.question && f.answer)
+      : undefined,
+    vessel:
+      raw.vessel && typeof raw.vessel === "object"
+        ? (() => {
+            const v = raw.vessel as Record<string, unknown>;
+            return {
+              name: str(v.name, "Vessel"),
+              type: str(v.type, "Vessel"),
+              guests: v.guests != null ? num(v.guests) : undefined,
+              cabins: v.cabins != null ? num(v.cabins) : undefined,
+              crew: v.crew != null ? num(v.crew) : undefined,
+              bedrooms: v.bedrooms != null ? num(v.bedrooms) : undefined,
+              yearBuilt: v.yearBuilt != null ? num(v.yearBuilt) : undefined,
+              iceClass: str(v.iceClass) || undefined,
+              amenities: arr(v.amenities),
+            };
+          })()
+        : undefined,
+    availableDates: arr(raw.availableDates),
     dataSource: "partner-api",
     updatedAt: str(raw.updatedAt, new Date().toISOString().slice(0, 10)),
   };
