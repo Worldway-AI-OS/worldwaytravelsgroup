@@ -43,6 +43,7 @@ import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as FdFlightsRouteImport } from './routes/fd-flights'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as ExpeditionCruisesRouteImport } from './routes/expedition-cruises'
+import { Route as ExecutiveRouteImport } from './routes/executive'
 import { Route as DestinationsRouteImport } from './routes/destinations'
 import { Route as CulturalRouteImport } from './routes/cultural'
 import { Route as CruisesRouteImport } from './routes/cruises'
@@ -302,6 +303,11 @@ const FamilyRoute = FamilyRouteImport.update({
 const ExpeditionCruisesRoute = ExpeditionCruisesRouteImport.update({
   id: '/expedition-cruises',
   path: '/expedition-cruises',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExecutiveRoute = ExecutiveRouteImport.update({
+  id: '/executive',
+  path: '/executive',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DestinationsRoute = DestinationsRouteImport.update({
@@ -779,6 +785,7 @@ export interface FileRoutesByFullPath {
   '/cruises': typeof CruisesRouteWithChildren
   '/cultural': typeof CulturalRouteWithChildren
   '/destinations': typeof DestinationsRouteWithChildren
+  '/executive': typeof ExecutiveRoute
   '/expedition-cruises': typeof ExpeditionCruisesRouteWithChildren
   '/family': typeof FamilyRouteWithChildren
   '/fd-flights': typeof FdFlightsRoute
@@ -898,6 +905,7 @@ export interface FileRoutesByTo {
   '/concierge': typeof ConciergeRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/executive': typeof ExecutiveRoute
   '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
   '/help': typeof HelpRoute
@@ -1008,6 +1016,7 @@ export interface FileRoutesById {
   '/cruises': typeof CruisesRouteWithChildren
   '/cultural': typeof CulturalRouteWithChildren
   '/destinations': typeof DestinationsRouteWithChildren
+  '/executive': typeof ExecutiveRoute
   '/expedition-cruises': typeof ExpeditionCruisesRouteWithChildren
   '/family': typeof FamilyRouteWithChildren
   '/fd-flights': typeof FdFlightsRoute
@@ -1136,6 +1145,7 @@ export interface FileRouteTypes {
     | '/cruises'
     | '/cultural'
     | '/destinations'
+    | '/executive'
     | '/expedition-cruises'
     | '/family'
     | '/fd-flights'
@@ -1255,6 +1265,7 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/contact'
     | '/cookies'
+    | '/executive'
     | '/fd-flights'
     | '/flights'
     | '/help'
@@ -1364,6 +1375,7 @@ export interface FileRouteTypes {
     | '/cruises'
     | '/cultural'
     | '/destinations'
+    | '/executive'
     | '/expedition-cruises'
     | '/family'
     | '/fd-flights'
@@ -1491,6 +1503,7 @@ export interface RootRouteChildren {
   CruisesRoute: typeof CruisesRouteWithChildren
   CulturalRoute: typeof CulturalRouteWithChildren
   DestinationsRoute: typeof DestinationsRouteWithChildren
+  ExecutiveRoute: typeof ExecutiveRoute
   ExpeditionCruisesRoute: typeof ExpeditionCruisesRouteWithChildren
   FamilyRoute: typeof FamilyRouteWithChildren
   FdFlightsRoute: typeof FdFlightsRoute
@@ -1770,6 +1783,13 @@ declare module '@tanstack/react-router' {
       path: '/expedition-cruises'
       fullPath: '/expedition-cruises'
       preLoaderRoute: typeof ExpeditionCruisesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/executive': {
+      id: '/executive'
+      path: '/executive'
+      fullPath: '/executive'
+      preLoaderRoute: typeof ExecutiveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/destinations': {
@@ -2801,6 +2821,7 @@ const rootRouteChildren: RootRouteChildren = {
   CruisesRoute: CruisesRouteWithChildren,
   CulturalRoute: CulturalRouteWithChildren,
   DestinationsRoute: DestinationsRouteWithChildren,
+  ExecutiveRoute: ExecutiveRoute,
   ExpeditionCruisesRoute: ExpeditionCruisesRouteWithChildren,
   FamilyRoute: FamilyRouteWithChildren,
   FdFlightsRoute: FdFlightsRoute,
