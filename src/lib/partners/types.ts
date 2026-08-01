@@ -54,6 +54,21 @@ export interface PartnerEndpointMap {
   documents?: string;
 }
 
+/** Authorised bulk-feed ingestion (XML/JSON/CSV) offered by many luxury
+ *  operators alongside — or instead of — a REST API. */
+export interface PartnerFeedConfig {
+  format: "json" | "xml" | "csv";
+  /** Absolute feed URL, or a path appended to `baseUrl`. */
+  url: string;
+  /** Element/array name holding one product per entry (XML/JSON). */
+  recordPath: string;
+  /** Feed field name → journey model field name. */
+  fieldMap: Record<string, string>;
+  /** Optional shared secret name used to verify pushed feed webhooks. */
+  webhookSecret?: string;
+  refreshCron?: string;
+}
+
 export interface PartnerConnectorConfig {
   id: string;
   name: string;
@@ -77,6 +92,10 @@ export interface PartnerConnectorConfig {
   syncStrategy: "full" | "cursor" | "updated-since";
   contractStatus: "signed" | "in-negotiation" | "prospective";
   docsUrl?: string;
+  /** Authorised feed fallback when the partner ships files rather than REST. */
+  feed?: PartnerFeedConfig;
+  /** Vertical templates this supplier is expected to populate. */
+  templates?: string[];
 }
 
 export interface PartnerHealth {
@@ -126,6 +145,43 @@ export interface JourneyMedia {
   brochureUrl?: string;
 }
 
+/** Geo waypoints powering the itinerary map on every detail template. */
+export interface JourneyWaypoint {
+  name: string;
+  lat: number;
+  lng: number;
+  day?: number;
+  kind?: "start" | "stop" | "port" | "camp" | "end";
+}
+
+/** Partner-supplied documents: brochures, deck plans, visa notes, T&Cs. */
+export interface JourneyDocument {
+  title: string;
+  url: string;
+  kind: "brochure" | "deck-plan" | "itinerary-pdf" | "terms" | "insurance" | "other";
+  sizeKb?: number;
+}
+
+export interface JourneyFaq {
+  question: string;
+  answer: string;
+}
+
+/** Vessel / train / residence specification, used by cruise, rail, yacht,
+ *  villa and safari templates. */
+export interface JourneyVessel {
+  name: string;
+  type: string;
+  guests?: number;
+  cabins?: number;
+  crew?: number;
+  yearBuilt?: number;
+  iceClass?: string;
+  bedrooms?: number;
+  amenities?: string[];
+  cabinGrades?: { name: string; description: string; priceFrom: number; available: boolean }[];
+}
+
 /** The enterprise journey model every partner feed normalises into. */
 export interface Journey {
   code: string;
@@ -164,6 +220,15 @@ export interface Journey {
   rating: number;
   reviewCount: number;
   interests: string[];
+  /** Presentation template id (see `templates.ts`). Derived when absent. */
+  templateId?: string;
+  waypoints?: JourneyWaypoint[];
+  documents?: JourneyDocument[];
+  faqs?: JourneyFaq[];
+  vessel?: JourneyVessel;
+  /** ISO dates that are open for enquiry when a supplier publishes a calendar
+   *  rather than fixed departures (villas, yachts, private journeys). */
+  availableDates?: string[];
   /** Provenance — demonstration records are clearly badged in the UI. */
   dataSource: "partner-api" | "demonstration";
   updatedAt: string;
@@ -207,9 +272,22 @@ export interface PartnerReadinessRow {
   credentialsRequired: number;
   credentialsConfigured: number;
   awaiting: boolean;
+  /** Vertical templates this supplier will populate once live. */
+  templates: string[];
+  /** Authorised bulk-feed ingestion configured for this supplier. */
+  feed: { format: string; recordPath: string; mappedFields: number; push: boolean } | null;
 }
 
 export interface PartnerReadiness {
   generatedAt: string;
   partners: PartnerReadinessRow[];
+  /** Per-vertical template coverage across the demonstration catalogue. */
+  templateCoverage: {
+    id: string;
+    label: string;
+    routeBase: string;
+    sections: number;
+    sampleJourneys: number;
+    suppliers: string[];
+  }[];
 }

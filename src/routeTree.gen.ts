@@ -138,6 +138,7 @@ import { Route as DestinationsRegionCountryRouteImport } from './routes/destinat
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as DestinationsRegionCountryDestinationRouteImport } from './routes/destinations.$region.$country.$destination'
+import { Route as ApiPublicPartnerFeedPartnerIdRouteImport } from './routes/api/public/partner-feed.$partnerId'
 
 const YachtsRoute = YachtsRouteImport.update({
   id: '/yachts',
@@ -790,6 +791,12 @@ const DestinationsRegionCountryDestinationRoute =
     path: '/$destination',
     getParentRoute: () => DestinationsRegionCountryRoute,
   } as any)
+const ApiPublicPartnerFeedPartnerIdRoute =
+  ApiPublicPartnerFeedPartnerIdRouteImport.update({
+    id: '/api/public/partner-feed/$partnerId',
+    path: '/api/public/partner-feed/$partnerId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -920,6 +927,7 @@ export interface FileRoutesByFullPath {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRoutesByTo {
@@ -1027,6 +1035,7 @@ export interface FileRoutesByTo {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRoutesById {
@@ -1159,6 +1168,7 @@ export interface FileRoutesById {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRouteTypes {
@@ -1292,6 +1302,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
     | '/tours/journey/$id'
+    | '/api/public/partner-feed/$partnerId'
     | '/destinations/$region/$country/$destination'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1399,6 +1410,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
     | '/tours/journey/$id'
+    | '/api/public/partner-feed/$partnerId'
     | '/destinations/$region/$country/$destination'
   id:
     | '__root__'
@@ -1530,6 +1542,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
     | '/tours/journey/$id'
+    | '/api/public/partner-feed/$partnerId'
     | '/destinations/$region/$country/$destination'
   fileRoutesById: FileRoutesById
 }
@@ -1594,6 +1607,7 @@ export interface RootRouteChildren {
   ActivitiesIndexRoute: typeof ActivitiesIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicPartnerFeedPartnerIdRoute: typeof ApiPublicPartnerFeedPartnerIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2501,6 +2515,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DestinationsRegionCountryDestinationRouteImport
       parentRoute: typeof DestinationsRegionCountryRoute
     }
+    '/api/public/partner-feed/$partnerId': {
+      id: '/api/public/partner-feed/$partnerId'
+      path: '/api/public/partner-feed/$partnerId'
+      fullPath: '/api/public/partner-feed/$partnerId'
+      preLoaderRoute: typeof ApiPublicPartnerFeedPartnerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -2946,6 +2967,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivitiesIndexRoute: ActivitiesIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicPartnerFeedPartnerIdRoute: ApiPublicPartnerFeedPartnerIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

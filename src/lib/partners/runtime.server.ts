@@ -4,9 +4,10 @@
 // only. Until credentials exist a connector runs in demonstration mode and
 // serves clearly-flagged internal sample records.
 import { PARTNER_CONNECTORS, getConnector } from "./registry";
-import { DEMO_JOURNEYS } from "./demo-journeys";
+import { ALL_DEMO_JOURNEYS as DEMO_JOURNEYS } from "./demo-journeys-verticals";
 import type {
   Journey,
+  JourneyWaypoint,
   PartnerConnectorConfig,
   PartnerHealth,
   PartnerLogEntry,
@@ -417,12 +418,109 @@ export function normaliseJourney(
     rating: num(raw.rating, 4.8),
     reviewCount: num(raw.reviewCount, 0),
     interests: arr(raw.interests),
+    templateId: str(raw.templateId) || cfg.templates?.[0] || undefined,
+    waypoints: Array.isArray(raw.waypoints)
+      ? (raw.waypoints as Record<string, unknown>[])
+          .map((w) => ({
+            name: str(w.name ?? w.port ?? w.city),
+            lat: num(w.lat ?? w.latitude, NaN),
+            lng: num(w.lng ?? w.lon ?? w.longitude, NaN),
+            day: typeof w.day === "number" ? w.day : undefined,
+            kind: (str(w.kind) || undefined) as JourneyWaypoint["kind"],
+          }))
+          .filter((w) => w.name && Number.isFinite(w.lat) && Number.isFinite(w.lng))
+      : undefined,
+    documents: Array.isArray(raw.documents)
+      ? (raw.documents as Record<string, unknown>[])
+          .map((d) => ({
+            title: str(d.title ?? d.name, "Document"),
+            url: str(d.url ?? d.href),
+            kind: (str(d.kind, "other") || "other") as NonNullable<
+              Journey["documents"]
+            >[number]["kind"],
+          }))
+          .filter((d) => d.url)
+      : undefined,
+    faqs: Array.isArray(raw.faqs)
+      ? (raw.faqs as Record<string, unknown>[])
+          .map((f) => ({
+            question: str(f.question ?? f.q),
+            answer: str(f.answer ?? f.a),
+          }))
+          .filter((f) => f.question && f.answer)
+      : undefined,
+    vessel:
+      raw.vessel && typeof raw.vessel === "object"
+        ? (() => {
+            const v = raw.vessel as Record<string, unknown>;
+            return {
+              name: str(v.name, "Vessel"),
+              type: str(v.type, "Vessel"),
+              guests: v.guests != null ? num(v.guests) : undefined,
+              cabins: v.cabins != null ? num(v.cabins) : undefined,
+              crew: v.crew != null ? num(v.crew) : undefined,
+              bedrooms: v.bedrooms != null ? num(v.bedrooms) : undefined,
+              yearBuilt: v.yearBuilt != null ? num(v.yearBuilt) : undefined,
+              iceClass: str(v.iceClass) || undefined,
+              amenities: arr(v.amenities),
+            };
+          })()
+        : undefined,
+    availableDates: arr(raw.availableDates),
     dataSource: "partner-api",
     updatedAt: str(raw.updatedAt, new Date().toISOString().slice(0, 10)),
   };
 }
 
 // ------------------------------------------------------------------- sync
+
+/** Ingest an authorised bulk feed (XML/JSON/CSV) and normalise it. */
+async function syncFromFeed(
+  cfg: PartnerConnectorConfig,
+  started: number,
+  cacheKey: string,
+): Promise<PartnerSyncResult | null> {
+  const { fetchFeed } = await import("./feeds.server");
+  const feed = await fetchFeed(cfg);
+  if (!feed.ok || feed.records.length === 0) {
+    log({
+      at: new Date().toISOString(),
+      partnerId: cfg.id,
+      operation: "feed",
+      status: "error",
+      durationMs: feed.durationMs,
+      detail: feed.error ?? "empty feed",
+    });
+    return null;
+  }
+  const journeys = feed.records.map((r) => normaliseJourney(cfg, r));
+  log({
+    at: new Date().toISOString(),
+    partnerId: cfg.id,
+    operation: "feed",
+    status: "ok",
+    durationMs: feed.durationMs,
+    detail: `${journeys.length} records`,
+  });
+  const result: PartnerSyncResult = {
+    partnerId: cfg.id,
+    partnerName: cfg.name,
+    mode: "live",
+    journeys,
+    received: journeys.length,
+    created: journeys.length,
+    updated: 0,
+    unchanged: 0,
+    cursor: new Date().toISOString(),
+    fromCache: false,
+    durationMs: Date.now() - started,
+    warnings: [],
+    syncedAt: new Date().toISOString(),
+  };
+  cacheSet(cacheKey, result, cfg.cacheTtlSeconds);
+  return result;
+}
+
 export async function syncCatalogue(
   partnerId: string,
   opts: { since?: string; force?: boolean } = {},
@@ -466,6 +564,11 @@ export async function syncCatalogue(
   const missing = missingSecrets(cfg);
 
   if (missing.length || !cfg.endpoints.catalog) {
+    // A partner may license a bulk feed instead of a REST catalogue.
+    if (!missing.length && cfg.feed) {
+      const viaFeed = await syncFromFeed(cfg, started, cacheKey);
+      if (viaFeed) return viaFeed;
+    }
     log({
       at: new Date().toISOString(),
       partnerId: cfg.id,
@@ -502,6 +605,10 @@ export async function syncCatalogue(
   const res = await partnerRequest(cfg, path);
 
   if (!res.ok) {
+    if (cfg.feed) {
+      const viaFeed = await syncFromFeed(cfg, started, cacheKey);
+      if (viaFeed) return { ...viaFeed, warnings: ["REST catalogue unavailable; feed ingested."] };
+    }
     const result: PartnerSyncResult = {
       partnerId: cfg.id,
       partnerName: cfg.name,
@@ -553,4 +660,40 @@ export async function syncCatalogue(
 export async function syncAll(): Promise<PartnerSyncResult[]> {
   const catalogPartners = PARTNER_CONNECTORS.filter((c) => c.capabilities.includes("catalog"));
   return Promise.all(catalogPartners.map((c) => syncCatalogue(c.id)));
+}
+
+/** Accept pushed feed records (already field-mapped), normalise and cache them
+ *  so the catalogue serves partner data on the next read. */
+export function ingestFeedRecords(
+  cfg: PartnerConnectorConfig,
+  records: Record<string, unknown>[],
+): { received: number; accepted: number; syncedAt: string } {
+  const journeys = records.map((r) => normaliseJourney(cfg, r)).filter((j) => j.title && j.code);
+  const syncedAt = new Date().toISOString();
+  const result: PartnerSyncResult = {
+    partnerId: cfg.id,
+    partnerName: cfg.name,
+    mode: "live",
+    journeys,
+    received: records.length,
+    created: journeys.length,
+    updated: 0,
+    unchanged: 0,
+    cursor: syncedAt,
+    fromCache: false,
+    durationMs: 0,
+    warnings: [],
+    syncedAt,
+  };
+  invalidatePartnerCache(cfg.id);
+  cacheSet(`${cfg.id}:catalog:full`, result, cfg.cacheTtlSeconds);
+  log({
+    at: syncedAt,
+    partnerId: cfg.id,
+    operation: "feed-push",
+    status: "ok",
+    durationMs: 0,
+    detail: `${journeys.length}/${records.length} accepted`,
+  });
+  return { received: records.length, accepted: journeys.length, syncedAt };
 }

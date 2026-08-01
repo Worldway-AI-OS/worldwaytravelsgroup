@@ -50,7 +50,7 @@ const MODE_LABEL: Record<string, string> = {
 };
 
 function ExecutivePage() {
-  const { partners, generatedAt } = Route.useLoaderData() as PartnerReadiness;
+  const { partners, generatedAt, templateCoverage } = Route.useLoaderData() as PartnerReadiness;
   const regions = allRegions();
   const journeys = allJourneys();
   const countries = regions.reduce((n, r) => n + countRegion(r).countries, 0);
@@ -167,6 +167,57 @@ function ExecutivePage() {
                   </div>
                 </div>
               </div>
+              <div className="mt-3 text-xs text-muted-foreground">
+                <span className="uppercase tracking-[0.16em]">Ingestion</span>
+                <div className="mt-1 text-foreground">
+                  {p.feed
+                    ? `REST + ${p.feed.format.toUpperCase()} feed · ${p.feed.mappedFields} mapped fields${p.feed.push ? " · signed push endpoint" : ""}`
+                    : "REST catalogue"}
+                </div>
+                {p.templates.length ? (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {p.templates.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded-full border border-border/60 px-2 py-0.5 text-[11px]"
+                      >
+                        {t.replace(/-/g, " ")}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="templates" className="mt-14">
+        <h2 id="templates" className="font-serif text-2xl">
+          Vertical template coverage
+        </h2>
+        <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
+          Each product line renders from one configuration-driven template: itinerary, route map,
+          gallery, vessel or residence, inclusions, availability calendar, departures, reviews,
+          documents, FAQs, quote and booking, plus AI Concierge hand-off.
+        </p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {templateCoverage.map((t) => (
+            <article key={t.id} className="rounded-xl border border-border/60 bg-card p-5">
+              <h3 className="font-serif text-lg">{t.label}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t.sections} sections · {t.sampleJourneys} sample{" "}
+                {t.sampleJourneys === 1 ? "journey" : "journeys"}
+              </p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {t.suppliers.length ? t.suppliers.join(", ") : "Awaiting partner content"}
+              </p>
+              <Link
+                to={t.routeBase}
+                className="mt-3 inline-block text-xs uppercase tracking-[0.18em] text-primary"
+              >
+                Open →
+              </Link>
             </article>
           ))}
         </div>
