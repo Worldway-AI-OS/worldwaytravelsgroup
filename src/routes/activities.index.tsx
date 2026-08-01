@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero } from "@/components/search-shell";
-import { ViatorProducts } from "@/components/viator-products";
+import { ActivityExplorer } from "@/components/activities/activity-explorer";
 
 export const Route = createFileRoute("/activities/")({
   head: () => ({
@@ -32,7 +32,7 @@ function ActivitiesPage() {
         subtitle="Private after-hours museums, chef tables, heli-skiing, and beyond."
         image="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=2000&q=80"
       />
-      <ViatorProducts />
+      <ActivityExplorer />
     </PageShell>
   );
 }

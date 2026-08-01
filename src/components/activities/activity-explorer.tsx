@@ -492,7 +492,8 @@ export function ActivityExplorer({ initialDestination = "" }: { initialDestinati
           <div className="mt-5 grid gap-4 border-t border-border/60 pt-5 md:grid-cols-3">
             <div>
               <p className="mb-2 flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                <TrendingUp className="h-3.5 w-3.5 text-primary" aria-hidden /> Trending destinations
+                <TrendingUp className="h-3.5 w-3.5 text-primary" aria-hidden /> Trending
+                destinations
               </p>
               <div className="flex flex-wrap gap-2">
                 {TRENDING_DESTINATIONS.slice(0, 6).map((d) => (
@@ -704,9 +705,9 @@ export function ActivityExplorer({ initialDestination = "" }: { initialDestinati
                     : "The worldwide experience catalogue"}
               </h2>
               <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                {result?.mode === "catalogue"
+                {result?.mode === "catalogue" || !result?.totalCount
                   ? `${items.length.toLocaleString()} loaded · all destinations`
-                  : `${(result?.totalCount ?? 0).toLocaleString()} experiences`}
+                  : `${result.totalCount.toLocaleString()} experiences`}
                 {elapsed != null ? ` · ${elapsed} ms` : ""}
               </p>
             </div>
@@ -926,7 +927,11 @@ export function ActivityCard({
               onClick={() => onCompare(item)}
               className="rounded-full border border-border/70 p-1.5 text-muted-foreground hover:border-primary hover:text-primary"
             >
-              {comparing ? <Check className="h-4 w-4 text-primary" /> : <span className="block h-4 w-4 text-center text-[11px] leading-4">⇄</span>}
+              {comparing ? (
+                <Check className="h-4 w-4 text-primary" />
+              ) : (
+                <span className="block h-4 w-4 text-center text-[11px] leading-4">⇄</span>
+              )}
             </button>
           </div>
         </div>
