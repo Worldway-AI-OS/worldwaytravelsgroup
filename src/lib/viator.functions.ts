@@ -11,6 +11,10 @@ const searchSchema = z.object({
   priceMax: z.number().min(0).optional(),
   tags: z.array(z.number().int()).max(20).optional(),
   flags: z.array(z.string().max(40)).max(10).optional(),
+  durationMin: z.number().min(0).optional(),
+  durationMax: z.number().min(0).optional(),
+  ratingMin: z.number().min(0).max(5).optional(),
+  confirmationType: z.enum(["INSTANT", "MANUAL"]).optional(),
   sort: z
     .enum(["DEFAULT", "PRICE", "TRAVELER_RATING", "ITINERARY_DURATION", "REVIEW_AVG_RATING"])
     .optional(),
@@ -40,4 +44,48 @@ export const viatorDestinationSuggest = createServerFn({ method: "POST" })
 export const getViatorConnectorStatus = createServerFn({ method: "GET" }).handler(async () => {
   const { viatorStatus } = await import("./viator.server");
   return viatorStatus();
+});
+
+const codeSchema = z.object({
+  code: z.string().min(1).max(60),
+  currency: z.string().max(3).optional(),
+});
+
+export const getViatorProduct = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => codeSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { viatorProductFull } = await import("./viator.server");
+    return viatorProductFull(data.code, data.currency ?? "USD");
+  });
+
+export const getViatorReviews = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z
+      .object({ code: z.string().min(1).max(60), limit: z.number().int().min(1).max(20).optional() })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { viatorReviews } = await import("./viator.server");
+    return viatorReviews(data.code, data.limit ?? 6);
+  });
+
+export const getViatorSchedule = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => codeSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { viatorSchedule } = await import("./viator.server");
+    return viatorSchedule(data.code, data.currency ?? "USD");
+  });
+
+export const getViatorCategories = createServerFn({ method: "GET" }).handler(async () => {
+  const { viatorTags } = await import("./viator.server");
+  const rows = await viatorTags();
+  // Top-level tags (no parents) make the most useful category facet.
+  const roots = rows.filter((t) => t.parents.length === 0);
+  const source = roots.length > 8 ? roots : rows;
+  return {
+    categories: source
+      .map((t) => ({ id: t.id, name: t.name }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .slice(0, 60),
+  };
 });

@@ -17,6 +17,9 @@ export type ViatorProduct = {
   flags: string[];
   destinationIds: number[];
   productUrl: string | null;
+  tags: number[];
+  /** Human destination trail, e.g. ["Paris", "Ile-de-France", "France"] */
+  destinationNames: string[];
 };
 
 export type ViatorSearchResult = {
@@ -176,6 +179,7 @@ type RawProduct = {
   flags?: string[];
   confirmationType?: string;
   destinations?: { ref?: string; primary?: boolean }[];
+  tags?: number[];
 };
 
 function pickImage(p: RawProduct): string | null {
@@ -222,7 +226,29 @@ export function normaliseProduct(p: RawProduct, fallbackCurrency: string): Viato
       .map((d) => Number(d.ref))
       .filter((n) => Number.isFinite(n)),
     productUrl: p.productUrl ?? null,
+    tags: p.tags ?? [],
+    destinationNames: [],
   };
+}
+
+/** Resolve destinationIds → names using the cached taxonomy (best effort). */
+export async function enrichDestinations(products: ViatorProduct[]): Promise<ViatorProduct[]> {
+  if (!products.length) return products;
+  let rows: RawDestination[] = [];
+  try {
+    rows = await viatorDestinations();
+  } catch {
+    return products;
+  }
+  if (!rows.length) return products;
+  const byId = new Map(rows.map((r) => [r.destinationId, r]));
+  return products.map((p) => ({
+    ...p,
+    destinationNames: p.destinationIds
+      .map((id) => byId.get(id)?.name)
+      .filter((n): n is string => Boolean(n))
+      .slice(0, 3),
+  }));
 }
 
 // ---------- search ----------
@@ -305,7 +331,7 @@ export async function browseFullCatalogue(
     // The ingestion feed reports no grand total; expose a forward-only count so
     // pagination stays honest instead of inventing a page count.
     totalCount: (page - 1) * pageSize + rows.length + (hasMore ? pageSize : 0),
-    products: rows.map((p) => normaliseProduct(p, currency)),
+    products: await enrichDestinations(rows.map((p) => normaliseProduct(p, currency))),
   };
 }
 
@@ -319,6 +345,10 @@ export type ViatorSearchInput = {
   priceMax?: number;
   tags?: number[];
   flags?: string[];
+  durationMin?: number;
+  durationMax?: number;
+  ratingMin?: number;
+  confirmationType?: "INSTANT" | "MANUAL";
   sort?: "DEFAULT" | "PRICE" | "TRAVELER_RATING" | "ITINERARY_DURATION" | "REVIEW_AVG_RATING";
   order?: "ASCENDING" | "DESCENDING";
   page?: number;
@@ -372,6 +402,16 @@ export async function searchViator(input: ViatorSearchInput): Promise<ViatorSear
         ...(input.flags?.length ? { flags: input.flags } : {}),
         ...(input.priceMin != null ? { lowestPrice: input.priceMin } : {}),
         ...(input.priceMax != null ? { highestPrice: input.priceMax } : {}),
+        ...(input.durationMin != null || input.durationMax != null
+          ? {
+              durationInMinutes: {
+                ...(input.durationMin != null ? { from: input.durationMin } : {}),
+                ...(input.durationMax != null ? { to: input.durationMax } : {}),
+              },
+            }
+          : {}),
+        ...(input.ratingMin != null ? { rating: { from: input.ratingMin, to: 5 } } : {}),
+        ...(input.confirmationType ? { confirmationType: input.confirmationType } : {}),
       },
       sorting:
         input.sort && input.sort !== "DEFAULT"
@@ -392,7 +432,9 @@ export async function searchViator(input: ViatorSearchInput): Promise<ViatorSear
       mode: "search",
       destination: { id: dest.destinationId, name: dest.name || (input.destination ?? "") },
       totalCount: res.data?.totalCount ?? res.data?.products?.length ?? 0,
-      products: (res.data?.products ?? []).map((p) => normaliseProduct(p, currency)),
+      products: await enrichDestinations(
+        (res.data?.products ?? []).map((p) => normaliseProduct(p, currency)),
+      ),
     };
   }
 
@@ -427,7 +469,9 @@ export async function searchViator(input: ViatorSearchInput): Promise<ViatorSear
     status: 200,
     mode: "search",
     totalCount: res.data?.products?.totalCount ?? 0,
-    products: (res.data?.products?.results ?? []).map((p) => normaliseProduct(p, currency)),
+    products: await enrichDestinations(
+      (res.data?.products?.results ?? []).map((p) => normaliseProduct(p, currency)),
+    ),
   };
 }
 
@@ -437,6 +481,240 @@ export async function viatorProductDetail(code: string, currency = "USD") {
   });
   if (!res.ok) return { ok: false, status: res.status, error: res.error, product: null };
   return { ok: true, status: 200, product: normaliseProduct(res.data ?? {}, currency) };
+}
+
+// ---------- tag taxonomy (categories) ----------
+
+type RawTag = {
+  tagId: number;
+  parentTagIds?: number[];
+  allNamesByLocale?: Record<string, string>;
+  allNames?: Record<string, string>;
+};
+let tagCache: { at: number; rows: { id: number; name: string; parents: number[] }[] } | null = null;
+
+export async function viatorTags() {
+  if (tagCache && Date.now() - tagCache.at < DEST_TTL_MS) return tagCache.rows;
+  const res = await viatorFetch<{ tags?: RawTag[] }>("/products/tags", { method: "GET" });
+  const rows = (res.data?.tags ?? []).map((t) => ({
+    id: t.tagId,
+    name:
+      t.allNamesByLocale?.["en"] ??
+      t.allNamesByLocale?.["en_US"] ??
+      t.allNames?.["en"] ??
+      String(t.tagId),
+    parents: t.parentTagIds ?? [],
+  }));
+  if (rows.length) tagCache = { at: Date.now(), rows };
+  return rows;
+}
+
+// ---------- rich product detail ----------
+
+export type ViatorProductDetail = ViatorProduct & {
+  images: string[];
+  itinerary: {
+    type: string | null;
+    days: { title: string; description: string; stops: string[] }[];
+    stops: { title: string; description: string; duration: string | null }[];
+  };
+  inclusions: string[];
+  exclusions: string[];
+  additionalInfo: string[];
+  cancellationPolicy: { type: string | null; description: string | null };
+  languages: string[];
+  meetingPoint: string | null;
+  pickup: string | null;
+  coordinates: { lat: number; lng: number } | null;
+  bookingQuestionsCount: number;
+  ticketInfo: string | null;
+};
+
+type RawDetail = RawProduct & {
+  itinerary?: {
+    itineraryType?: string;
+    days?: { title?: string; dayNumber?: number; items?: { description?: string; pointOfInterestLocation?: unknown }[]; description?: string }[];
+    itineraryItems?: {
+      description?: string;
+      duration?: { fixedDurationInMinutes?: number };
+      pointOfInterestLocation?: { location?: { ref?: string } };
+      passByWithoutStopping?: boolean;
+    }[];
+  };
+  inclusions?: { otherDescription?: string; description?: string; typeDescription?: string }[];
+  exclusions?: { otherDescription?: string; description?: string; typeDescription?: string }[];
+  additionalInfo?: { description?: string }[];
+  cancellationPolicy?: { type?: string; description?: string };
+  languageGuides?: { language?: string; type?: string }[];
+  logistics?: {
+    start?: { description?: string; location?: { ref?: string } }[];
+    end?: { description?: string }[];
+    travelerPickup?: { pickupOptionType?: string; additionalInfo?: string; allowCustomTravelerPickup?: boolean };
+  };
+  bookingQuestions?: string[];
+  ticketInfo?: { ticketTypeDescription?: string; ticketTypes?: string[] };
+};
+
+function textList(rows?: { otherDescription?: string; description?: string; typeDescription?: string }[]) {
+  return (rows ?? [])
+    .map((r) => r.otherDescription || r.description || r.typeDescription || "")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function galleryImages(p: RawProduct): string[] {
+  const out: string[] = [];
+  for (const img of p.images ?? []) {
+    const variants = (img.variants ?? []).filter((v) => v.url);
+    if (!variants.length) continue;
+    const best =
+      variants
+        .slice()
+        .sort((a, b) => (b.width ?? 0) - (a.width ?? 0))
+        .find((v) => (v.width ?? 0) <= 1200) ?? variants[0];
+    if (best.url) out.push(best.url);
+  }
+  return Array.from(new Set(out)).slice(0, 12);
+}
+
+export async function viatorProductFull(code: string, currency = "USD") {
+  const res = await viatorFetch<RawDetail>(`/products/${encodeURIComponent(code)}`, {
+    method: "GET",
+  });
+  if (!res.ok || !res.data) {
+    return { ok: false as const, status: res.status, error: res.error, product: null };
+  }
+  const raw = res.data;
+  const baseProduct = normaliseProduct(raw, currency);
+  const startLogistics = raw.logistics?.start ?? [];
+  const detail: ViatorProductDetail = {
+    ...baseProduct,
+    images: galleryImages(raw),
+    itinerary: {
+      type: raw.itinerary?.itineraryType ?? null,
+      days: (raw.itinerary?.days ?? []).map((d, i) => ({
+        title: d.title?.trim() || `Day ${d.dayNumber ?? i + 1}`,
+        description: (d.description ?? "").trim(),
+        stops: (d.items ?? []).map((it) => (it.description ?? "").trim()).filter(Boolean),
+      })),
+      stops: (raw.itinerary?.itineraryItems ?? []).map((it) => ({
+        title: (it.description ?? "").split(".")[0]?.slice(0, 90) ?? "",
+        description: (it.description ?? "").trim(),
+        duration: it.duration?.fixedDurationInMinutes
+          ? durationLabel(it.duration.fixedDurationInMinutes)
+          : null,
+      })),
+    },
+    inclusions: textList(raw.inclusions),
+    exclusions: textList(raw.exclusions),
+    additionalInfo: (raw.additionalInfo ?? [])
+      .map((a) => (a.description ?? "").trim())
+      .filter(Boolean),
+    cancellationPolicy: {
+      type: raw.cancellationPolicy?.type ?? null,
+      description: raw.cancellationPolicy?.description ?? null,
+    },
+    languages: Array.from(
+      new Set((raw.languageGuides ?? []).map((l) => l.language ?? "").filter(Boolean)),
+    ),
+    meetingPoint: startLogistics[0]?.description?.trim() || null,
+    pickup: raw.logistics?.travelerPickup?.pickupOptionType
+      ? `${raw.logistics.travelerPickup.pickupOptionType.replace(/_/g, " ").toLowerCase()}${
+          raw.logistics.travelerPickup.additionalInfo
+            ? ` — ${raw.logistics.travelerPickup.additionalInfo}`
+            : ""
+        }`
+      : null,
+    coordinates: null,
+    bookingQuestionsCount: (raw.bookingQuestions ?? []).length,
+    ticketInfo: raw.ticketInfo?.ticketTypeDescription ?? null,
+  };
+  return { ok: true as const, status: 200, product: detail };
+}
+
+// ---------- reviews ----------
+
+export async function viatorReviews(code: string, limit = 6) {
+  const res = await viatorFetch<{
+    reviews?: {
+      rating?: number;
+      title?: string;
+      text?: string;
+      publishedDate?: string;
+      reviewerName?: string;
+    }[];
+    totalReviewsSummary?: { totalReviews?: number; combinedAverageRating?: number };
+  }>("/reviews/product", {
+    method: "POST",
+    body: {
+      productCode: code,
+      provider: "ALL",
+      count: limit,
+      start: 1,
+      showMachineTranslated: true,
+      reviewsForNonPrimaryLocale: true,
+    },
+  });
+  if (!res.ok) return { ok: false, status: res.status, error: res.error, reviews: [], total: 0 };
+  return {
+    ok: true,
+    status: 200,
+    total: res.data?.totalReviewsSummary?.totalReviews ?? 0,
+    reviews: (res.data?.reviews ?? []).map((r) => ({
+      rating: r.rating ?? null,
+      title: r.title ?? "",
+      text: r.text ?? "",
+      date: r.publishedDate ?? null,
+      author: r.reviewerName ?? "Traveller",
+    })),
+  };
+}
+
+// ---------- live availability + pricing ----------
+
+export async function viatorSchedule(code: string, currency = "USD") {
+  const res = await viatorFetch<{
+    currency?: string;
+    summary?: { fromPrice?: number };
+    bookableItems?: {
+      productOptionCode?: string;
+      seasons?: {
+        startDate?: string;
+        endDate?: string;
+        pricingRecords?: {
+          daysOfWeek?: string[];
+          timedEntries?: { startTime?: string }[];
+          pricingDetails?: { price?: { original?: { recommendedRetailPrice?: number } } }[];
+        }[];
+      }[];
+    }[];
+  }>(`/availability/schedules/${encodeURIComponent(code)}`, { method: "GET" });
+  if (!res.ok) {
+    return { ok: false, status: res.status, error: res.error, dates: [], fromPrice: null, currency };
+  }
+  const dates: string[] = [];
+  const today = new Date();
+  const seasons = (res.data?.bookableItems ?? []).flatMap((b) => b.seasons ?? []);
+  for (const s of seasons) {
+    const start = s.startDate ? new Date(s.startDate) : today;
+    const from = start > today ? start : today;
+    const days = new Set(
+      (s.pricingRecords ?? []).flatMap((r) => r.daysOfWeek ?? []).map((d) => d.toUpperCase()),
+    );
+    const names = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+    for (let i = 0; i < 60 && dates.length < 12; i += 1) {
+      const d = new Date(from.getTime() + i * 86400000);
+      if (s.endDate && d > new Date(s.endDate)) break;
+      if (!days.size || days.has(names[d.getUTCDay()])) dates.push(d.toISOString().slice(0, 10));
+    }
+  }
+  return {
+    ok: true,
+    status: 200,
+    currency: res.data?.currency ?? currency,
+    fromPrice: res.data?.summary?.fromPrice ?? null,
+    dates: Array.from(new Set(dates)).sort().slice(0, 12),
+  };
 }
 
 export async function viatorStatus() {
