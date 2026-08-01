@@ -158,6 +158,14 @@ export function SiteHeader() {
           )}
         </nav>
         <div className="hidden shrink-0 items-center gap-2 md:flex">
+          <Link
+            to="/search"
+            search={{ q: "" }}
+            aria-label="Search the Worldway catalogue"
+            className="rounded-full border border-primary/25 p-2 text-primary/80 transition-colors hover:bg-primary/10 hover:text-primary"
+          >
+            <Search className="h-3.5 w-3.5" />
+          </Link>
           {session ? (
             <>
               <Link
