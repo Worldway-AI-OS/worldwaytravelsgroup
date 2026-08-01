@@ -61,7 +61,10 @@ export const getViatorProduct = createServerFn({ method: "POST" })
 export const getViatorReviews = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z
-      .object({ code: z.string().min(1).max(60), limit: z.number().int().min(1).max(20).optional() })
+      .object({
+        code: z.string().min(1).max(60),
+        limit: z.number().int().min(1).max(20).optional(),
+      })
       .parse(d),
   )
   .handler(async ({ data }) => {

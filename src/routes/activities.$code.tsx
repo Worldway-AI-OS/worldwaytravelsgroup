@@ -109,7 +109,13 @@ function ActivityDetailPage() {
     fromPrice: null,
   });
   const [related, setRelated] = useState<
-    { productCode: string; title: string; image: string | null; price: number | null; currency: string }[]
+    {
+      productCode: string;
+      title: string;
+      image: string | null;
+      price: number | null;
+      currency: string;
+    }[]
   >([]);
   const [gallery, setGallery] = useState(0);
 
@@ -296,7 +302,12 @@ function ActivityDetailPage() {
                           i === gallery ? "border-primary" : "border-border/60"
                         }`}
                       >
-                        <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        <img
+                          src={src}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
                       </button>
                     ))}
                   </div>
@@ -579,7 +590,10 @@ function ActivityDetailPage() {
                     Optional extras
                   </legend>
                   {["Private transfer", "Travel insurance", "Private guide"].map((x) => (
-                    <label key={x} className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <label
+                      key={x}
+                      className="flex items-center gap-2 text-sm text-muted-foreground"
+                    >
                       <input
                         type="checkbox"
                         checked={extras.includes(x)}
