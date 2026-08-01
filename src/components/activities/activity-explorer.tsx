@@ -704,9 +704,9 @@ export function ActivityExplorer({ initialDestination = "" }: { initialDestinati
                     : "The worldwide experience catalogue"}
               </h2>
               <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                {result?.mode === "catalogue"
+                {result?.mode === "catalogue" || !result?.totalCount
                   ? `${items.length.toLocaleString()} loaded · all destinations`
-                  : `${(result?.totalCount ?? 0).toLocaleString()} experiences`}
+                  : `${result.totalCount.toLocaleString()} experiences`}
                 {elapsed != null ? ` · ${elapsed} ms` : ""}
               </p>
             </div>
