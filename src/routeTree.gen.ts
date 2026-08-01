@@ -34,6 +34,7 @@ import { Route as PolarExpeditionsRouteImport } from './routes/polar-expeditions
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as KycRouteImport } from './routes/kyc'
+import { Route as JourneysRouteImport } from './routes/journeys'
 import { Route as InsuranceRouteImport } from './routes/insurance'
 import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as HoneymoonRouteImport } from './routes/honeymoon'
@@ -249,6 +250,11 @@ const McpRoute = McpRouteImport.update({
 const KycRoute = KycRouteImport.update({
   id: '/kyc',
   path: '/kyc',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JourneysRoute = JourneysRouteImport.update({
+  id: '/journeys',
+  path: '/journeys',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InsuranceRoute = InsuranceRouteImport.update({
@@ -736,6 +742,7 @@ export interface FileRoutesByFullPath {
   '/honeymoon': typeof HoneymoonRouteWithChildren
   '/hotels': typeof HotelsRoute
   '/insurance': typeof InsuranceRouteWithChildren
+  '/journeys': typeof JourneysRoute
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
@@ -844,6 +851,7 @@ export interface FileRoutesByTo {
   '/flights': typeof FlightsRoute
   '/help': typeof HelpRoute
   '/hotels': typeof HotelsRoute
+  '/journeys': typeof JourneysRoute
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
@@ -951,6 +959,7 @@ export interface FileRoutesById {
   '/honeymoon': typeof HoneymoonRouteWithChildren
   '/hotels': typeof HotelsRoute
   '/insurance': typeof InsuranceRouteWithChildren
+  '/journeys': typeof JourneysRoute
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
@@ -1071,6 +1080,7 @@ export interface FileRouteTypes {
     | '/honeymoon'
     | '/hotels'
     | '/insurance'
+    | '/journeys'
     | '/kyc'
     | '/mcp'
     | '/membership'
@@ -1179,6 +1189,7 @@ export interface FileRouteTypes {
     | '/flights'
     | '/help'
     | '/hotels'
+    | '/journeys'
     | '/kyc'
     | '/mcp'
     | '/membership'
@@ -1285,6 +1296,7 @@ export interface FileRouteTypes {
     | '/honeymoon'
     | '/hotels'
     | '/insurance'
+    | '/journeys'
     | '/kyc'
     | '/mcp'
     | '/membership'
@@ -1404,6 +1416,7 @@ export interface RootRouteChildren {
   HoneymoonRoute: typeof HoneymoonRouteWithChildren
   HotelsRoute: typeof HotelsRoute
   InsuranceRoute: typeof InsuranceRouteWithChildren
+  JourneysRoute: typeof JourneysRoute
   KycRoute: typeof KycRoute
   McpRoute: typeof McpRoute
   MembershipRoute: typeof MembershipRoute
@@ -1611,6 +1624,13 @@ declare module '@tanstack/react-router' {
       path: '/kyc'
       fullPath: '/kyc'
       preLoaderRoute: typeof KycRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journeys': {
+      id: '/journeys'
+      path: '/journeys'
+      fullPath: '/journeys'
+      preLoaderRoute: typeof JourneysRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/insurance': {
@@ -2602,6 +2622,7 @@ const rootRouteChildren: RootRouteChildren = {
   HoneymoonRoute: HoneymoonRouteWithChildren,
   HotelsRoute: HotelsRoute,
   InsuranceRoute: InsuranceRouteWithChildren,
+  JourneysRoute: JourneysRoute,
   KycRoute: KycRoute,
   McpRoute: McpRoute,
   MembershipRoute: MembershipRoute,
