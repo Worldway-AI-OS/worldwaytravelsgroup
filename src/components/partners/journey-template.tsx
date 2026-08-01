@@ -4,6 +4,7 @@
 // supplies the content. Partner feeds therefore populate all 11 verticals
 // without any new page code.
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,7 +17,12 @@ import {
 import { JourneyGrid, DemoNotice } from "@/components/partners/journey-ui";
 import { QuoteRequestDialog } from "@/components/catalogue/quote-request-dialog";
 import { formatJourneyPrice, type Journey } from "@/lib/journeys";
-import { templateForKind, hasSection, type VerticalTemplate } from "@/lib/partners/templates";
+import {
+  templateForKind,
+  getTemplate,
+  hasSection,
+  type VerticalTemplate,
+} from "@/lib/partners/templates";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import {
   Check,
@@ -64,7 +70,7 @@ export function journeyToProduct(j: Journey): CatalogueProduct {
   } as CatalogueProduct;
 }
 
-function specValue(j: Journey, key: string): { label: string; value: string; icon: JSX.Element } {
+function specValue(j: Journey, key: string): { label: string; value: string; icon: ReactNode } {
   switch (key) {
     case "route":
       return {
@@ -319,9 +325,8 @@ function ctaLabel(template: VerticalTemplate) {
 }
 
 export function JourneyTemplate({ journey: j, related }: { journey: Journey; related: Journey[] }) {
-  const template = j.templateId
-    ? (templateForKind(j.collectionKind) ?? templateForKind(j.collectionKind))
-    : templateForKind(j.collectionKind);
+  const template =
+    (j.templateId ? getTemplate(j.templateId) : null) ?? templateForKind(j.collectionKind);
   const product = journeyToProduct(j);
 
   return (
