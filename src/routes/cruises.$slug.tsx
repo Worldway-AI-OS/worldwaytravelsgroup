@@ -13,12 +13,20 @@ export const Route = createFileRoute("/cruises/$slug")({
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) {
-      return { meta: [{ title: "Unavailable — Worldway Travels Group" }, { name: "robots", content: "noindex" }] };
+      return {
+        meta: [
+          { title: "Unavailable — Worldway Travels Group" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
     }
     const item = loaderData.item;
     const meta = collectionsMeta[KIND];
     const url = `https://worldwaytravelsgroup.com/cruises/${params.slug}`;
-    const description = `${item.subtitle}. ${item.highlights.slice(0, 3).join(". ")}.`.slice(0, 155);
+    const description = `${item.subtitle}. ${item.highlights.slice(0, 3).join(". ")}.`.slice(
+      0,
+      155,
+    );
     return {
       meta: [
         { title: `${item.title} — ${meta.title} — Worldway Travels Group` },
@@ -40,7 +48,13 @@ export const Route = createFileRoute("/cruises/$slug")({
             description: item.subtitle,
             brand: { "@type": "Brand", name: "Worldway Travels Group" },
             offers: item.priceFrom
-              ? { "@type": "Offer", price: item.priceFrom, priceCurrency: "USD", availability: "https://schema.org/InStock", url }
+              ? {
+                  "@type": "Offer",
+                  price: item.priceFrom,
+                  priceCurrency: "USD",
+                  availability: "https://schema.org/InStock",
+                  url,
+                }
               : undefined,
           }),
         },

@@ -14,7 +14,8 @@ export default defineTool({
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
     const email = ctx.getUserEmail();
-    if (!email) return { content: [{ type: "text", text: "No email claim on token" }], isError: true };
+    if (!email)
+      return { content: [{ type: "text", text: "No email claim on token" }], isError: true };
     const { callPartner } = await import("@/lib/wwl.server");
     const res = await callPartner("walletTransactions", { clientEmail: email, limit });
     return {

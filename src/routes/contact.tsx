@@ -13,9 +13,17 @@ export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact the Worldway Concierge Desk" },
-      { name: "description", content: "Reach Worldway Travels Group for bookings, changes, corporate travel, agent partnerships or support. Our concierge desk answers 24/7." },
+      {
+        name: "description",
+        content:
+          "Reach Worldway Travels Group for bookings, changes, corporate travel, agent partnerships or support. Our concierge desk answers 24/7.",
+      },
       { property: "og:title", content: "Contact Worldway Travels Group" },
-      { property: "og:description", content: "Reach our concierge desk 24/7 for bookings, changes, corporate travel and partnerships." },
+      {
+        property: "og:description",
+        content:
+          "Reach our concierge desk 24/7 for bookings, changes, corporate travel and partnerships.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -107,14 +115,24 @@ function ContactPage() {
           <div className="rounded-2xl border border-border/60 bg-card/70 p-8">
             <h2 className="font-serif text-2xl text-foreground">Message received</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              A specialist will respond to {form.email} shortly. For urgent in-trip matters, call the members line.
+              A specialist will respond to {form.email} shortly. For urgent in-trip matters, call
+              the members line.
             </p>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-4 rounded-2xl border border-border/60 bg-card/70 p-6 md:p-8">
+          <form
+            onSubmit={submit}
+            className="space-y-4 rounded-2xl border border-border/60 bg-card/70 p-6 md:p-8"
+          >
             <div className="grid gap-4 sm:grid-cols-2">
               <Input required placeholder="Full name" value={form.name} onChange={set("name")} />
-              <Input required type="email" placeholder="Email" value={form.email} onChange={set("email")} />
+              <Input
+                required
+                type="email"
+                placeholder="Email"
+                value={form.email}
+                onChange={set("email")}
+              />
               <Input placeholder="Phone (optional)" value={form.phone} onChange={set("phone")} />
               <select
                 className="h-10 rounded-md border border-input bg-background px-3 text-sm capitalize"
@@ -122,12 +140,20 @@ function ContactPage() {
                 onChange={set("category")}
               >
                 {CATEGORIES.map((c) => (
-                  <option key={c} value={c} className="capitalize">{c}</option>
+                  <option key={c} value={c} className="capitalize">
+                    {c}
+                  </option>
                 ))}
               </select>
             </div>
             <Input required placeholder="Subject" value={form.subject} onChange={set("subject")} />
-            <Textarea required rows={6} placeholder="How can we help?" value={form.message} onChange={set("message")} />
+            <Textarea
+              required
+              rows={6}
+              placeholder="How can we help?"
+              value={form.message}
+              onChange={set("message")}
+            />
             <Button type="submit" disabled={busy} className="w-full">
               {busy ? "Sending…" : "Send to concierge desk"}
             </Button>

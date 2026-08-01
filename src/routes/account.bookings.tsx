@@ -8,9 +8,15 @@ export const Route = createFileRoute("/account/bookings")({
   head: () => ({
     meta: [
       { title: "My bookings — Worldway Travels Group" },
-      { name: "description", content: "Every Worldway booking: flights, hotels, jets, transfers and experiences." },
+      {
+        name: "description",
+        content: "Every Worldway booking: flights, hotels, jets, transfers and experiences.",
+      },
       { property: "og:title", content: "My bookings — Worldway Travels Group" },
-      { property: "og:description", content: "Every Worldway booking: flights, hotels, jets, transfers and experiences." },
+      {
+        property: "og:description",
+        content: "Every Worldway booking: flights, hotels, jets, transfers and experiences.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -21,7 +27,10 @@ export const Route = createFileRoute("/account/bookings")({
 const FILTERS = ["all", "upcoming", "past"] as const;
 
 function Bookings() {
-  const { data = [], isLoading } = useQuery({ queryKey: ["account", "bookings"], queryFn: accountApi.bookings });
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["account", "bookings"],
+    queryFn: accountApi.bookings,
+  });
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
 
   const rows = data.filter((b) => {
@@ -42,7 +51,9 @@ function Bookings() {
               key={f}
               onClick={() => setFilter(f)}
               className={`rounded-full px-3 py-1 text-[0.65rem] uppercase tracking-widest transition ${
-                filter === f ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-primary"
+                filter === f
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:text-primary"
               }`}
             >
               {f}
@@ -70,7 +81,9 @@ function Bookings() {
                   <div className="text-sm text-primary">
                     {b.amount != null ? `${b.currency} ${Number(b.amount).toLocaleString()}` : "—"}
                   </div>
-                  <div className="text-[0.65rem] uppercase tracking-widest text-muted-foreground">{b.status}</div>
+                  <div className="text-[0.65rem] uppercase tracking-widest text-muted-foreground">
+                    {b.status}
+                  </div>
                 </div>
               }
             />
@@ -78,7 +91,11 @@ function Bookings() {
         </Rows>
       )}
       <p className="mt-4 text-xs text-muted-foreground">
-        Need a change? <Link to="/concierge" className="text-primary underline-offset-4 hover:underline">Ask the concierge</Link>.
+        Need a change?{" "}
+        <Link to="/concierge" className="text-primary underline-offset-4 hover:underline">
+          Ask the concierge
+        </Link>
+        .
       </p>
     </Panel>
   );

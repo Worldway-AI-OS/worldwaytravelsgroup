@@ -35,7 +35,16 @@ export function filterJourneys(f: JourneyFilters, limit?: number): Journey[] {
     if (f.partnerId && j.partnerId !== f.partnerId) return false;
     if (f.interest && !j.interests.includes(f.interest)) return false;
     if (q) {
-      const hay = [j.title, j.subtitle, j.country, j.region, j.partnerName, j.collection, ...j.cities, ...j.highlights]
+      const hay = [
+        j.title,
+        j.subtitle,
+        j.country,
+        j.region,
+        j.partnerName,
+        j.collection,
+        ...j.cities,
+        ...j.highlights,
+      ]
         .join(" ")
         .toLowerCase();
       if (!hay.includes(q)) return false;
@@ -57,11 +66,19 @@ export function journeyPartners(): { id: string; name: string; count: number }[]
 
 export function nextDeparture(j: Journey) {
   const today = new Date().toISOString().slice(0, 10);
-  return j.departures.find((d) => d.date >= today && d.availability !== "sold-out") ?? j.departures[0] ?? null;
+  return (
+    j.departures.find((d) => d.date >= today && d.availability !== "sold-out") ??
+    j.departures[0] ??
+    null
+  );
 }
 
 export function formatJourneyPrice(j: Journey): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: j.currency, maximumFractionDigits: 0 }).format(j.priceFrom);
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: j.currency,
+    maximumFractionDigits: 0,
+  }).format(j.priceFrom);
 }
 
 export function relatedJourneys(j: Journey, limit = 3): Journey[] {

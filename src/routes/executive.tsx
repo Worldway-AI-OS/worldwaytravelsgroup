@@ -29,7 +29,9 @@ export const Route = createFileRoute("/executive")({
   errorComponent: () => (
     <div className="mx-auto max-w-3xl px-6 py-24 text-center">
       <h1 className="font-serif text-3xl">Readiness console unavailable</h1>
-      <p className="mt-3 text-muted-foreground">Please refresh — the connector status service did not respond.</p>
+      <p className="mt-3 text-muted-foreground">
+        Please refresh — the connector status service did not respond.
+      </p>
     </div>
   ),
   notFoundComponent: () => (
@@ -65,33 +67,64 @@ function ExecutivePage() {
   ];
 
   const demos = [
-    { to: "/journeys", title: "Journey catalogue", body: "Browse partner itineraries with filters by operator, region and interest." },
-    { to: "/destinations", title: "Destination hierarchy", body: "World → region → country → destination, each with maps, seasons and FAQs." },
-    { to: "/concierge", title: "AI Concierge", body: "Guided conversational planning that hands off to a human specialist." },
-    { to: "/search", title: "Unified search", body: "One query across flights, residences, cruises, rail, villas and experiences." },
-    { to: "/membership", title: "Membership & wallet", body: "Tiered benefits, secure server-side upgrades and wallet ledger." },
-    { to: "/admin/partners", title: "Partner console", body: "Connector health, sync runs and request logs for operations teams." },
+    {
+      to: "/journeys",
+      title: "Journey catalogue",
+      body: "Browse partner itineraries with filters by operator, region and interest.",
+    },
+    {
+      to: "/destinations",
+      title: "Destination hierarchy",
+      body: "World → region → country → destination, each with maps, seasons and FAQs.",
+    },
+    {
+      to: "/concierge",
+      title: "AI Concierge",
+      body: "Guided conversational planning that hands off to a human specialist.",
+    },
+    {
+      to: "/search",
+      title: "Unified search",
+      body: "One query across flights, residences, cruises, rail, villas and experiences.",
+    },
+    {
+      to: "/membership",
+      title: "Membership & wallet",
+      body: "Tiered benefits, secure server-side upgrades and wallet ledger.",
+    },
+    {
+      to: "/admin/partners",
+      title: "Partner console",
+      body: "Connector health, sync runs and request logs for operations teams.",
+    },
   ] as const;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-      <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Executive briefing</p>
+      <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+        Executive briefing
+      </p>
       <h1 className="mt-2 font-serif text-4xl sm:text-5xl">Platform readiness</h1>
       <p className="mt-4 max-w-3xl text-muted-foreground">
-        Every workflow below is fully operational. Where an official partner contract is still being finalised, the
-        connector runs in clearly-marked demonstration mode — switching to live data requires only the partner's
-        credentials, with no code change.
+        Every workflow below is fully operational. Where an official partner contract is still being
+        finalised, the connector runs in clearly-marked demonstration mode — switching to live data
+        requires only the partner's credentials, with no code change.
       </p>
       <p className="mt-2 text-xs text-muted-foreground">
-        Generated {new Date(generatedAt).toUTCString()} · {live} of {partners.length} connectors live
+        Generated {new Date(generatedAt).toUTCString()} · {live} of {partners.length} connectors
+        live
       </p>
 
       <section aria-labelledby="coverage" className="mt-12">
-        <h2 id="coverage" className="font-serif text-2xl">Catalogue coverage</h2>
+        <h2 id="coverage" className="font-serif text-2xl">
+          Catalogue coverage
+        </h2>
         <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {stats.map((s) => (
             <div key={s.label} className="rounded-xl border border-border/60 bg-card p-5">
-              <dt className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{s.label}</dt>
+              <dt className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                {s.label}
+              </dt>
               <dd className="mt-2 font-serif text-3xl text-primary">{s.value}</dd>
             </div>
           ))}
@@ -99,18 +132,25 @@ function ExecutivePage() {
       </section>
 
       <section aria-labelledby="connectors" className="mt-14">
-        <h2 id="connectors" className="font-serif text-2xl">Partner integration status</h2>
+        <h2 id="connectors" className="font-serif text-2xl">
+          Partner integration status
+        </h2>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           {partners.map((p) => (
             <article key={p.id} className="rounded-xl border border-border/60 bg-card p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="font-serif text-lg">{p.name}</h3>
-                <Badge variant={p.mode === "live" ? "default" : "secondary"}>{MODE_LABEL[p.mode] ?? p.mode}</Badge>
+                <Badge variant={p.mode === "live" ? "default" : "secondary"}>
+                  {MODE_LABEL[p.mode] ?? p.mode}
+                </Badge>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">{p.summary}</p>
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {p.capabilities.map((c) => (
-                  <span key={c} className="rounded-full border border-border/60 px-2 py-0.5 text-[11px] text-muted-foreground">
+                  <span
+                    key={c}
+                    className="rounded-full border border-border/60 px-2 py-0.5 text-[11px] text-muted-foreground"
+                  >
                     {c}
                   </span>
                 ))}
@@ -133,7 +173,9 @@ function ExecutivePage() {
       </section>
 
       <section aria-labelledby="demos" className="mt-14">
-        <h2 id="demos" className="font-serif text-2xl">Guided demonstration</h2>
+        <h2 id="demos" className="font-serif text-2xl">
+          Guided demonstration
+        </h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {demos.map((d) => (
             <Link
@@ -143,7 +185,9 @@ function ExecutivePage() {
             >
               <h3 className="font-serif text-lg group-hover:text-primary">{d.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{d.body}</p>
-              <span className="mt-4 inline-block text-xs uppercase tracking-[0.18em] text-primary">Open →</span>
+              <span className="mt-4 inline-block text-xs uppercase tracking-[0.18em] text-primary">
+                Open →
+              </span>
             </Link>
           ))}
         </div>
@@ -152,13 +196,17 @@ function ExecutivePage() {
       <section className="mt-14 rounded-2xl border border-border/60 bg-card p-8">
         <h2 className="font-serif text-2xl">Ready for onboarding</h2>
         <p className="mt-3 max-w-3xl text-muted-foreground">
-          To activate Abercrombie &amp; Kent, Crystal Cruises or any registered operator, provide the sandbox
-          credentials listed in their connector record. The runtime handles authentication, retries, rate limiting,
-          caching and normalisation automatically.
+          To activate Abercrombie &amp; Kent, Crystal Cruises or any registered operator, provide
+          the sandbox credentials listed in their connector record. The runtime handles
+          authentication, retries, rate limiting, caching and normalisation automatically.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button asChild><Link to="/contact">Talk to our integration team</Link></Button>
-          <Button asChild variant="outline"><Link to="/journeys">Explore the catalogue</Link></Button>
+          <Button asChild>
+            <Link to="/contact">Talk to our integration team</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/journeys">Explore the catalogue</Link>
+          </Button>
         </div>
       </section>
     </div>

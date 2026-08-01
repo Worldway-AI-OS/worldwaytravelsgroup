@@ -11,9 +11,17 @@ type AuthorizationDetails = {
 };
 
 type OAuthNamespace = {
-  getAuthorizationDetails: (id: string) => Promise<{ data: AuthorizationDetails | null; error: { message: string } | null }>;
-  approveAuthorization: (id: string) => Promise<{ data: { redirect_url?: string; redirect_to?: string } | null; error: { message: string } | null }>;
-  denyAuthorization: (id: string) => Promise<{ data: { redirect_url?: string; redirect_to?: string } | null; error: { message: string } | null }>;
+  getAuthorizationDetails: (
+    id: string,
+  ) => Promise<{ data: AuthorizationDetails | null; error: { message: string } | null }>;
+  approveAuthorization: (id: string) => Promise<{
+    data: { redirect_url?: string; redirect_to?: string } | null;
+    error: { message: string } | null;
+  }>;
+  denyAuthorization: (id: string) => Promise<{
+    data: { redirect_url?: string; redirect_to?: string } | null;
+    error: { message: string } | null;
+  }>;
 };
 
 function oauthClient(): OAuthNamespace {
@@ -59,9 +67,17 @@ function Consent() {
     const { data, error } = approve
       ? await oauthClient().approveAuthorization(authorization_id)
       : await oauthClient().denyAuthorization(authorization_id);
-    if (error) { setBusy(false); setError(error.message); return; }
+    if (error) {
+      setBusy(false);
+      setError(error.message);
+      return;
+    }
     const target = data?.redirect_url ?? data?.redirect_to;
-    if (!target) { setBusy(false); setError("No redirect returned by the authorization server."); return; }
+    if (!target) {
+      setBusy(false);
+      setError("No redirect returned by the authorization server.");
+      return;
+    }
     window.location.href = target;
   }
 
@@ -69,15 +85,23 @@ function Consent() {
 
   return (
     <main className="mx-auto max-w-md px-6 py-16">
-      <h1 className="font-serif text-3xl text-primary">Connect {clientName} to Worldway Travels Group</h1>
+      <h1 className="font-serif text-3xl text-primary">
+        Connect {clientName} to Worldway Travels Group
+      </h1>
       <p className="mt-3 text-sm text-muted-foreground">
-        This lets {clientName} use Worldway Travels Group as you — searching flights and hotels and reading your wallet.
-        It does not bypass this app's permissions or backend policies.
+        This lets {clientName} use Worldway Travels Group as you — searching flights and hotels and
+        reading your wallet. It does not bypass this app's permissions or backend policies.
       </p>
       {details?.client?.redirect_uri && (
-        <p className="mt-2 text-xs text-muted-foreground">Redirects to: {details.client.redirect_uri}</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Redirects to: {details.client.redirect_uri}
+        </p>
       )}
-      {error && <p className="mt-4 text-sm text-destructive" role="alert">{error}</p>}
+      {error && (
+        <p className="mt-4 text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      )}
       <div className="mt-8 flex gap-3">
         <Button onClick={() => decide(true)} disabled={busy} className="flex-1">
           {busy ? "Working…" : "Approve"}

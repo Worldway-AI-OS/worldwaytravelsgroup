@@ -47,14 +47,19 @@ function ConciergePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gate, setGate] = useState(false);
-  const sessionId = useMemo(() => `wtg-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`, []);
+  const sessionId = useMemo(
+    () => `wtg-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`,
+    [],
+  );
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   const SUGGESTIONS = [
     "Plan a 5-day romantic escape to the Amalfi coast in September",
@@ -65,7 +70,10 @@ function ConciergePage() {
 
   async function send(e: FormEvent) {
     e.preventDefault();
-    if (!portal.hasAiAccess()) { setGate(true); return; }
+    if (!portal.hasAiAccess()) {
+      setGate(true);
+      return;
+    }
     const text = input.trim();
     if (!text) return;
     const next: Msg[] = [...messages, { role: "user", content: text }];
@@ -98,7 +106,10 @@ function ConciergePage() {
           <div className="mb-4 text-xs uppercase tracking-[0.3em] text-primary">Conversation</div>
           <div ref={scrollRef} className="max-h-[520px] space-y-4 overflow-y-auto pr-2">
             {messages.map((m, i) => (
-              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+              <div
+                key={i}
+                className={m.role === "user" ? "flex justify-end" : "flex justify-start"}
+              >
                 <div
                   className={
                     m.role === "user"
@@ -132,8 +143,12 @@ function ConciergePage() {
           {messages.length <= 1 ? (
             <div className="mt-4 flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" onClick={() => setInput(s)}
-                  className="rounded-full border border-border/60 bg-background/40 px-3 py-1.5 text-[11px] text-muted-foreground transition hover:border-primary/60 hover:text-foreground">
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setInput(s)}
+                  className="rounded-full border border-border/60 bg-background/40 px-3 py-1.5 text-[11px] text-muted-foreground transition hover:border-primary/60 hover:text-foreground"
+                >
                   {s}
                 </button>
               ))}

@@ -13,7 +13,10 @@ export const Route = createFileRoute("/hotels")({
   head: () => ({
     meta: [
       { title: "Hotels — Worldway Travels Group" },
-      { name: "description", content: "Five-star residences, private villas, and heritage estates." },
+      {
+        name: "description",
+        content: "Five-star residences, private villas, and heritage estates.",
+      },
     ],
   }),
   component: HotelsPage,
@@ -34,11 +37,21 @@ function HotelsPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     window.dispatchEvent(new Event("wwtg:search-submit"));
-    if (!destination) { setError("Please choose a destination."); return; }
-    if (!portal.canSearch()) { setGate(true); return; }
-    setLoading(true); setError(null); setData(null);
+    if (!destination) {
+      setError("Please choose a destination.");
+      return;
+    }
+    if (!portal.canSearch()) {
+      setGate(true);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    setData(null);
     try {
-      const res = await runHotelSearch({ data: { destination, check_in: checkIn, check_out: checkOut, guests, rooms } });
+      const res = await runHotelSearch({
+        data: { destination, check_in: checkIn, check_out: checkOut, guests, rooms },
+      });
       if (!res.ok) setError(res.error ?? "Request failed");
       else {
         portal.recordSearch();
@@ -72,14 +85,51 @@ function HotelsPage() {
                 onSelect={(r) => setDestination(r.city ?? r.airport_name ?? "")}
               />
             </Field>
-            <Field label="Check In"><input type="date" required value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className={inputClass} /></Field>
-            <Field label="Check Out"><input type="date" required value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className={inputClass} /></Field>
-            <Field label="Guests"><input type="number" min={1} max={20} value={guests} onChange={(e) => setGuests(Number(e.target.value) || 1)} className={inputClass} /></Field>
-            <Field label="Rooms"><input type="number" min={1} max={10} value={rooms} onChange={(e) => setRooms(Number(e.target.value) || 1)} className={inputClass} /></Field>
+            <Field label="Check In">
+              <input
+                type="date"
+                required
+                value={checkIn}
+                onChange={(e) => setCheckIn(e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Check Out">
+              <input
+                type="date"
+                required
+                value={checkOut}
+                onChange={(e) => setCheckOut(e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Guests">
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={guests}
+                onChange={(e) => setGuests(Number(e.target.value) || 1)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Rooms">
+              <input
+                type="number"
+                min={1}
+                max={10}
+                value={rooms}
+                onChange={(e) => setRooms(Number(e.target.value) || 1)}
+                className={inputClass}
+              />
+            </Field>
           </div>
           <div className="flex justify-end">
-            <button type="submit" disabled={loading}
-              className="rounded-full bg-primary px-8 py-3 text-xs uppercase tracking-[0.3em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-full bg-primary px-8 py-3 text-xs uppercase tracking-[0.3em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            >
               {loading ? "Searching…" : "Search Hotels"}
             </button>
           </div>

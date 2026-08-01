@@ -67,7 +67,8 @@ function cacheSet(key: string, value: unknown, ttl: number) {
 }
 
 export function invalidatePartnerCache(partnerId?: string) {
-  for (const k of Array.from(cache.keys())) if (!partnerId || k.startsWith(`${partnerId}:`)) cache.delete(k);
+  for (const k of Array.from(cache.keys()))
+    if (!partnerId || k.startsWith(`${partnerId}:`)) cache.delete(k);
 }
 
 // ----------------------------------------------------------------- creds
@@ -81,7 +82,10 @@ export function resolveMode(cfg: PartnerConnectorConfig): PartnerMode {
 }
 
 function authHeaders(cfg: PartnerConnectorConfig): Record<string, string> {
-  const h: Record<string, string> = { Accept: "application/json", "Content-Type": "application/json" };
+  const h: Record<string, string> = {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+  };
   const [a, b] = cfg.auth.secrets.map((s) => process.env[s] ?? "");
   switch (cfg.auth.kind) {
     case "api-key-header":
@@ -113,7 +117,11 @@ async function oauthToken(cfg: PartnerConnectorConfig): Promise<string | null> {
   const clientId = process.env[idKey];
   const clientSecret = process.env[secretKey];
   if (!clientId || !clientSecret) return null;
-  const body = new URLSearchParams({ grant_type: "client_credentials", client_id: clientId, client_secret: clientSecret });
+  const body = new URLSearchParams({
+    grant_type: "client_credentials",
+    client_id: clientId,
+    client_secret: clientSecret,
+  });
   if (cfg.auth.scope) body.set("scope", cfg.auth.scope);
   const res = await fetch(`${cfg.baseUrl}${cfg.auth.tokenPath}`, {
     method: "POST",
@@ -123,7 +131,10 @@ async function oauthToken(cfg: PartnerConnectorConfig): Promise<string | null> {
   if (!res.ok) return null;
   const json = (await res.json()) as { access_token?: string; expires_in?: number };
   if (!json.access_token) return null;
-  tokenCache.set(cfg.id, { token: json.access_token, expires: Date.now() + (json.expires_in ?? 1800) * 1000 - 30_000 });
+  tokenCache.set(cfg.id, {
+    token: json.access_token,
+    expires: Date.now() + (json.expires_in ?? 1800) * 1000 - 30_000,
+  });
   return json.access_token;
 }
 
@@ -154,14 +165,28 @@ export async function partnerRequest(
   while (attempts < Math.max(1, cfg.maxRetries)) {
     attempts += 1;
     if (!(await takeToken(cfg))) {
-      log({ at: new Date().toISOString(), partnerId: cfg.id, operation: path, status: "rate-limited", durationMs: Date.now() - started });
+      log({
+        at: new Date().toISOString(),
+        partnerId: cfg.id,
+        operation: path,
+        status: "rate-limited",
+        durationMs: Date.now() - started,
+      });
       await sleep(1000 / cfg.rateLimitPerSecond);
       continue;
     }
     const headers = authHeaders(cfg);
     if (cfg.auth.kind === "oauth2-client-credentials") {
       const token = await oauthToken(cfg);
-      if (!token) return { ok: false, status: 401, attempts, durationMs: Date.now() - started, body: null, error: "OAuth token unavailable" };
+      if (!token)
+        return {
+          ok: false,
+          status: 401,
+          attempts,
+          durationMs: Date.now() - started,
+          body: null,
+          error: "OAuth token unavailable",
+        };
       headers.Authorization = `Bearer ${token}`;
     }
     const controller = new AbortController();
@@ -177,27 +202,72 @@ export async function partnerRequest(
       lastStatus = res.status;
       const text = await res.text();
       let body: unknown = null;
-      try { body = text ? JSON.parse(text) : null; } catch { body = { raw: text.slice(0, 500) }; }
+      try {
+        body = text ? JSON.parse(text) : null;
+      } catch {
+        body = { raw: text.slice(0, 500) };
+      }
       if (res.ok) {
-        log({ at: new Date().toISOString(), partnerId: cfg.id, operation: path, status: "ok", durationMs: Date.now() - started });
+        log({
+          at: new Date().toISOString(),
+          partnerId: cfg.id,
+          operation: path,
+          status: "ok",
+          durationMs: Date.now() - started,
+        });
         return { ok: true, status: res.status, attempts, durationMs: Date.now() - started, body };
       }
       // 4xx (other than 429) is not retryable.
       if (res.status < 500 && res.status !== 429) {
-        log({ at: new Date().toISOString(), partnerId: cfg.id, operation: path, status: "error", durationMs: Date.now() - started, detail: `HTTP ${res.status}` });
-        return { ok: false, status: res.status, attempts, durationMs: Date.now() - started, body, error: `HTTP ${res.status}` };
+        log({
+          at: new Date().toISOString(),
+          partnerId: cfg.id,
+          operation: path,
+          status: "error",
+          durationMs: Date.now() - started,
+          detail: `HTTP ${res.status}`,
+        });
+        return {
+          ok: false,
+          status: res.status,
+          attempts,
+          durationMs: Date.now() - started,
+          body,
+          error: `HTTP ${res.status}`,
+        };
       }
       lastError = `HTTP ${res.status}`;
     } catch (err) {
       clearTimeout(timer);
       lastError = err instanceof Error ? err.message : "Network error";
     }
-    log({ at: new Date().toISOString(), partnerId: cfg.id, operation: path, status: "retry", durationMs: Date.now() - started, detail: lastError });
+    log({
+      at: new Date().toISOString(),
+      partnerId: cfg.id,
+      operation: path,
+      status: "retry",
+      durationMs: Date.now() - started,
+      detail: lastError,
+    });
     await sleep(250 * 2 ** (attempts - 1));
   }
 
-  log({ at: new Date().toISOString(), partnerId: cfg.id, operation: path, status: "error", durationMs: Date.now() - started, detail: lastError });
-  return { ok: false, status: lastStatus, attempts, durationMs: Date.now() - started, body: null, error: lastError || "Request failed" };
+  log({
+    at: new Date().toISOString(),
+    partnerId: cfg.id,
+    operation: path,
+    status: "error",
+    durationMs: Date.now() - started,
+    detail: lastError,
+  });
+  return {
+    ok: false,
+    status: lastStatus,
+    attempts,
+    durationMs: Date.now() - started,
+    body: null,
+    error: lastError || "Request failed",
+  };
 }
 
 // ------------------------------------------------------------------ health
@@ -228,7 +298,9 @@ export async function checkHealth(cfg: PartnerConnectorConfig): Promise<PartnerH
     latencyMs: res.durationMs,
     attempts: res.attempts,
     mode: res.ok ? "live" : "demonstration",
-    message: res.ok ? "Connector healthy — live partner inventory in use." : `Partner unreachable (${res.error ?? "unknown"}). Serving demonstration inventory until it recovers.`,
+    message: res.ok
+      ? "Connector healthy — live partner inventory in use."
+      : `Partner unreachable (${res.error ?? "unknown"}). Serving demonstration inventory until it recovers.`,
   };
 }
 
@@ -249,17 +321,28 @@ function pickArray(body: unknown): Record<string, unknown>[] {
 
 const str = (v: unknown, fallback = "") => (typeof v === "string" ? v : fallback);
 const num = (v: unknown, fallback = 0) => (typeof v === "number" ? v : Number(v) || fallback);
-const arr = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+const arr = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 
 /** Maps any supplier record onto the enterprise journey model. */
-export function normaliseJourney(cfg: PartnerConnectorConfig, raw: Record<string, unknown>): Journey {
+export function normaliseJourney(
+  cfg: PartnerConnectorConfig,
+  raw: Record<string, unknown>,
+): Journey {
   const template = DEMO_JOURNEYS.find((j) => j.partnerId === cfg.id) ?? DEMO_JOURNEYS[0];
   const country = str(raw.country, template.country);
   const region = str(raw.region, template.region);
-  const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const slugify = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
   const cities = arr(raw.cities);
   return {
-    code: str(raw.code ?? raw.id ?? raw.productCode, `${cfg.id}-${Math.random().toString(36).slice(2, 8)}`).toUpperCase(),
+    code: str(
+      raw.code ?? raw.id ?? raw.productCode,
+      `${cfg.id}-${Math.random().toString(36).slice(2, 8)}`,
+    ).toUpperCase(),
     title: str(raw.title ?? raw.name, "Untitled journey"),
     subtitle: str(raw.subtitle ?? raw.summary ?? raw.description).slice(0, 180),
     partnerId: cfg.id,
@@ -273,12 +356,15 @@ export function normaliseJourney(cfg: PartnerConnectorConfig, raw: Record<string
     cities,
     destinationSlugs: cities.map(slugify),
     durationDays: num(raw.durationDays ?? raw.days, template.durationDays),
-    durationNights: num(raw.durationNights ?? raw.nights, Math.max(1, num(raw.durationDays ?? raw.days, template.durationDays) - 1)),
+    durationNights: num(
+      raw.durationNights ?? raw.nights,
+      Math.max(1, num(raw.durationDays ?? raw.days, template.durationDays) - 1),
+    ),
     priceFrom: num(raw.priceFrom ?? raw.price, template.priceFrom),
     currency: str(raw.currency, "USD"),
     groupSizeMax: num(raw.groupSizeMax ?? raw.maxGroupSize, template.groupSizeMax),
-    groupStyle: (str(raw.groupStyle, template.groupStyle) as Journey["groupStyle"]),
-    luxuryLevel: (str(raw.luxuryLevel, template.luxuryLevel) as Journey["luxuryLevel"]),
+    groupStyle: str(raw.groupStyle, template.groupStyle) as Journey["groupStyle"],
+    luxuryLevel: str(raw.luxuryLevel, template.luxuryLevel) as Journey["luxuryLevel"],
     hotels: arr(raw.hotels),
     ships: arr(raw.ships),
     rail: arr(raw.rail),
@@ -297,7 +383,11 @@ export function normaliseJourney(cfg: PartnerConnectorConfig, raw: Record<string
     inclusions: arr(raw.inclusions),
     exclusions: arr(raw.exclusions),
     extensions: Array.isArray(raw.extensions)
-      ? (raw.extensions as Record<string, unknown>[]).map((e) => ({ title: str(e.title), nights: num(e.nights), priceFrom: num(e.priceFrom) }))
+      ? (raw.extensions as Record<string, unknown>[]).map((e) => ({
+          title: str(e.title),
+          nights: num(e.nights),
+          priceFrom: num(e.priceFrom),
+        }))
       : [],
     departures: Array.isArray(raw.departures)
       ? (raw.departures as Record<string, unknown>[]).map((dep) => ({
@@ -305,15 +395,22 @@ export function normaliseJourney(cfg: PartnerConnectorConfig, raw: Record<string
           endDate: str(dep.endDate),
           price: num(dep.price),
           currency: str(dep.currency, "USD"),
-          availability: (str(dep.availability, "available") as Journey["departures"][number]["availability"]),
+          availability: str(
+            dep.availability,
+            "available",
+          ) as Journey["departures"][number]["availability"],
           seatsRemaining: typeof dep.seatsRemaining === "number" ? dep.seatsRemaining : null,
         }))
       : [],
     media: {
-      hero: str((raw.media as Record<string, unknown> | undefined)?.hero ?? raw.image, template.media.hero),
+      hero: str(
+        (raw.media as Record<string, unknown> | undefined)?.hero ?? raw.image,
+        template.media.hero,
+      ),
       gallery: arr((raw.media as Record<string, unknown> | undefined)?.gallery),
       videoUrl: str((raw.media as Record<string, unknown> | undefined)?.videoUrl) || undefined,
-      brochureUrl: str((raw.media as Record<string, unknown> | undefined)?.brochureUrl) || undefined,
+      brochureUrl:
+        str((raw.media as Record<string, unknown> | undefined)?.brochureUrl) || undefined,
     },
     terms: arr(raw.terms),
     reviews: [],
@@ -326,18 +423,41 @@ export function normaliseJourney(cfg: PartnerConnectorConfig, raw: Record<string
 }
 
 // ------------------------------------------------------------------- sync
-export async function syncCatalogue(partnerId: string, opts: { since?: string; force?: boolean } = {}): Promise<PartnerSyncResult> {
+export async function syncCatalogue(
+  partnerId: string,
+  opts: { since?: string; force?: boolean } = {},
+): Promise<PartnerSyncResult> {
   const started = Date.now();
   const cfg = getConnector(partnerId);
   if (!cfg) {
-    return { partnerId, partnerName: partnerId, mode: "disabled", journeys: [], received: 0, created: 0, updated: 0, unchanged: 0, cursor: null, fromCache: false, durationMs: 0, warnings: ["Unknown connector"], syncedAt: new Date().toISOString() };
+    return {
+      partnerId,
+      partnerName: partnerId,
+      mode: "disabled",
+      journeys: [],
+      received: 0,
+      created: 0,
+      updated: 0,
+      unchanged: 0,
+      cursor: null,
+      fromCache: false,
+      durationMs: 0,
+      warnings: ["Unknown connector"],
+      syncedAt: new Date().toISOString(),
+    };
   }
 
   const cacheKey = `${cfg.id}:catalog:${opts.since ?? "full"}`;
   if (!opts.force) {
     const hit = cacheGet<PartnerSyncResult>(cacheKey);
     if (hit) {
-      log({ at: new Date().toISOString(), partnerId: cfg.id, operation: "catalog", status: "cache-hit", durationMs: Date.now() - started });
+      log({
+        at: new Date().toISOString(),
+        partnerId: cfg.id,
+        operation: "catalog",
+        status: "cache-hit",
+        durationMs: Date.now() - started,
+      });
       return { ...hit, fromCache: true };
     }
   }
@@ -346,7 +466,14 @@ export async function syncCatalogue(partnerId: string, opts: { since?: string; f
   const missing = missingSecrets(cfg);
 
   if (missing.length || !cfg.endpoints.catalog) {
-    log({ at: new Date().toISOString(), partnerId: cfg.id, operation: "catalog", status: "demo", durationMs: Date.now() - started, detail: missing.join(",") || "no catalog endpoint" });
+    log({
+      at: new Date().toISOString(),
+      partnerId: cfg.id,
+      operation: "catalog",
+      status: "demo",
+      durationMs: Date.now() - started,
+      detail: missing.join(",") || "no catalog endpoint",
+    });
     const result: PartnerSyncResult = {
       partnerId: cfg.id,
       partnerName: cfg.name,
@@ -359,7 +486,9 @@ export async function syncCatalogue(partnerId: string, opts: { since?: string; f
       cursor: null,
       fromCache: false,
       durationMs: Date.now() - started,
-      warnings: missing.length ? [`Awaiting credentials: ${missing.join(", ")}`] : ["No catalogue endpoint configured"],
+      warnings: missing.length
+        ? [`Awaiting credentials: ${missing.join(", ")}`]
+        : ["No catalogue endpoint configured"],
       syncedAt: new Date().toISOString(),
     };
     cacheSet(cacheKey, result, 60);
@@ -385,7 +514,9 @@ export async function syncCatalogue(partnerId: string, opts: { since?: string; f
       cursor: null,
       fromCache: false,
       durationMs: Date.now() - started,
-      warnings: [`Partner sync failed (${res.error ?? res.status}); demonstration inventory served.`],
+      warnings: [
+        `Partner sync failed (${res.error ?? res.status}); demonstration inventory served.`,
+      ],
       syncedAt: new Date().toISOString(),
     };
     cacheSet(cacheKey, result, 60);
@@ -405,7 +536,9 @@ export async function syncCatalogue(partnerId: string, opts: { since?: string; f
     updated: journeys.filter((j) => known.has(j.code)).length,
     unchanged: 0,
     cursor:
-      (res.body && typeof res.body === "object" && typeof (res.body as Record<string, unknown>).cursor === "string"
+      (res.body &&
+      typeof res.body === "object" &&
+      typeof (res.body as Record<string, unknown>).cursor === "string"
         ? ((res.body as Record<string, unknown>).cursor as string)
         : null) ?? new Date().toISOString(),
     fromCache: false,

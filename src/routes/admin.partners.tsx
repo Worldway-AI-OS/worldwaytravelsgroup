@@ -14,7 +14,11 @@ export const Route = createFileRoute("/admin/partners")({
   head: () => ({
     meta: [
       { title: "Partner connectors — Worldway Admin" },
-      { name: "description", content: "Monitor luxury partner connectors, credentials, health and catalogue synchronisation." },
+      {
+        name: "description",
+        content:
+          "Monitor luxury partner connectors, credentials, health and catalogue synchronisation.",
+      },
     ],
   }),
   component: PartnersConsole,
@@ -88,13 +92,15 @@ function PartnersConsole() {
         <div>
           <h1 className="font-serif text-2xl">Partner connectors</h1>
           <p className="text-sm text-muted-foreground">
-            {liveCount} of {PARTNER_CONNECTORS.length} connectors are running on live credentials. The remainder serve clearly
-            badged demonstration inventory — switching to live data requires connector credentials only, no code changes.
+            {liveCount} of {PARTNER_CONNECTORS.length} connectors are running on live credentials.
+            The remainder serve clearly badged demonstration inventory — switching to live data
+            requires connector credentials only, no code changes.
           </p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => void refresh()} disabled={loading}>
-            <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Re-check health
+            <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Re-check
+            health
           </Button>
           <Button onClick={() => void doSync()} disabled={busy !== null}>
             <PlugZap className="mr-2 h-4 w-4" /> Sync all catalogues
@@ -120,31 +126,50 @@ function PartnersConsole() {
               <CardContent className="space-y-3 text-xs">
                 <div className="flex flex-wrap gap-1">
                   {cfg.capabilities.map((c) => (
-                    <Badge key={c} variant="outline" className="font-normal">{c}</Badge>
+                    <Badge key={c} variant="outline" className="font-normal">
+                      {c}
+                    </Badge>
                   ))}
                 </div>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-muted-foreground">
-                  <dt>Contract</dt><dd className="text-right text-foreground">{cfg.contractStatus}</dd>
-                  <dt>Auth</dt><dd className="text-right text-foreground">{cfg.auth.kind}</dd>
-                  <dt>Sync strategy</dt><dd className="text-right text-foreground">{cfg.syncStrategy}</dd>
-                  <dt>Rate limit</dt><dd className="text-right text-foreground">{cfg.rateLimitPerSecond}/s</dd>
-                  <dt>Cache TTL</dt><dd className="text-right text-foreground">{cfg.cacheTtlSeconds}s</dd>
-                  {h?.latencyMs != null && (<><dt>Latency</dt><dd className="text-right text-foreground">{h.latencyMs}ms</dd></>)}
+                  <dt>Contract</dt>
+                  <dd className="text-right text-foreground">{cfg.contractStatus}</dd>
+                  <dt>Auth</dt>
+                  <dd className="text-right text-foreground">{cfg.auth.kind}</dd>
+                  <dt>Sync strategy</dt>
+                  <dd className="text-right text-foreground">{cfg.syncStrategy}</dd>
+                  <dt>Rate limit</dt>
+                  <dd className="text-right text-foreground">{cfg.rateLimitPerSecond}/s</dd>
+                  <dt>Cache TTL</dt>
+                  <dd className="text-right text-foreground">{cfg.cacheTtlSeconds}s</dd>
+                  {h?.latencyMs != null && (
+                    <>
+                      <dt>Latency</dt>
+                      <dd className="text-right text-foreground">{h.latencyMs}ms</dd>
+                    </>
+                  )}
                 </dl>
                 {h?.missingSecrets.length ? (
                   <p className="rounded-md bg-muted p-2 text-muted-foreground">
-                    <ShieldCheck className="mr-1 inline h-3 w-3" /> Awaiting secrets: {h.missingSecrets.join(", ")}
+                    <ShieldCheck className="mr-1 inline h-3 w-3" /> Awaiting secrets:{" "}
+                    {h.missingSecrets.join(", ")}
                   </p>
                 ) : null}
                 {h?.message ? <p className="text-muted-foreground">{h.message}</p> : null}
                 {row ? (
                   <p className="rounded-md border border-border/60 p-2">
-                    Last sync {row.received} records · {row.created} new · {row.updated} updated · {row.durationMs}ms
+                    Last sync {row.received} records · {row.created} new · {row.updated} updated ·{" "}
+                    {row.durationMs}ms
                     {row.fromCache ? " · cached" : ""}
                     {row.warnings.length ? ` · ${row.warnings.join("; ")}` : ""}
                   </p>
                 ) : null}
-                <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => void doSync(cfg.id)}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={busy !== null}
+                  onClick={() => void doSync(cfg.id)}
+                >
                   {busy === cfg.id ? "Syncing…" : "Sync catalogue"}
                 </Button>
               </CardContent>
@@ -155,19 +180,30 @@ function PartnersConsole() {
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base"><Clock className="mr-2 inline h-4 w-4" />Connector activity</CardTitle>
+          <CardTitle className="text-base">
+            <Clock className="mr-2 inline h-4 w-4" />
+            Connector activity
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {logs.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No connector calls recorded on this worker instance yet.</p>
+            <p className="text-sm text-muted-foreground">
+              No connector calls recorded on this worker instance yet.
+            </p>
           ) : (
             <ul className="space-y-1 font-mono text-xs">
               {logs.map((l, i) => (
                 <li key={`${l.at}-${i}`} className="flex flex-wrap gap-2">
-                  <span className="text-muted-foreground">{new Date(l.at).toLocaleTimeString()}</span>
+                  <span className="text-muted-foreground">
+                    {new Date(l.at).toLocaleTimeString()}
+                  </span>
                   <span className="font-semibold">{l.partnerId}</span>
                   <span>{l.operation}</span>
-                  <span className={l.status === "error" ? "text-destructive" : "text-muted-foreground"}>{l.status}</span>
+                  <span
+                    className={l.status === "error" ? "text-destructive" : "text-muted-foreground"}
+                  >
+                    {l.status}
+                  </span>
                   <span className="text-muted-foreground">{l.durationMs}ms</span>
                   {l.detail ? <span className="text-muted-foreground">{l.detail}</span> : null}
                 </li>

@@ -10,16 +10,18 @@ import { z } from "zod";
 // admins; the endpoint validates input strictly with Zod and never returns
 // stored data, so it is safe to expose without auth.
 
-const inquirySchema = z.object({
-  intent: z.enum(["book", "quote", "callback"]),
-  legId: z.string().trim().max(120).optional(),
-  fullName: z.string().trim().min(1).max(200),
-  email: z.string().trim().email().max(255),
-  phone: z.string().trim().min(3).max(60),
-  passengers: z.number().int().min(1).max(50).optional(),
-  notes: z.string().trim().max(4000).optional(),
-  source: z.string().trim().max(60).optional(),
-}).strict();
+const inquirySchema = z
+  .object({
+    intent: z.enum(["book", "quote", "callback"]),
+    legId: z.string().trim().max(120).optional(),
+    fullName: z.string().trim().min(1).max(200),
+    email: z.string().trim().email().max(255),
+    phone: z.string().trim().min(3).max(60),
+    passengers: z.number().int().min(1).max(50).optional(),
+    notes: z.string().trim().max(4000).optional(),
+    source: z.string().trim().max(60).optional(),
+  })
+  .strict();
 
 export type AviationInquiryInput = z.infer<typeof inquirySchema>;
 
@@ -40,7 +42,14 @@ export const submitAviationInquiry = createServerFn({ method: "POST" })
     // Types are regenerated after migration approval; cast until then.
     const client = supabaseAdmin as unknown as {
       from: (t: string) => {
-        insert: (v: unknown) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: { message: string } | null }> } };
+        insert: (v: unknown) => {
+          select: (c: string) => {
+            single: () => Promise<{
+              data: { id: string } | null;
+              error: { message: string } | null;
+            }>;
+          };
+        };
       };
     };
     const { data: inserted, error } = await client
@@ -50,8 +59,13 @@ export const submitAviationInquiry = createServerFn({ method: "POST" })
       .single();
     if (error) {
       console.error("[aviation-inquiries] insert failed", error.message);
-      return { ok: false as const, error: "Could not save inquiry. Please email aviation@worldwaytravelsgroup.com." };
+      return {
+        ok: false as const,
+        error: "Could not save inquiry. Please email aviation@worldwaytravelsgroup.com.",
+      };
     }
-    console.log(`[aviation-inquiries] new ${data.intent} inquiry ${inserted?.id ?? ""} for leg ${data.legId ?? "(none)"} from ${data.email}`);
+    console.log(
+      `[aviation-inquiries] new ${data.intent} inquiry ${inserted?.id ?? ""} for leg ${data.legId ?? "(none)"} from ${data.email}`,
+    );
     return { ok: true as const, id: inserted?.id ?? null };
   });

@@ -51,7 +51,9 @@ export function EmptyLegInquiry({
     try {
       const res = await send({ data: payload });
       if (!res?.ok) {
-        setErr(res?.error ?? "Could not send inquiry. Please email aviation@worldwaytravelsgroup.com.");
+        setErr(
+          res?.error ?? "Could not send inquiry. Please email aviation@worldwaytravelsgroup.com.",
+        );
         return;
       }
       // Best-effort local record so users see their submission if they revisit.
@@ -60,7 +62,9 @@ export function EmptyLegInquiry({
         const list = raw ? JSON.parse(raw) : [];
         list.push({ ...payload, submittedAt: new Date().toISOString(), id: res.id });
         localStorage.setItem("wwl.aviation.inquiries", JSON.stringify(list));
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
       setSubmitted(true);
     } catch (unknownErr) {
       const msg = unknownErr instanceof Error ? unknownErr.message : "Network error";
@@ -71,7 +75,11 @@ export function EmptyLegInquiry({
   }
 
   const title =
-    intent === "book" ? "Request Booking" : intent === "quote" ? "Request Quote" : "Concierge Callback";
+    intent === "book"
+      ? "Request Booking"
+      : intent === "quote"
+        ? "Request Quote"
+        : "Concierge Callback";
 
   return (
     <Dialog
@@ -97,9 +105,12 @@ export function EmptyLegInquiry({
 
         {submitted ? (
           <div className="space-y-3 py-4 text-sm text-muted-foreground">
-            <p className="text-foreground">Received. Our Private Aviation Concierge will be in touch within 30 minutes.</p>
+            <p className="text-foreground">
+              Received. Our Private Aviation Concierge will be in touch within 30 minutes.
+            </p>
             <p className="text-xs">
-              Availability is indicative only and subject to confirmation by our Private Aviation Team.
+              Availability is indicative only and subject to confirmation by our Private Aviation
+              Team.
             </p>
           </div>
         ) : (
@@ -107,11 +118,25 @@ export function EmptyLegInquiry({
             <input name="full_name" required placeholder="Full name" className={fieldClass} />
             <input name="email" required type="email" placeholder="Email" className={fieldClass} />
             <input name="phone" required placeholder="Phone / WhatsApp" className={fieldClass} />
-            <input name="passengers" type="number" min={1} max={25} defaultValue={leg?.seats ?? 4} placeholder="Passengers" className={fieldClass} />
-            <textarea name="notes" rows={3} placeholder="Preferences, timing flexibility, catering…" className={fieldClass} />
+            <input
+              name="passengers"
+              type="number"
+              min={1}
+              max={25}
+              defaultValue={leg?.seats ?? 4}
+              placeholder="Passengers"
+              className={fieldClass}
+            />
+            <textarea
+              name="notes"
+              rows={3}
+              placeholder="Preferences, timing flexibility, catering…"
+              className={fieldClass}
+            />
             {err && <p className="text-xs text-destructive">{err}</p>}
             <p className="text-[11px] text-muted-foreground">
-              Availability is indicative only and subject to confirmation by our Private Aviation Team.
+              Availability is indicative only and subject to confirmation by our Private Aviation
+              Team.
             </p>
             <DialogFooter>
               <button

@@ -14,7 +14,11 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Worldway Travels Group" },
-      { name: "description", content: "Sign in or create your Worldway Travels Group account — clients, agents, and admins." },
+      {
+        name: "description",
+        content:
+          "Sign in or create your Worldway Travels Group account — clients, agents, and admins.",
+      },
     ],
   }),
   validateSearch: (s: Record<string, unknown>): { next?: string } =>
@@ -113,15 +117,20 @@ function AuthPage() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <main className="mx-auto max-w-md px-6 py-16">
-        <h1 className="font-serif text-4xl text-primary">{mode === "signin" ? "Sign in" : "Create account"}</h1>
+        <h1 className="font-serif text-4xl text-primary">
+          {mode === "signin" ? "Sign in" : "Create account"}
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Secure sign-in powered by Lovable Cloud. The first person to sign up becomes Super Admin.
         </p>
 
         <div className="mt-6 flex gap-2 rounded-full border border-border/60 p-1">
           {(["signin", "signup"] as const).map((m) => (
-            <button key={m} onClick={() => setMode(m)}
-              className={`flex-1 rounded-full px-4 py-2 text-sm capitalize ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+            <button
+              key={m}
+              onClick={() => setMode(m)}
+              className={`flex-1 rounded-full px-4 py-2 text-sm capitalize ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+            >
               {m === "signin" ? "Sign in" : "Sign up"}
             </button>
           ))}
@@ -132,29 +141,52 @@ function AuthPage() {
             <>
               <div>
                 <Label>Full name</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ada Lovelace" />
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ada Lovelace"
+                />
               </div>
               <div>
                 <Label>Account type</Label>
                 <div className="mt-1 grid grid-cols-2 gap-2">
                   {(["b2c", "b2b", "agent"] as const).map((r) => (
-                    <button type="button" key={r} onClick={() => setRole(r)}
-                      className={`rounded-lg border px-3 py-2 text-sm capitalize ${role === r ? "border-primary text-primary" : "border-border/60 text-muted-foreground"}`}>
+                    <button
+                      type="button"
+                      key={r}
+                      onClick={() => setRole(r)}
+                      className={`rounded-lg border px-3 py-2 text-sm capitalize ${role === r ? "border-primary text-primary" : "border-border/60 text-muted-foreground"}`}
+                    >
                       {r}
                     </button>
                   ))}
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">Admin & Super Admin roles can only be granted by an existing Super Admin.</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Admin & Super Admin roles can only be granted by an existing Super Admin.
+                </p>
               </div>
             </>
           )}
           <div>
             <Label>Email</Label>
-            <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            <Input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
           </div>
           <div>
             <Label>Password</Label>
-            <Input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
+            <Input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 6 characters"
+            />
           </div>
           {err && <p className="text-sm text-destructive">{err}</p>}
           <Button type="submit" className="w-full" disabled={busy}>
@@ -163,14 +195,23 @@ function AuthPage() {
         </form>
 
         <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
-          <div className="h-px flex-1 bg-border/60" /> or continue with <div className="h-px flex-1 bg-border/60" />
+          <div className="h-px flex-1 bg-border/60" /> or continue with{" "}
+          <div className="h-px flex-1 bg-border/60" />
         </div>
-        <Button type="button" variant="outline" className="w-full" onClick={signInGoogle} disabled={busy}>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={signInGoogle}
+          disabled={busy}
+        >
           Continue with Google
         </Button>
 
         <div className="mt-8 text-xs text-muted-foreground">
-          <Link to="/" className="text-primary">← Back home</Link>
+          <Link to="/" className="text-primary">
+            ← Back home
+          </Link>
         </div>
       </main>
       <SiteFooter />

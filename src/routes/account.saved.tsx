@@ -11,7 +11,10 @@ export const Route = createFileRoute("/account/saved")({
       { title: "Saved journeys — Worldway Travels Group" },
       { name: "description", content: "Journeys, hotels and fares you bookmarked for later." },
       { property: "og:title", content: "Saved journeys — Worldway Travels Group" },
-      { property: "og:description", content: "Journeys, hotels and fares you bookmarked for later." },
+      {
+        property: "og:description",
+        content: "Journeys, hotels and fares you bookmarked for later.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -21,7 +24,10 @@ export const Route = createFileRoute("/account/saved")({
 
 function Saved() {
   const qc = useQueryClient();
-  const { data = [], isLoading } = useQuery({ queryKey: ["account", "saved"], queryFn: accountApi.saved });
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["account", "saved"],
+    queryFn: accountApi.saved,
+  });
   const remove = useMutation({
     mutationFn: accountApi.removeSaved,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["account", "saved"] }),
@@ -33,7 +39,10 @@ function Saved() {
       {isLoading ? (
         <EmptyState title="Loading…" />
       ) : data.length === 0 ? (
-        <EmptyState title="Nothing saved yet" hint="Bookmark a flight, hotel or journey to keep it here." />
+        <EmptyState
+          title="Nothing saved yet"
+          hint="Bookmark a flight, hotel or journey to keep it here."
+        />
       ) : (
         <Rows>
           {data.map((s) => (

@@ -18,13 +18,20 @@ async function hydrate(session: Session | null) {
   const user = session.user;
   const [{ data: profile }, { data: roleRow }] = await Promise.all([
     supabase.from("profiles").select("full_name, tier, avatar_url").eq("id", user.id).maybeSingle(),
-    supabase.from("user_roles").select("role").eq("user_id", user.id).order("created_at", { ascending: true }).limit(1).maybeSingle(),
+    supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
   ]);
   const role = (roleRow?.role as Role | undefined) ?? "b2c";
   const me: PortalUser = {
     id: user.id,
     email: user.email ?? "",
-    name: profile?.full_name ?? user.user_metadata?.full_name ?? user.email?.split("@")[0] ?? "Member",
+    name:
+      profile?.full_name ?? user.user_metadata?.full_name ?? user.email?.split("@")[0] ?? "Member",
     role,
     provider: providerOf(user),
     createdAt: user.created_at,
@@ -38,15 +45,17 @@ async function hydrate(session: Session | null) {
       .select("id, email, full_name, tier, created_at, user_roles(role)")
       .order("created_at", { ascending: false });
     if (users) {
-      portal._setUsers(users.map((u: any) => ({
-        id: u.id,
-        email: u.email ?? "",
-        name: u.full_name ?? u.email?.split("@")[0] ?? "Member",
-        role: (u.user_roles?.[0]?.role as Role) ?? "b2c",
-        provider: "email",
-        createdAt: u.created_at,
-        tier: (u.tier as PortalUser["tier"]) ?? "traveler",
-      })));
+      portal._setUsers(
+        users.map((u: any) => ({
+          id: u.id,
+          email: u.email ?? "",
+          name: u.full_name ?? u.email?.split("@")[0] ?? "Member",
+          role: (u.user_roles?.[0]?.role as Role) ?? "b2c",
+          provider: "email",
+          createdAt: u.created_at,
+          tier: (u.tier as PortalUser["tier"]) ?? "traveler",
+        })),
+      );
     }
   } else {
     portal._setUsers([me]);
@@ -58,10 +67,17 @@ export function useAuthHydration() {
     // Prime session on mount.
     supabase.auth.getSession().then(({ data }) => hydrate(data.session));
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED" || event === "INITIAL_SESSION") {
+      if (
+        event === "SIGNED_IN" ||
+        event === "SIGNED_OUT" ||
+        event === "USER_UPDATED" ||
+        event === "INITIAL_SESSION"
+      ) {
         hydrate(session);
       }
     });
-    return () => { sub.subscription.unsubscribe(); };
+    return () => {
+      sub.subscription.unsubscribe();
+    };
   }, []);
 }

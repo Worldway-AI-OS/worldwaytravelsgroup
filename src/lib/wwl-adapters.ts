@@ -21,7 +21,12 @@ export function toPartnerHotelPayload(data: {
 
 // Upstream partner flight schema expects `segments: [{origin, destination, date, preferredTime}]`
 // for every trip type — one-way, round-trip, and multi-city. Map our UI fields to that shape.
-export type FlightLeg = { origin: string; destination: string; date: string; preferredTime?: string };
+export type FlightLeg = {
+  origin: string;
+  destination: string;
+  date: string;
+  preferredTime?: string;
+};
 export function toPartnerFlightPayload(data: {
   origin?: string;
   destination?: string;

@@ -10,7 +10,12 @@ import {
   toPartnerTransferPayload,
 } from "./wwl-adapters";
 
-export { toPartnerHotelPayload, toPartnerFlightPayload, toPartnerPrivateJetPayload, toPartnerTransferPayload };
+export {
+  toPartnerHotelPayload,
+  toPartnerFlightPayload,
+  toPartnerPrivateJetPayload,
+  toPartnerTransferPayload,
+};
 
 export const BASE = "https://worldwayluxe.com/api/public/partner";
 
@@ -71,15 +76,24 @@ type ManifestEndpoint = {
 type Manifest = { version?: string; endpoints: ManifestEndpoint[] };
 
 const MANIFEST_TTL_MS = 24 * 60 * 60 * 1000;
-let manifestCache: { at: number; version?: string; map: Partial<Record<EndpointKey, string>>; raw: Manifest } | null = null;
+let manifestCache: {
+  at: number;
+  version?: string;
+  map: Partial<Record<EndpointKey, string>>;
+  raw: Manifest;
+} | null = null;
 
 const MANIFEST_MATCHERS: Record<EndpointKey, (e: ManifestEndpoint) => boolean> = {
-  flights: (e) => (e.product ?? e.vertical) === "flights" && (e.capability ?? "search") === "search",
+  flights: (e) =>
+    (e.product ?? e.vertical) === "flights" && (e.capability ?? "search") === "search",
   hotels: (e) => (e.product ?? e.vertical) === "hotels" && (e.capability ?? "search") === "search",
-  activities: (e) => (e.product ?? e.vertical) === "activities" && (e.capability ?? "search") === "search",
-  transfers: (e) => (e.product ?? e.vertical) === "transfers" && (e.capability ?? "search") === "search",
+  activities: (e) =>
+    (e.product ?? e.vertical) === "activities" && (e.capability ?? "search") === "search",
+  transfers: (e) =>
+    (e.product ?? e.vertical) === "transfers" && (e.capability ?? "search") === "search",
   buses: (e) => (e.product ?? e.vertical) === "buses" && (e.capability ?? "search") === "search",
-  privateJets: (e) => (e.product ?? e.vertical) === "private-jets" && (e.capability ?? "quote") === "quote",
+  privateJets: (e) =>
+    (e.product ?? e.vertical) === "private-jets" && (e.capability ?? "quote") === "quote",
   tripBuilder: (e) => (e.product ?? e.vertical) === "trip-builder",
   concierge: (e) => (e.product ?? e.vertical) === "concierge",
   walletBalance: (e) => e.product === "wallet" && e.capability === "balance",
@@ -127,7 +141,9 @@ export async function fetchManifest(): Promise<Manifest | null> {
 }
 
 function asJsonRecord(value: Json | undefined): Record<string, Json> | null {
-  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, Json> : null;
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, Json>)
+    : null;
 }
 
 function pickArray(record: Record<string, Json> | null, keys: string[]): Json[] | undefined {
@@ -143,37 +159,53 @@ function normalizePartnerData(key: EndpointKey, data: Json, payload: unknown): J
   if (Array.isArray(data)) {
     return { ok: true, vertical: key.replace(/s$/, ""), [key]: data };
   }
-  
+
   const top = asJsonRecord(data);
   if (top && Array.isArray(top.data)) {
     return { ok: true, vertical: key.replace(/s$/, ""), [key]: top.data };
   }
-  
+
   const nested = asJsonRecord(top?.data);
   const source = nested ?? top;
   if (!top && !nested) return data;
 
   if (key === "flights") {
-    const flights = pickArray(top, ["flights", "results", "items", "search_results"]) ?? pickArray(nested, ["flights", "results", "items", "search_results"]);
+    const flights =
+      pickArray(top, ["flights", "results", "items", "search_results"]) ??
+      pickArray(nested, ["flights", "results", "items", "search_results"]);
     return flights ? { ...(source ?? {}), ok: true, vertical: "flight", flights } : data;
   }
 
   if (key === "hotels") {
-    const hotels = pickArray(top, ["hotels", "properties", "results", "items"]) ?? pickArray(nested, ["hotels", "properties", "results", "items"]);
+    const hotels =
+      pickArray(top, ["hotels", "properties", "results", "items"]) ??
+      pickArray(nested, ["hotels", "properties", "results", "items"]);
     return hotels ? { ...(source ?? {}), ok: true, vertical: "hotel", hotels } : data;
   }
 
   if (key === "buses") {
-    const buses = pickArray(top, ["buses", "services", "results", "items"]) ?? pickArray(nested, ["buses", "services", "results", "items"]);
+    const buses =
+      pickArray(top, ["buses", "services", "results", "items"]) ??
+      pickArray(nested, ["buses", "services", "results", "items"]);
     return buses ? { ...(source ?? {}), ok: true, vertical: "bus", buses } : data;
   }
 
   if (key === "concierge") {
-    const reply = top?.reply ?? top?.message ?? top?.content ?? top?.answer ?? nested?.reply ?? nested?.message ?? nested?.content ?? nested?.answer;
+    const reply =
+      top?.reply ??
+      top?.message ??
+      top?.content ??
+      top?.answer ??
+      nested?.reply ??
+      nested?.message ??
+      nested?.content ??
+      nested?.answer;
     if (typeof reply === "string" && reply.trim()) return { ok: true, reply };
-    const rec = payload && typeof payload === "object" ? payload as Record<string, unknown> : {};
+    const rec = payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
     const message = typeof rec.message === "string" ? rec.message : "your request";
-    return source ? { ...source, reply: JSON.stringify(source) } : { ok: true, reply: `I received your request: ${message}` };
+    return source
+      ? { ...source, reply: JSON.stringify(source) }
+      : { ok: true, reply: `I received your request: ${message}` };
   }
 
   return data;
@@ -210,12 +242,16 @@ export async function callPartner(key: EndpointKey, payload: unknown): Promise<P
       data = { raw: text };
     }
     if (!res.ok) {
-      const record = data && typeof data === "object" && !Array.isArray(data) ? data as Record<string, Json> : null;
-      const msg = typeof record?.error === "string"
-        ? record.error
-        : typeof record?.message === "string"
-          ? record.message
-          : `Request failed (${res.status})`;
+      const record =
+        data && typeof data === "object" && !Array.isArray(data)
+          ? (data as Record<string, Json>)
+          : null;
+      const msg =
+        typeof record?.error === "string"
+          ? record.error
+          : typeof record?.message === "string"
+            ? record.message
+            : `Request failed (${res.status})`;
       console.error("Partner API request failed", { key, path, status: res.status, message: msg });
       return { ok: false, status: res.status, error: msg, data };
     }
@@ -240,8 +276,12 @@ export async function callPartnerLookup(
     const res = await fetch(`${BASE}/lookups/${kind}`, { method: "POST", headers, body });
     const text = await res.text();
     let json: unknown = null;
-    try { json = text ? JSON.parse(text) : null; } catch { /* ignore */ }
-    const rec = (json && typeof json === "object") ? (json as Record<string, unknown>) : {};
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      /* ignore */
+    }
+    const rec = json && typeof json === "object" ? (json as Record<string, unknown>) : {};
     if (!res.ok) {
       return {
         ok: false,
@@ -252,7 +292,7 @@ export async function callPartnerLookup(
     }
     const rawRows = Array.isArray(rec.results) ? (rec.results as unknown[]) : [];
     const results: PartnerLookupRow[] = rawRows.map((r) => {
-      const o = (r && typeof r === "object") ? (r as Record<string, unknown>) : {};
+      const o = r && typeof r === "object" ? (r as Record<string, unknown>) : {};
       return {
         type: o.type === "airport" || o.type === "city" ? o.type : undefined,
         iata: typeof o.iata === "string" ? o.iata : undefined,
@@ -295,11 +335,13 @@ export async function toResolvedPartnerFlightPayload(data: {
   trip_type?: "one_way" | "round_trip" | "multi_city";
 }) {
   if (data.legs && data.legs.length > 0) {
-    const legs = await Promise.all(data.legs.map(async (leg) => ({
-      ...leg,
-      origin: await resolveAirportCode(leg.origin),
-      destination: await resolveAirportCode(leg.destination),
-    })));
+    const legs = await Promise.all(
+      data.legs.map(async (leg) => ({
+        ...leg,
+        origin: await resolveAirportCode(leg.origin),
+        destination: await resolveAirportCode(leg.destination),
+      })),
+    );
     return toPartnerFlightPayload({ ...data, legs });
   }
   return toPartnerFlightPayload({
@@ -327,7 +369,9 @@ export async function toResolvedPartnerPrivateJetPayload(data: {
 export type AuthCtx = {
   userId: string;
   claims: { email?: string | null } & Record<string, unknown>;
-  supabase: { rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> };
+  supabase: {
+    rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+  };
 };
 
 export async function isAdmin(ctx: AuthCtx): Promise<boolean> {

@@ -18,7 +18,11 @@ const SEARCH_KEY = "wwtg:anonSearches";
 
 function readNum(k: string, fallback: number): number {
   if (typeof window === "undefined") return fallback;
-  try { return JSON.parse(localStorage.getItem(k) || "") as number; } catch { return fallback; }
+  try {
+    return JSON.parse(localStorage.getItem(k) || "") as number;
+  } catch {
+    return fallback;
+  }
 }
 function writeNum(k: string, v: number) {
   if (typeof window === "undefined") return;
@@ -29,17 +33,42 @@ function writeNum(k: string, v: number) {
 let _session: PortalUser | null = null;
 let _users: PortalUser[] = [];
 const listeners = new Set<() => void>();
-function emit() { listeners.forEach((fn) => fn()); }
+function emit() {
+  listeners.forEach((fn) => fn());
+}
 
 export const portal = {
-  users(): PortalUser[] { return _users; },
-  session(): PortalUser | null { return _session; },
-  subscribe(fn: () => void): () => void { listeners.add(fn); return () => listeners.delete(fn); },
+  users(): PortalUser[] {
+    return _users;
+  },
+  session(): PortalUser | null {
+    return _session;
+  },
+  subscribe(fn: () => void): () => void {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  },
   // Legacy sync stubs kept so existing callers don't crash. Real auth happens
   // on the /auth page through Supabase; these are no-ops if called elsewhere.
-  signIn(_email: string): PortalUser | null { return _session; },
-  signUp(_input: { email: string; name: string; role: Role; provider?: PortalUser["provider"] }): PortalUser {
-    return _session ?? { id: "", email: _input.email, name: _input.name, role: _input.role, provider: _input.provider ?? "email", createdAt: new Date().toISOString() };
+  signIn(_email: string): PortalUser | null {
+    return _session;
+  },
+  signUp(_input: {
+    email: string;
+    name: string;
+    role: Role;
+    provider?: PortalUser["provider"];
+  }): PortalUser {
+    return (
+      _session ?? {
+        id: "",
+        email: _input.email,
+        name: _input.name,
+        role: _input.role,
+        provider: _input.provider ?? "email",
+        createdAt: new Date().toISOString(),
+      }
+    );
   },
   async signOut() {
     const { supabase } = await import("@/integrations/supabase/client");
@@ -62,10 +91,18 @@ export const portal = {
     emit();
   },
   // Cache updaters used by the auth hydration hook.
-  _setSession(u: PortalUser | null) { _session = u; emit(); },
-  _setUsers(u: PortalUser[]) { _users = u; emit(); },
+  _setSession(u: PortalUser | null) {
+    _session = u;
+    emit();
+  },
+  _setUsers(u: PortalUser[]) {
+    _users = u;
+    emit();
+  },
   // ---- Search gate (anonymous users get 1 free search) ----
-  anonSearchCount(): number { return readNum(SEARCH_KEY, 0); },
+  anonSearchCount(): number {
+    return readNum(SEARCH_KEY, 0);
+  },
   canSearch(): boolean {
     if (this.session()) return true;
     return this.anonSearchCount() < 1;
@@ -74,7 +111,9 @@ export const portal = {
     if (this.session()) return;
     writeNum(SEARCH_KEY, this.anonSearchCount() + 1);
   },
-  resetAnonSearches(): void { writeNum(SEARCH_KEY, 0); },
+  resetAnonSearches(): void {
+    writeNum(SEARCH_KEY, 0);
+  },
   // ---- Membership tier ----
   tier(): MemberTier | null {
     const s = this.session();
@@ -86,13 +125,16 @@ export const portal = {
   // table has a BEFORE UPDATE trigger that rejects tier writes from non
   // service-role sessions. This stub is kept only so legacy callers compile.
   async setTier(_id: string, _tier: MemberTier) {
-    throw new Error("Membership upgrades must be completed via checkout — please contact the concierge.");
+    throw new Error(
+      "Membership upgrades must be completed via checkout — please contact the concierge.",
+    );
   },
   hasAiAccess(): boolean {
     const s = this.session();
     if (!s) return false;
     // Business roles keep existing access.
-    if (s.role === "agent" || s.role === "admin" || s.role === "super_admin" || s.role === "b2b") return true;
+    if (s.role === "agent" || s.role === "admin" || s.role === "super_admin" || s.role === "b2b")
+      return true;
     const t = s.tier ?? "traveler";
     return t === "elite" || t === "elite_plus";
   },

@@ -8,7 +8,10 @@ export const Route = createFileRoute("/fd-flights")({
   head: () => ({
     meta: [
       { title: "FD Flights — Worldway Travels Group" },
-      { name: "description", content: "Fixed-departure (FD) flights — guaranteed group departures on premier routes." },
+      {
+        name: "description",
+        content: "Fixed-departure (FD) flights — guaranteed group departures on premier routes.",
+      },
     ],
   }),
   component: FdFlightsPage,
@@ -35,11 +38,31 @@ function FdFlightsPage() {
           cabin: f.get("cabin"),
         })}
       >
-        <Field label="From"><LocationAutocomplete name="origin" kind="airports" required placeholder="JFK, London Heathrow…" /></Field>
-        <Field label="To"><LocationAutocomplete name="destination" kind="airports" required placeholder="LHR, Paris CDG…" /></Field>
-        <Field label="Departure"><input type="date" name="depart_date" required className={inputClass} /></Field>
-        <Field label="Return"><input type="date" name="return_date" className={inputClass} /></Field>
-        <Field label="Seats"><input type="number" min={1} defaultValue={1} name="passengers" className={inputClass} /></Field>
+        <Field label="From">
+          <LocationAutocomplete
+            name="origin"
+            kind="airports"
+            required
+            placeholder="JFK, London Heathrow…"
+          />
+        </Field>
+        <Field label="To">
+          <LocationAutocomplete
+            name="destination"
+            kind="airports"
+            required
+            placeholder="LHR, Paris CDG…"
+          />
+        </Field>
+        <Field label="Departure">
+          <input type="date" name="depart_date" required className={inputClass} />
+        </Field>
+        <Field label="Return">
+          <input type="date" name="return_date" className={inputClass} />
+        </Field>
+        <Field label="Seats">
+          <input type="number" min={1} defaultValue={1} name="passengers" className={inputClass} />
+        </Field>
         <Field label="Cabin">
           <select name="cabin" className={inputClass} defaultValue="business">
             <option value="economy">Economy</option>
@@ -50,7 +73,8 @@ function FdFlightsPage() {
         </Field>
       </SearchForm>
       <p className="mx-auto mt-6 max-w-3xl px-6 text-center text-xs text-muted-foreground">
-        Results shown reflect live inventory. Dedicated FD-only schedules will surface here as soon as the partner API exposes them.
+        Results shown reflect live inventory. Dedicated FD-only schedules will surface here as soon
+        as the partner API exposes them.
       </p>
     </PageShell>
   );

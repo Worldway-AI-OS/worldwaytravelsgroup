@@ -5,19 +5,29 @@ export const Route = createFileRoute("/products")({
   head: () => ({
     meta: [
       { title: "All Products — Worldway Travels Group" },
-      { name: "description", content: "Every Worldway product: flights, hotels, activities, transfers, buses, private jets, trip planning, concierge, cruises, rail, car rental, villas, yachts, visa, and insurance." },
+      {
+        name: "description",
+        content:
+          "Every Worldway product: flights, hotels, activities, transfers, buses, private jets, trip planning, concierge, cruises, rail, car rental, villas, yachts, visa, and insurance.",
+      },
       { property: "og:title", content: "All Products — Worldway Travels Group" },
-      { property: "og:description", content: "The full Worldway product catalogue — live and upcoming." },
+      {
+        property: "og:description",
+        content: "The full Worldway product catalogue — live and upcoming.",
+      },
     ],
   }),
   component: ProductsPage,
 });
 
 function ProductsPage() {
-  const grouped = PRODUCT_REGISTRY.reduce<Record<string, typeof PRODUCT_REGISTRY[number][]>>((acc, p) => {
-    (acc[p.category] ||= []).push(p);
-    return acc;
-  }, {});
+  const grouped = PRODUCT_REGISTRY.reduce<Record<string, (typeof PRODUCT_REGISTRY)[number][]>>(
+    (acc, p) => {
+      (acc[p.category] ||= []).push(p);
+      return acc;
+    },
+    {},
+  );
   const live = PRODUCT_REGISTRY.filter((p) => p.status === "live").length;
   const dormant = PRODUCT_REGISTRY.filter((p) => p.status === "dormant").length;
 
@@ -27,7 +37,8 @@ function ProductsPage() {
         <div className="text-[0.65rem] uppercase tracking-[0.3em] text-primary">Catalogue</div>
         <h1 className="mt-2 font-serif text-4xl text-primary">All Products</h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          {PRODUCT_REGISTRY.length} products · {live} live · {dormant} awaiting partner API confirmation
+          {PRODUCT_REGISTRY.length} products · {live} live · {dormant} awaiting partner API
+          confirmation
         </p>
       </div>
       <div className="space-y-10">
@@ -42,7 +53,9 @@ function ProductsPage() {
                       <span className="font-serif text-lg text-primary">{p.label}</span>
                       <span
                         className={`rounded-full border px-2 py-0.5 text-[0.55rem] uppercase tracking-[0.25em] ${
-                          p.status === "live" ? "border-primary/40 text-primary" : "border-border/60 text-muted-foreground"
+                          p.status === "live"
+                            ? "border-primary/40 text-primary"
+                            : "border-border/60 text-muted-foreground"
                         }`}
                       >
                         {p.status === "live" ? "Live" : "Coming soon"}

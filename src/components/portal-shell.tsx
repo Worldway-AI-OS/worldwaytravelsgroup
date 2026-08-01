@@ -71,9 +71,13 @@ export function PortalShell({
                   <Sparkles className="h-3.5 w-3.5" /> {hero.kicker}
                 </div>
               )}
-              <h1 className="mt-3 font-serif text-4xl leading-tight text-primary md:text-5xl">{hero.title}</h1>
+              <h1 className="mt-3 font-serif text-4xl leading-tight text-primary md:text-5xl">
+                {hero.title}
+              </h1>
               {hero.subtitle && (
-                <p className="mt-3 max-w-xl text-sm text-muted-foreground md:text-base">{hero.subtitle}</p>
+                <p className="mt-3 max-w-xl text-sm text-muted-foreground md:text-base">
+                  {hero.subtitle}
+                </p>
               )}
             </div>
             {hero.actions && <div className="flex flex-wrap gap-3">{hero.actions}</div>}
@@ -155,7 +159,9 @@ export function PortalCard({
 export function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-2xl border border-border/60 bg-card/70 p-5">
-      <div className="text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">{label}</div>
+      <div className="text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
+        {label}
+      </div>
       <div className="mt-2 font-serif text-3xl text-primary">{value}</div>
       {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
     </div>

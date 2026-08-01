@@ -13,7 +13,9 @@ export function ContentHero({
     <section className="border-b border-border/60 bg-gradient-to-b from-primary/5 to-background">
       <div className="mx-auto max-w-5xl px-6 py-20 md:py-28">
         <div className="text-[11px] uppercase tracking-[0.4em] text-primary">{eyebrow}</div>
-        <h1 className="mt-4 font-serif text-4xl leading-tight text-foreground md:text-5xl">{title}</h1>
+        <h1 className="mt-4 font-serif text-4xl leading-tight text-foreground md:text-5xl">
+          {title}
+        </h1>
         {subtitle ? (
           <p className="mt-4 max-w-2xl text-base text-muted-foreground">{subtitle}</p>
         ) : null}

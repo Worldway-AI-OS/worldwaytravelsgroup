@@ -5,12 +5,7 @@
 // the future (e.g. Jettly, Avinode, etc.) is a matter of adding a new
 // provider file and flipping `activeProvider`. No UI changes required.
 
-import {
-  AIRCRAFT,
-  EMPTY_LEGS,
-  type Aircraft,
-  type EmptyLeg,
-} from "./empty-legs-data";
+import { AIRCRAFT, EMPTY_LEGS, type Aircraft, type EmptyLeg } from "./empty-legs-data";
 
 export type EmptyLegSearch = {
   from?: string;
@@ -40,14 +35,17 @@ export interface AviationProvider {
 
 function matches(leg: EmptyLeg, s: EmptyLegSearch): boolean {
   const ac = AIRCRAFT.find((a) => a.slug === leg.aircraftSlug);
-  if (s.from && !`${leg.fromCity} ${leg.fromIata}`.toLowerCase().includes(s.from.toLowerCase())) return false;
-  if (s.to && !`${leg.toCity} ${leg.toIata}`.toLowerCase().includes(s.to.toLowerCase())) return false;
+  if (s.from && !`${leg.fromCity} ${leg.fromIata}`.toLowerCase().includes(s.from.toLowerCase()))
+    return false;
+  if (s.to && !`${leg.toCity} ${leg.toIata}`.toLowerCase().includes(s.to.toLowerCase()))
+    return false;
   if (s.region && s.region !== "All Regions" && leg.region !== s.region) return false;
   if (s.category && s.category !== "All Aircraft" && ac?.category !== s.category) return false;
   if (s.passengers && s.passengers > leg.seats) return false;
   if (s.date) {
     const d = s.date;
-    if (d < leg.departWindowStart.slice(0, 10) || d > leg.departWindowEnd.slice(0, 10)) return false;
+    if (d < leg.departWindowStart.slice(0, 10) || d > leg.departWindowEnd.slice(0, 10))
+      return false;
   }
   if (!s.includeSold && (leg.status === "Sold" || leg.status === "Expired")) return false;
   return true;

@@ -7,9 +7,17 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About Worldway Travels Group — Luxury Travel Company" },
-      { name: "description", content: "Worldway Travels Group is a global luxury travel company delivering flights, hotels, private aviation, transfers and bespoke journeys with 24/7 concierge care." },
+      {
+        name: "description",
+        content:
+          "Worldway Travels Group is a global luxury travel company delivering flights, hotels, private aviation, transfers and bespoke journeys with 24/7 concierge care.",
+      },
       { property: "og:title", content: "About Worldway Travels Group" },
-      { property: "og:description", content: "A global luxury travel company delivering flights, hotels, private aviation and bespoke journeys with 24/7 concierge care." },
+      {
+        property: "og:description",
+        content:
+          "A global luxury travel company delivering flights, hotels, private aviation and bespoke journeys with 24/7 concierge care.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -37,7 +45,9 @@ function AboutPage() {
           <div key={s.label} className="rounded-xl border border-border/60 bg-card/60 p-5">
             <div className="text-primary">{s.icon}</div>
             <div className="mt-3 font-serif text-2xl text-foreground">{s.value}</div>
-            <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{s.label}</div>
+            <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              {s.label}
+            </div>
           </div>
         ))}
       </div>
@@ -46,8 +56,8 @@ function AboutPage() {
           <p>
             Worldway Travels Group is a full-service travel company operating across leisure,
             corporate and private aviation. We aggregate live supplier inventory — scheduled and
-            fixed-departure flights, hotels and residences, ground transfers, coaches, activities and
-            private charter — into a single booking and servicing platform.
+            fixed-departure flights, hotels and residences, ground transfers, coaches, activities
+            and private charter — into a single booking and servicing platform.
           </p>
         </Clause>
         <Clause heading="How we work">
@@ -64,17 +74,27 @@ function AboutPage() {
         <Clause heading="Who we serve">
           <p>
             Individual travellers and members, corporate travel programmes through our{" "}
-            <Link to="/b2b" className="text-primary underline-offset-4 hover:underline">corporate portal</Link>,
-            and accredited travel agents through our{" "}
-            <Link to="/agent" className="text-primary underline-offset-4 hover:underline">agent programme</Link>.
+            <Link to="/b2b" className="text-primary underline-offset-4 hover:underline">
+              corporate portal
+            </Link>
+            , and accredited travel agents through our{" "}
+            <Link to="/agent" className="text-primary underline-offset-4 hover:underline">
+              agent programme
+            </Link>
+            .
           </p>
         </Clause>
         <Clause heading="Talk to us">
           <p>
             Reach the concierge desk any time via{" "}
-            <Link to="/contact" className="text-primary underline-offset-4 hover:underline">our contact desk</Link>{" "}
+            <Link to="/contact" className="text-primary underline-offset-4 hover:underline">
+              our contact desk
+            </Link>{" "}
             or read our{" "}
-            <Link to="/trust" className="text-primary underline-offset-4 hover:underline">trust and safety commitments</Link>.
+            <Link to="/trust" className="text-primary underline-offset-4 hover:underline">
+              trust and safety commitments
+            </Link>
+            .
           </p>
         </Clause>
       </ContentBody>

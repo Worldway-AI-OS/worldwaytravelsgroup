@@ -81,7 +81,10 @@ export function LocationAutocomplete({
         if (!cancelled) setLoading(false);
       }
     }, 250);
-    return () => { cancelled = true; clearTimeout(t); };
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [value, kind, lookup]);
 
   useEffect(() => {
@@ -116,7 +119,9 @@ export function LocationAutocomplete({
   return (
     <div ref={wrapRef} className="relative">
       {label ? (
-        <span className="mb-1.5 block text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{label}</span>
+        <span className="mb-1.5 block text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+          {label}
+        </span>
       ) : null}
       <input
         ref={inputRef}
@@ -131,14 +136,24 @@ export function LocationAutocomplete({
           onChange?.(next);
           setOpen(true);
         }}
-        onFocus={() => { if (rows.length) setOpen(true); }}
-        onBlur={() => { window.setTimeout(() => setOpen(false), 120); }}
+        onFocus={() => {
+          if (rows.length) setOpen(true);
+        }}
+        onBlur={() => {
+          window.setTimeout(() => setOpen(false), 120);
+        }}
         onKeyDown={(e) => {
           if (!open || !rows.length) return;
-          if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(rows.length - 1, i + 1)); }
-          else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(0, i - 1)); }
-          else if (e.key === "Enter" && active >= 0) { e.preventDefault(); pick(rows[active]); }
-          else if (e.key === "Escape") setOpen(false);
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setActive((i) => Math.min(rows.length - 1, i + 1));
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setActive((i) => Math.max(0, i - 1));
+          } else if (e.key === "Enter" && active >= 0) {
+            e.preventDefault();
+            pick(rows[active]);
+          } else if (e.key === "Escape") setOpen(false);
         }}
         role="combobox"
         aria-expanded={open}
@@ -162,13 +177,18 @@ export function LocationAutocomplete({
                 key={`${r.iata ?? ""}-${r.city ?? ""}-${i}`}
                 role="option"
                 aria-selected={i === active}
-                onMouseDown={(e) => { e.preventDefault(); pick(r); }}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  pick(r);
+                }}
                 onMouseEnter={() => setActive(i)}
                 className={`cursor-pointer px-3 py-2 text-sm ${i === active ? "bg-primary/15 text-foreground" : "text-foreground/90 hover:bg-primary/10"}`}
               >
                 <div className="truncate">{formatRow(r, kind)}</div>
                 {r.type ? (
-                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{r.type}</div>
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                    {r.type}
+                  </div>
                 ) : null}
               </li>
             ))

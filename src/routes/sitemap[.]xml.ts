@@ -6,10 +6,32 @@ import { collectionItems, collectionsMeta } from "@/lib/collections";
 const ORIGIN = "https://worldwaytravelsgroup.com";
 
 const STATIC_PATHS = [
-  "/", "/about", "/contact", "/help", "/trust", "/privacy", "/terms", "/cookies",
-  "/search", "/concierge", "/journeys", "/destinations", "/executive", "/membership",
-  "/flights", "/hotels", "/private-jets", "/activities", "/buses", "/fd-flights",
-  "/pre-purchased-flights", "/aircraft", "/products", "/b2b", "/b2c", "/agent",
+  "/",
+  "/about",
+  "/contact",
+  "/help",
+  "/trust",
+  "/privacy",
+  "/terms",
+  "/cookies",
+  "/search",
+  "/concierge",
+  "/journeys",
+  "/destinations",
+  "/executive",
+  "/membership",
+  "/flights",
+  "/hotels",
+  "/private-jets",
+  "/activities",
+  "/buses",
+  "/fd-flights",
+  "/pre-purchased-flights",
+  "/aircraft",
+  "/products",
+  "/b2b",
+  "/b2c",
+  "/agent",
 ];
 
 function urls(): { loc: string; priority: string }[] {
@@ -25,7 +47,10 @@ function urls(): { loc: string; priority: string }[] {
     for (const country of region.countries) {
       out.push({ loc: `${ORIGIN}/destinations/${region.slug}/${country.slug}`, priority: "0.6" });
       for (const d of country.destinations) {
-        out.push({ loc: `${ORIGIN}/destinations/${region.slug}/${country.slug}/${d.slug}`, priority: "0.6" });
+        out.push({
+          loc: `${ORIGIN}/destinations/${region.slug}/${country.slug}/${d.slug}`,
+          priority: "0.6",
+        });
       }
     }
   }
@@ -43,11 +68,17 @@ export const Route = createFileRoute("/sitemap.xml")({
           `<?xml version="1.0" encoding="UTF-8"?>\n` +
           `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
           urls()
-            .map((u) => `  <url><loc>${u.loc}</loc><lastmod>${today}</lastmod><priority>${u.priority}</priority></url>`)
+            .map(
+              (u) =>
+                `  <url><loc>${u.loc}</loc><lastmod>${today}</lastmod><priority>${u.priority}</priority></url>`,
+            )
             .join("\n") +
           `\n</urlset>\n`;
         return new Response(body, {
-          headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" },
+          headers: {
+            "content-type": "application/xml; charset=utf-8",
+            "cache-control": "public, max-age=3600",
+          },
         });
       },
     },

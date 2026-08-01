@@ -9,7 +9,11 @@ export const Route = createFileRoute("/b2b")({
   head: () => ({
     meta: [
       { title: "Corporate Portal — Worldway Travels Group" },
-      { name: "description", content: "Corporate travel management — teams, policies, wallet, reporting, and dedicated account manager." },
+      {
+        name: "description",
+        content:
+          "Corporate travel management — teams, policies, wallet, reporting, and dedicated account manager.",
+      },
     ],
   }),
   component: B2BLayout,
@@ -29,10 +33,19 @@ function B2BLayout() {
   const verified = useVerifiedRole(["b2b", "admin", "super_admin"]);
   useEffect(() => {
     if (verified === "checking") return;
-    if (verified === "denied") { nav({ to: "/auth" }); return; }
+    if (verified === "denied") {
+      nav({ to: "/auth" });
+      return;
+    }
     const s = portal.session();
-    if (!s) { nav({ to: "/auth" }); return; }
-    if (s.role !== "b2b" && s.role !== "admin" && s.role !== "super_admin") { nav({ to: "/b2c" }); return; }
+    if (!s) {
+      nav({ to: "/auth" });
+      return;
+    }
+    if (s.role !== "b2b" && s.role !== "admin" && s.role !== "super_admin") {
+      nav({ to: "/b2c" });
+      return;
+    }
     setMe(s);
   }, [nav, verified]);
   if (verified !== "allowed" || !me) return null;

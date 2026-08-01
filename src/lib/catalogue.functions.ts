@@ -35,7 +35,9 @@ export const listCatalogueProducts = createServerFn({ method: "POST" })
   });
 
 export const getCatalogueProduct = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ kind: z.string().max(40), slug: z.string().max(120) }).parse(d))
+  .inputValidator((d: unknown) =>
+    z.object({ kind: z.string().max(40), slug: z.string().max(120) }).parse(d),
+  )
   .handler(async ({ data }) => {
     const { getCatalogueProductBySlug, relatedProducts } = await import("./catalogue-engine");
     const product = getCatalogueProductBySlug(data.kind as never, data.slug);
@@ -44,9 +46,14 @@ export const getCatalogueProduct = createServerFn({ method: "POST" })
   });
 
 export const searchCatalogue = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ q: z.string().max(120), limit: z.number().int().min(1).max(48).optional() }).parse(d))
+  .inputValidator((d: unknown) =>
+    z
+      .object({ q: z.string().max(120), limit: z.number().int().min(1).max(48).optional() })
+      .parse(d),
+  )
   .handler(async ({ data }) => {
-    const { globalSearch, searchSuggestions, POPULAR_SEARCHES } = await import("./catalogue-engine");
+    const { globalSearch, searchSuggestions, POPULAR_SEARCHES } =
+      await import("./catalogue-engine");
     return {
       ...globalSearch(data.q, data.limit ?? 24),
       suggestions: searchSuggestions(data.q),

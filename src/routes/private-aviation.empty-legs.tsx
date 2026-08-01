@@ -17,10 +17,22 @@ export const Route = createFileRoute("/private-aviation/empty-legs")({
   head: () => ({
     meta: [
       { title: "Empty Legs Marketplace — Worldway Private Aviation" },
-      { name: "description", content: "Discover indicative empty-leg opportunities across Europe, the Americas, the Middle East and Asia. Verified and quoted by the Worldway Private Aviation Concierge." },
+      {
+        name: "description",
+        content:
+          "Discover indicative empty-leg opportunities across Europe, the Americas, the Middle East and Asia. Verified and quoted by the Worldway Private Aviation Concierge.",
+      },
       { property: "og:title", content: "Empty Legs Marketplace — Worldway Private Aviation" },
-      { property: "og:description", content: "Curated empty-leg opportunities on Gulfstream, Bombardier, Dassault, Embraer, Cessna and more." },
-      { property: "og:image", content: "https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=1600&q=80" },
+      {
+        property: "og:description",
+        content:
+          "Curated empty-leg opportunities on Gulfstream, Bombardier, Dassault, Embraer, Cessna and more.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=1600&q=80",
+      },
     ],
   }),
   component: EmptyLegsPage,
@@ -55,13 +67,16 @@ function EmptyLegsPage() {
       setAllLegs(legs);
       setFeaturedAircraft(ac.slice(0, 4));
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const results = useMemo(() => {
     return allLegs.filter((l) => {
       const ac = getAircraft(l.aircraftSlug);
-      if (from && !`${l.fromCity} ${l.fromIata}`.toLowerCase().includes(from.toLowerCase())) return false;
+      if (from && !`${l.fromCity} ${l.fromIata}`.toLowerCase().includes(from.toLowerCase()))
+        return false;
       if (to && !`${l.toCity} ${l.toIata}`.toLowerCase().includes(to.toLowerCase())) return false;
       if (region !== "All Regions" && l.region !== region) return false;
       if (category !== "All Aircraft" && ac?.category !== category) return false;
@@ -95,42 +110,90 @@ function EmptyLegsPage() {
       {/* Search */}
       <section className="mx-auto -mt-16 max-w-6xl px-6">
         <div className="rounded-2xl border border-border/60 bg-card/80 p-6 shadow-2xl backdrop-blur-xl md:p-8">
-          <div className="mb-4 text-xs uppercase tracking-[0.3em] text-primary">Search the Fleet</div>
+          <div className="mb-4 text-xs uppercase tracking-[0.3em] text-primary">
+            Search the Fleet
+          </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Field label="From (city or airport)">
-              <input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="London, LTN…" className={fieldClass} />
+              <input
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+                placeholder="London, LTN…"
+                className={fieldClass}
+              />
             </Field>
             <Field label="To (city or airport)">
-              <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="Nice, NCE…" className={fieldClass} />
+              <input
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+                placeholder="Nice, NCE…"
+                className={fieldClass}
+              />
             </Field>
             <Field label="Date">
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={fieldClass} />
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className={fieldClass}
+              />
             </Field>
             <Field label="Passengers">
-              <input type="number" min={1} max={25} value={pax} onChange={(e) => setPax(Number(e.target.value) || 1)} className={fieldClass} />
+              <input
+                type="number"
+                min={1}
+                max={25}
+                value={pax}
+                onChange={(e) => setPax(Number(e.target.value) || 1)}
+                className={fieldClass}
+              />
             </Field>
             <Field label="Region">
-              <select value={region} onChange={(e) => setRegion(e.target.value as typeof region)} className={fieldClass}>
+              <select
+                value={region}
+                onChange={(e) => setRegion(e.target.value as typeof region)}
+                className={fieldClass}
+              >
                 {REGIONS.map((r) => (
-                  <option key={r} value={r}>{r}</option>
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
                 ))}
               </select>
             </Field>
             <Field label="Aircraft Category">
-              <select value={category} onChange={(e) => setCategory(e.target.value as typeof category)} className={fieldClass}>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as typeof category)}
+                className={fieldClass}
+              >
                 {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
                 ))}
               </select>
             </Field>
             <label className="flex items-end gap-2 pb-1 text-xs text-muted-foreground">
-              <input type="checkbox" checked={statusOnly} onChange={(e) => setStatusOnly(e.target.checked)} className="h-4 w-4" />
+              <input
+                type="checkbox"
+                checked={statusOnly}
+                onChange={(e) => setStatusOnly(e.target.checked)}
+                className="h-4 w-4"
+              />
               Hide sold / expired
             </label>
             <div className="flex items-end justify-end">
               <button
                 type="button"
-                onClick={() => { setFrom(""); setTo(""); setDate(""); setRegion("All Regions"); setCategory("All Aircraft"); setPax(1); }}
+                onClick={() => {
+                  setFrom("");
+                  setTo("");
+                  setDate("");
+                  setRegion("All Regions");
+                  setCategory("All Aircraft");
+                  setPax(1);
+                }}
                 className="rounded-full border border-border px-5 py-2.5 text-xs uppercase tracking-[0.3em] text-muted-foreground transition-colors hover:text-primary"
               >
                 Reset
@@ -138,7 +201,8 @@ function EmptyLegsPage() {
             </div>
           </div>
           <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-            Availability is indicative only and subject to confirmation by our Private Aviation Team.
+            Availability is indicative only and subject to confirmation by our Private Aviation
+            Team.
           </p>
         </div>
       </section>
@@ -149,15 +213,19 @@ function EmptyLegsPage() {
           <span className="mr-2 inline-block rounded-full bg-primary px-2 py-0.5 text-[10px] uppercase tracking-[0.25em] text-primary-foreground">
             Indicative
           </span>
-          Availability shown is <strong>indicative only</strong> and subject to confirmation by our Private Aviation Team.
-          Empty Leg flights may change or become unavailable without notice. Final pricing and availability are confirmed at
-          the time of booking. Source: {activeProvider.label}.
+          Availability shown is <strong>indicative only</strong> and subject to confirmation by our
+          Private Aviation Team. Empty Leg flights may change or become unavailable without notice.
+          Final pricing and availability are confirmed at the time of booking. Source:{" "}
+          {activeProvider.label}.
         </div>
         <div className="mb-6 flex items-baseline justify-between">
           <h2 className="font-serif text-3xl">
             {results.length} opportunit{results.length === 1 ? "y" : "ies"}
           </h2>
-          <Link to="/aircraft" className="text-xs uppercase tracking-[0.3em] text-primary hover:underline">
+          <Link
+            to="/aircraft"
+            className="text-xs uppercase tracking-[0.3em] text-primary hover:underline"
+          >
             Browse Aircraft Catalogue →
           </Link>
         </div>
@@ -178,7 +246,9 @@ function EmptyLegsPage() {
       {/* Workflow */}
       <section className="mx-auto mt-24 max-w-6xl px-6">
         <div className="rounded-2xl border border-border/60 bg-card/60 p-8">
-          <div className="text-xs uppercase tracking-[0.3em] text-primary">The Worldway Workflow</div>
+          <div className="text-xs uppercase tracking-[0.3em] text-primary">
+            The Worldway Workflow
+          </div>
           <h3 className="mt-3 font-serif text-3xl">From request to wheels-up.</h3>
           <ol className="mt-6 grid gap-4 text-sm text-muted-foreground md:grid-cols-3 lg:grid-cols-6">
             {[
@@ -190,7 +260,9 @@ function EmptyLegsPage() {
               "Secure Payment",
             ].map((step, i) => (
               <li key={step} className="rounded-lg border border-border/50 bg-background/40 p-4">
-                <div className="text-[10px] uppercase tracking-[0.3em] text-primary">Step {i + 1}</div>
+                <div className="text-[10px] uppercase tracking-[0.3em] text-primary">
+                  Step {i + 1}
+                </div>
                 <div className="mt-1 text-foreground">{step}</div>
               </li>
             ))}
@@ -202,13 +274,19 @@ function EmptyLegsPage() {
       <section className="mx-auto mt-24 max-w-7xl px-6 pb-24">
         <div className="mb-6 flex items-baseline justify-between">
           <h3 className="font-serif text-3xl">Featured aircraft</h3>
-          <Link to="/aircraft" className="text-xs uppercase tracking-[0.3em] text-primary hover:underline">
+          <Link
+            to="/aircraft"
+            className="text-xs uppercase tracking-[0.3em] text-primary hover:underline"
+          >
             View all →
           </Link>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {featuredAircraft.map((a) => (
-            <div key={a.slug} className="group overflow-hidden rounded-2xl border border-border/60 bg-card/60">
+            <div
+              key={a.slug}
+              className="group overflow-hidden rounded-2xl border border-border/60 bg-card/60"
+            >
               <div className="aspect-[4/3] overflow-hidden">
                 <img
                   src={a.image}
@@ -222,25 +300,45 @@ function EmptyLegsPage() {
                 />
               </div>
               <div className="p-4">
-                <div className="text-[10px] uppercase tracking-[0.3em] text-primary">{a.category}</div>
+                <div className="text-[10px] uppercase tracking-[0.3em] text-primary">
+                  {a.category}
+                </div>
                 <div className="mt-1 font-serif text-lg">{a.name}</div>
-                <div className="mt-1 text-xs text-muted-foreground">{a.seats} seats · {a.rangeNm.toLocaleString()} nm · Mach {(a.cruiseKt / 660).toFixed(2)}</div>
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {a.seats} seats · {a.rangeNm.toLocaleString()} nm · Mach{" "}
+                  {(a.cruiseKt / 660).toFixed(2)}
+                </div>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      <EmptyLegInquiry leg={selected} open={dialogOpen} intent={intent} onOpenChange={setDialogOpen} />
+      <EmptyLegInquiry
+        leg={selected}
+        open={dialogOpen}
+        intent={intent}
+        onOpenChange={setDialogOpen}
+      />
     </PageShell>
   );
 }
 
-function LegCard({ leg, onInquire }: { leg: EmptyLeg; onInquire: (l: EmptyLeg, i: Intent) => void }) {
+function LegCard({
+  leg,
+  onInquire,
+}: {
+  leg: EmptyLeg;
+  onInquire: (l: EmptyLeg, i: Intent) => void;
+}) {
   const ac = getAircraft(leg.aircraftSlug);
   const start = new Date(leg.departWindowStart);
   const end = new Date(leg.departWindowEnd);
-  const dateLabel = start.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+  const dateLabel = start.toLocaleDateString(undefined, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
   const windowLabel = `${start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} – ${end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
   const disabled = leg.status === "Sold" || leg.status === "Expired";
 
@@ -344,7 +442,9 @@ function StatusPill({ status }: { status: EmptyLegStatus }) {
     Expired: "bg-muted text-muted-foreground border-border",
   };
   return (
-    <span className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.25em] ${tone[status]}`}>
+    <span
+      className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.25em] ${tone[status]}`}
+    >
       {status}
     </span>
   );
@@ -353,7 +453,9 @@ function StatusPill({ status }: { status: EmptyLegStatus }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{label}</span>
+      <span className="mb-1.5 block text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        {label}
+      </span>
       {children}
     </label>
   );

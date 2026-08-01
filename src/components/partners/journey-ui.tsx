@@ -5,10 +5,13 @@ import { formatJourneyPrice, nextDeparture, type Journey } from "@/lib/journeys"
 
 export function DemoNotice({ className = "" }: { className?: string }) {
   return (
-    <p className={`rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-muted-foreground ${className}`}>
-      <span className="font-medium text-foreground">Demonstration content.</span> Itineraries, pricing and departures shown are
-      internal sample records used while official partner feeds are being authorised. Availability and final pricing are
-      confirmed by a Worldway specialist before any booking.
+    <p
+      className={`rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-muted-foreground ${className}`}
+    >
+      <span className="font-medium text-foreground">Demonstration content.</span> Itineraries,
+      pricing and departures shown are internal sample records used while official partner feeds are
+      being authorised. Availability and final pricing are confirmed by a Worldway specialist before
+      any booking.
     </p>
   );
 }
@@ -27,7 +30,9 @@ export function JourneyCard({ journey }: { journey: Journey }) {
           />
           <div className="absolute left-3 top-3 flex gap-2">
             <Badge className="bg-background/90 text-foreground">{journey.partnerName}</Badge>
-            {journey.dataSource === "demonstration" ? <Badge variant="secondary">Sample</Badge> : null}
+            {journey.dataSource === "demonstration" ? (
+              <Badge variant="secondary">Sample</Badge>
+            ) : null}
           </div>
         </div>
         <div className="space-y-2 p-4">

@@ -72,7 +72,9 @@ function TripBuilderPage() {
         fn={buildTrip}
         buildPayload={(f) => {
           const interests = String(f.get("destinations") || "")
-            .split(",").map((s) => s.trim()).filter(Boolean);
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
           const budgetNum = Number(f.get("budget"));
           const style = String(f.get("style") || "");
           const originStr = String(f.get("origin") || "");
@@ -81,7 +83,9 @@ function TripBuilderPage() {
             originStr ? `Origin: ${originStr}` : "",
             style ? `Style: ${style}` : "",
             notesRaw,
-          ].filter(Boolean).join(" | ");
+          ]
+            .filter(Boolean)
+            .join(" | ");
           return {
             destination: interests[0] ?? "",
             start_date: f.get("start_date"),
@@ -93,11 +97,31 @@ function TripBuilderPage() {
           };
         }}
       >
-        <Field label="Starting City"><LocationAutocomplete name="origin" kind="locations" required placeholder="New York, Paris…" /></Field>
-        <Field label="Destinations (comma separated)"><input name="destinations" required placeholder="Paris, Amalfi, Marrakech" className={inputClass} /></Field>
-        <Field label="Start"><input type="date" name="start_date" required className={inputClass} /></Field>
-        <Field label="End"><input type="date" name="end_date" required className={inputClass} /></Field>
-        <Field label="Travelers"><input type="number" min={1} defaultValue={2} name="travelers" className={inputClass} /></Field>
+        <Field label="Starting City">
+          <LocationAutocomplete
+            name="origin"
+            kind="locations"
+            required
+            placeholder="New York, Paris…"
+          />
+        </Field>
+        <Field label="Destinations (comma separated)">
+          <input
+            name="destinations"
+            required
+            placeholder="Paris, Amalfi, Marrakech"
+            className={inputClass}
+          />
+        </Field>
+        <Field label="Start">
+          <input type="date" name="start_date" required className={inputClass} />
+        </Field>
+        <Field label="End">
+          <input type="date" name="end_date" required className={inputClass} />
+        </Field>
+        <Field label="Travelers">
+          <input type="number" min={1} defaultValue={2} name="travelers" className={inputClass} />
+        </Field>
         <Field label="Style">
           <select name="style" className={inputClass} defaultValue="luxury">
             <option value="luxury">Luxury</option>
@@ -106,8 +130,12 @@ function TripBuilderPage() {
             <option value="wellness">Wellness</option>
           </select>
         </Field>
-        <Field label="Budget (USD)"><input name="budget" placeholder="50000" className={inputClass} /></Field>
-        <Field label="Notes"><input name="notes" placeholder="Anniversary trip…" className={inputClass} /></Field>
+        <Field label="Budget (USD)">
+          <input name="budget" placeholder="50000" className={inputClass} />
+        </Field>
+        <Field label="Notes">
+          <input name="notes" placeholder="Anniversary trip…" className={inputClass} />
+        </Field>
       </SearchForm>
     </PageShell>
   );
