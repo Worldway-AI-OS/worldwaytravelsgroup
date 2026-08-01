@@ -170,9 +170,11 @@ export function extractRecords(doc: unknown, recordPath: string): Record<string,
     }
     for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
       if (key === wanted) {
-        if (Array.isArray(value))
+        if (Array.isArray(value)) {
           for (const v of value) if (v && typeof v === "object") found.push(v as never);
-          else if (value && typeof value === "object") found.push(value as never);
+        } else if (value && typeof value === "object") {
+          found.push(value as never);
+        }
       }
       walk(value);
     }
