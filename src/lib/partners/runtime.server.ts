@@ -7,6 +7,7 @@ import { PARTNER_CONNECTORS, getConnector } from "./registry";
 import { ALL_DEMO_JOURNEYS as DEMO_JOURNEYS } from "./demo-journeys-verticals";
 import type {
   Journey,
+  JourneyWaypoint,
   PartnerConnectorConfig,
   PartnerHealth,
   PartnerLogEntry,
@@ -428,9 +429,7 @@ export function normaliseJourney(
             lat: num(w.lat ?? w.latitude, NaN),
             lng: num(w.lng ?? w.lon ?? w.longitude, NaN),
             day: typeof w.day === "number" ? w.day : undefined,
-            kind: (str(w.kind) || undefined) as Journey["waypoints"] extends undefined
-              ? never
-              : NonNullable<Journey["waypoints"]>[number]["kind"],
+            kind: (str(w.kind) || undefined) as JourneyWaypoint["kind"],
           }))
           .filter((w) => w.name && Number.isFinite(w.lat) && Number.isFinite(w.lng))
       : undefined,
