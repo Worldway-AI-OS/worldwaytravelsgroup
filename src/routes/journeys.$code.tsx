@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { JourneyGrid, DemoNotice } from "@/components/partners/journey-ui";
-import { getJourney, formatJourneyPrice, relatedJourneys } from "@/lib/journeys";
+import { getJourney, formatJourneyPrice, relatedJourneys, type Journey } from "@/lib/journeys";
 import { QuoteRequestDialog } from "@/components/catalogue/quote-request-dialog";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { Check, MapPin, Users, CalendarDays, Star } from "lucide-react";
@@ -69,10 +69,12 @@ function JourneyNotFound() {
 }
 
 function JourneyDetail() {
-  const { journey: j, related } = Route.useLoaderData();
+  const { journey: j, related } = Route.useLoaderData() as { journey: Journey; related: Journey[] };
 
   const asProduct: CatalogueProduct = {
     slug: j.code.toLowerCase(),
+    subtitle: j.subtitle,
+    highlights: j.highlights,
     title: j.title,
     location: `${j.cities[0] ?? j.country}, ${j.country}`,
     description: j.subtitle,
