@@ -272,9 +272,22 @@ export interface PartnerReadinessRow {
   credentialsRequired: number;
   credentialsConfigured: number;
   awaiting: boolean;
+  /** Vertical templates this supplier will populate once live. */
+  templates: string[];
+  /** Authorised bulk-feed ingestion configured for this supplier. */
+  feed: { format: string; recordPath: string; mappedFields: number; push: boolean } | null;
 }
 
 export interface PartnerReadiness {
   generatedAt: string;
   partners: PartnerReadinessRow[];
+  /** Per-vertical template coverage across the demonstration catalogue. */
+  templateCoverage: {
+    id: string;
+    label: string;
+    routeBase: string;
+    sections: number;
+    sampleJourneys: number;
+    suppliers: string[];
+  }[];
 }
