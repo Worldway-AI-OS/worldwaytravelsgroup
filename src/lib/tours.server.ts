@@ -216,6 +216,55 @@ export type TourSearchResult = {
   hasMore: boolean;
 };
 
+// Module-level caches (per worker instance). The supplier's list endpoint
+// returns thin records without images/description/geography, so every card
+// needs a full dossier fetch; caching keeps repeat pages fast.
+const dossierCache = new Map<string, RawDossier>();
+const liveCache = new Map<string, { live: boolean; next: string | null; price: string | null }>();
+const idListCache = new Map<string, { ids: string[]; live: string[]; supplierPage: number; exhausted: boolean; total: number; at: number }>();
+const LIST_TTL = 10 * 60 * 1000;
+
+async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (i < items.length) {
+        const idx = i++;
+        out[idx] = await fn(items[idx]!);
+      }
+    }),
+  );
+  return out;
+}
+
+async function fullDossier(id: string): Promise<RawDossier | null> {
+  const hit = dossierCache.get(id);
+  if (hit) return hit;
+  const res = await gFetch<RawDossier>(`/tour_dossiers/${encodeURIComponent(id)}`);
+  if (!res.ok || !res.data) return null;
+  dossierCache.set(id, res.data);
+  return res.data;
+}
+
+async function liveProbe(id: string, currency: string) {
+  const key = `${id}:${currency}`;
+  const hit = liveCache.get(key);
+  if (hit) return hit;
+  const today = new Date().toISOString().slice(0, 10);
+  const probe = await gFetch<{ count?: number; results?: RawDeparture[] }>(
+    `/tours/${encodeURIComponent(id)}/departures?start_date__gte=${today}&max_per_page=1`,
+  );
+  const first = probe.data?.results?.[0];
+  const value = {
+    live: Boolean(probe.ok && (probe.data?.count ?? 0) > 0),
+    next: first?.start_date ?? null,
+    price: (first?.lowest_pp2a_prices ?? []).find((p) => p.currency === currency)?.amount ?? null,
+  };
+  liveCache.set(key, value);
+  return value;
+}
+
 export async function searchTours(input: TourSearchInput): Promise<TourSearchResult> {
   const currency = (input.currency ?? "USD").toUpperCase();
   const page = Math.max(1, input.page ?? 1);
@@ -236,63 +285,80 @@ export async function searchTours(input: TourSearchInput): Promise<TourSearchRes
     return { ...base, error: "Tour supplier credentials are not configured yet." };
   }
 
-  const params = new URLSearchParams();
-  params.set("max_per_page", String(pageSize));
-  params.set("page", String(page));
-  if (input.q?.trim()) params.set("name", input.q.trim());
-  if (input.country?.trim()) params.set("geography.visited_countries.name", input.country.trim());
-  if (input.sort === "NAME") params.set("order_by", "name");
+  const query = new URLSearchParams();
+  if (input.q?.trim()) query.set("name", input.q.trim());
+  if (input.country?.trim()) query.set("geography.visited_countries.name", input.country.trim());
+  if (input.sort === "NAME") query.set("order_by", "name");
+  const cacheKey = `${query.toString()}|${currency}`;
 
-  const res = await gFetch<{ count?: number; results?: RawDossier[] }>(
-    `/tour_dossiers?${params.toString()}`,
-  );
-  if (!res.ok) return { ...base, status: res.status, error: res.error };
+  let index = idListCache.get(cacheKey);
+  if (!index || Date.now() - index.at > LIST_TTL) {
+    index = { ids: [], live: [], supplierPage: 0, exhausted: false, total: 0, at: Date.now() };
+    idListCache.set(cacheKey, index);
+  }
 
-  const results = res.data?.results ?? [];
-  let tours = results.map((r) => normaliseTour(r, currency));
+  const need = page * pageSize;
+  let lastError: { status: number; error?: string } | null = null;
 
-  // Keep only journeys with live, future departures and attach the next departure date.
-  const today = new Date().toISOString().slice(0, 10);
-  const probes = await Promise.all(
-    tours.map(async (t) => {
-      const probe = await gFetch<{ count?: number; results?: RawDeparture[] }>(
-        `/tours/${encodeURIComponent(t.id)}/departures?start_date__gte=${today}&max_per_page=1`,
-      );
-      const first = probe.data?.results?.[0];
-      return {
-        id: t.id,
-        live: Boolean(probe.ok && (probe.data?.count ?? 0) > 0),
-        next: first?.start_date ?? null,
-        price:
-          (first?.lowest_pp2a_prices ?? []).find((p) => p.currency === currency)?.amount ?? null,
-      };
-    }),
-  );
-  const liveById = new Map(probes.map((p) => [p.id, p]));
-  tours = tours
-    .filter((t) => liveById.get(t.id)?.live)
-    .map((t) => {
-      const p = liveById.get(t.id)!;
-      return {
-        ...t,
-        departuresStart: p.next ?? t.departuresStart,
-        fromPrice: t.fromPrice ?? (p.price ? Number(p.price) : null),
-      };
-    });
+  // Scan supplier pages until we have enough journeys with live future
+  // departures to satisfy the requested page.
+  while (index.live.length < need + 1 && !index.exhausted) {
+    const p = new URLSearchParams(query);
+    p.set("max_per_page", "50");
+    p.set("page", String(index.supplierPage + 1));
+    const res = await gFetch<{ count?: number; results?: RawDossier[] }>(
+      `/tour_dossiers?${p.toString()}`,
+    );
+    if (!res.ok) {
+      lastError = { status: res.status, error: res.error };
+      break;
+    }
+    index.supplierPage += 1;
+    index.total = res.data?.count ?? index.total;
+    const batch = res.data?.results ?? [];
+    if (batch.length < 50) index.exhausted = true;
+    if (!batch.length) break;
+    const ids = batch.map((r) => String(r.id ?? "")).filter(Boolean);
+    index.ids.push(...ids);
+    const probes = await mapLimit(ids, 10, async (id) => ({ id, ...(await liveProbe(id, currency)) }));
+    index.live.push(...probes.filter((x) => x.live).map((x) => x.id));
+    if (index.supplierPage >= 30) break; // hard guard
+  }
+
+  if (!index.live.length && lastError) return { ...base, ...lastError };
+
+  const slice = index.live.slice((page - 1) * pageSize, page * pageSize);
+  const hydrated = await mapLimit(slice, 10, async (id) => {
+    const raw = await fullDossier(id);
+    if (!raw) return null;
+    const probe = await liveProbe(id, currency);
+    const t = normaliseTour({ ...raw, id }, currency);
+    return {
+      ...t,
+      departuresStart: probe.next ?? t.departuresStart,
+      fromPrice: t.fromPrice ?? (probe.price ? Number(probe.price) : null),
+    };
+  });
+  let tours = hydrated.filter(Boolean) as TourSummary[];
   if (input.sort === "PRICE") {
     tours = tours.sort((a, b) => (a.fromPrice ?? Infinity) - (b.fromPrice ?? Infinity));
   }
   if (input.sort === "DEPARTURE") {
     tours = tours.sort((a, b) => (a.departuresStart ?? "9999").localeCompare(b.departuresStart ?? "9999"));
   }
-  const totalCount = res.data?.count ?? tours.length;
+  // Estimate the live catalogue size from the observed live ratio.
+  const scanned = index.ids.length || 1;
+  const ratio = index.live.length / scanned;
+  const totalCount = index.exhausted
+    ? index.live.length
+    : Math.max(index.live.length, Math.round((index.total || scanned) * ratio));
   return {
     ...base,
     ok: true,
     status: 200,
     totalCount,
     tours,
-    hasMore: page * pageSize < totalCount,
+    hasMore: index.live.length > page * pageSize || !index.exhausted,
   };
 }
 
@@ -411,17 +477,42 @@ export async function getTourDetail(
   const summary = normaliseTour(raw, currency);
 
   const start = fromDate || new Date().toISOString().slice(0, 10);
-  const itinRef = (raw.structured_itineraries ?? []).slice(-1)[0];
-  const [itinRes, depRes] = await Promise.all([
-    itinRef?.id && itinRef?.variation_id
-      ? gFetch<RawItinerary>(`/itineraries/${itinRef.id}/${itinRef.variation_id}`)
-      : Promise.resolve({ ok: false, status: 404 } as Res<RawItinerary>),
+  const today = new Date().toISOString().slice(0, 10);
+  const refs = (raw.structured_itineraries ?? []).filter((r) => r.id && r.variation_id);
+  // Prefer the itinerary variation valid today; otherwise walk the list until
+  // one returns days so the day-by-day plan is never blank.
+  const ordered = [
+    ...refs.filter((r) =>
+      (r.valid_during_ranges ?? []).some(
+        (v) => (v.start_date ?? "0000") <= today && (!v.end_date || v.end_date >= today),
+      ),
+    ),
+    ...refs.slice().reverse(),
+  ];
+  const seen = new Set<string>();
+  const candidates = ordered.filter((r) => {
+    const k = `${r.id}/${r.variation_id}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+
+  async function loadItinerary(): Promise<RawItinerary | undefined> {
+    for (const ref of candidates.slice(0, 4)) {
+      const r = await gFetch<RawItinerary>(`/itineraries/${ref.id}/${ref.variation_id}`);
+      if (r.ok && (r.data?.days?.length ?? 0) > 0) return r.data;
+    }
+    return undefined;
+  }
+
+  const [itinRaw, depRes] = await Promise.all([
+    loadItinerary(),
     gFetch<{ results?: RawDeparture[] }>(
       `/tours/${encodeURIComponent(id)}/departures?start_date__gte=${start}&max_per_page=40`,
     ),
   ]);
 
-  const itinerary = normaliseDays(itinRes.ok ? itinRes.data : undefined);
+  const itinerary = normaliseDays(itinRaw);
   const departures = (depRes.ok ? (depRes.data?.results ?? []) : [])
     .map((d) => normaliseDeparture(d, currency))
     .sort((a, b) => a.startDate.localeCompare(b.startDate));

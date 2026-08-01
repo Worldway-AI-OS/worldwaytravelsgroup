@@ -172,7 +172,7 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
               Awaiting production credentials
             </div>
             The tour catalogue connector is installed. Add the agency code and production keys to
-            stream all 1,174+ multi-day journeys with live pricing, availability and booking.
+            stream every multi-day journey with live pricing, availability and booking.
           </div>
         ) : null}
 
