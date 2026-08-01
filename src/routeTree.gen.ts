@@ -77,6 +77,7 @@ import { Route as InsuranceIndexRouteImport } from './routes/insurance.index'
 import { Route as HoneymoonIndexRouteImport } from './routes/honeymoon.index'
 import { Route as FamilyIndexRouteImport } from './routes/family.index'
 import { Route as ExpeditionCruisesIndexRouteImport } from './routes/expedition-cruises.index'
+import { Route as DestinationsIndexRouteImport } from './routes/destinations.index'
 import { Route as CulturalIndexRouteImport } from './routes/cultural.index'
 import { Route as CruisesIndexRouteImport } from './routes/cruises.index'
 import { Route as B2bIndexRouteImport } from './routes/b2b.index'
@@ -470,6 +471,11 @@ const ExpeditionCruisesIndexRoute = ExpeditionCruisesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ExpeditionCruisesRoute,
 } as any)
+const DestinationsIndexRoute = DestinationsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DestinationsRoute,
+} as any)
 const CulturalIndexRoute = CulturalIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -752,7 +758,7 @@ export interface FileRoutesByFullPath {
   '/cookies': typeof CookiesRoute
   '/cruises': typeof CruisesRouteWithChildren
   '/cultural': typeof CulturalRouteWithChildren
-  '/destinations': typeof DestinationsRoute
+  '/destinations': typeof DestinationsRouteWithChildren
   '/expedition-cruises': typeof ExpeditionCruisesRouteWithChildren
   '/family': typeof FamilyRouteWithChildren
   '/fd-flights': typeof FdFlightsRoute
@@ -837,6 +843,7 @@ export interface FileRoutesByFullPath {
   '/b2b/': typeof B2bIndexRoute
   '/cruises/': typeof CruisesIndexRoute
   '/cultural/': typeof CulturalIndexRoute
+  '/destinations/': typeof DestinationsIndexRoute
   '/expedition-cruises/': typeof ExpeditionCruisesIndexRoute
   '/family/': typeof FamilyIndexRoute
   '/honeymoon/': typeof HoneymoonIndexRoute
@@ -868,7 +875,6 @@ export interface FileRoutesByTo {
   '/concierge': typeof ConciergeRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
-  '/destinations': typeof DestinationsRoute
   '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
   '/help': typeof HelpRoute
@@ -936,6 +942,7 @@ export interface FileRoutesByTo {
   '/b2b': typeof B2bIndexRoute
   '/cruises': typeof CruisesIndexRoute
   '/cultural': typeof CulturalIndexRoute
+  '/destinations': typeof DestinationsIndexRoute
   '/expedition-cruises': typeof ExpeditionCruisesIndexRoute
   '/family': typeof FamilyIndexRoute
   '/honeymoon': typeof HoneymoonIndexRoute
@@ -974,7 +981,7 @@ export interface FileRoutesById {
   '/cookies': typeof CookiesRoute
   '/cruises': typeof CruisesRouteWithChildren
   '/cultural': typeof CulturalRouteWithChildren
-  '/destinations': typeof DestinationsRoute
+  '/destinations': typeof DestinationsRouteWithChildren
   '/expedition-cruises': typeof ExpeditionCruisesRouteWithChildren
   '/family': typeof FamilyRouteWithChildren
   '/fd-flights': typeof FdFlightsRoute
@@ -1059,6 +1066,7 @@ export interface FileRoutesById {
   '/b2b/': typeof B2bIndexRoute
   '/cruises/': typeof CruisesIndexRoute
   '/cultural/': typeof CulturalIndexRoute
+  '/destinations/': typeof DestinationsIndexRoute
   '/expedition-cruises/': typeof ExpeditionCruisesIndexRoute
   '/family/': typeof FamilyIndexRoute
   '/honeymoon/': typeof HoneymoonIndexRoute
@@ -1183,6 +1191,7 @@ export interface FileRouteTypes {
     | '/b2b/'
     | '/cruises/'
     | '/cultural/'
+    | '/destinations/'
     | '/expedition-cruises/'
     | '/family/'
     | '/honeymoon/'
@@ -1214,7 +1223,6 @@ export interface FileRouteTypes {
     | '/concierge'
     | '/contact'
     | '/cookies'
-    | '/destinations'
     | '/fd-flights'
     | '/flights'
     | '/help'
@@ -1282,6 +1290,7 @@ export interface FileRouteTypes {
     | '/b2b'
     | '/cruises'
     | '/cultural'
+    | '/destinations'
     | '/expedition-cruises'
     | '/family'
     | '/honeymoon'
@@ -1404,6 +1413,7 @@ export interface FileRouteTypes {
     | '/b2b/'
     | '/cruises/'
     | '/cultural/'
+    | '/destinations/'
     | '/expedition-cruises/'
     | '/family/'
     | '/honeymoon/'
@@ -1442,7 +1452,7 @@ export interface RootRouteChildren {
   CookiesRoute: typeof CookiesRoute
   CruisesRoute: typeof CruisesRouteWithChildren
   CulturalRoute: typeof CulturalRouteWithChildren
-  DestinationsRoute: typeof DestinationsRoute
+  DestinationsRoute: typeof DestinationsRouteWithChildren
   ExpeditionCruisesRoute: typeof ExpeditionCruisesRouteWithChildren
   FamilyRoute: typeof FamilyRouteWithChildren
   FdFlightsRoute: typeof FdFlightsRoute
@@ -1962,6 +1972,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExpeditionCruisesIndexRouteImport
       parentRoute: typeof ExpeditionCruisesRoute
     }
+    '/destinations/': {
+      id: '/destinations/'
+      path: '/'
+      fullPath: '/destinations/'
+      preLoaderRoute: typeof DestinationsIndexRouteImport
+      parentRoute: typeof DestinationsRoute
+    }
     '/cultural/': {
       id: '/cultural/'
       path: '/'
@@ -2441,6 +2458,18 @@ const CulturalRouteWithChildren = CulturalRoute._addFileChildren(
   CulturalRouteChildren,
 )
 
+interface DestinationsRouteChildren {
+  DestinationsIndexRoute: typeof DestinationsIndexRoute
+}
+
+const DestinationsRouteChildren: DestinationsRouteChildren = {
+  DestinationsIndexRoute: DestinationsIndexRoute,
+}
+
+const DestinationsRouteWithChildren = DestinationsRoute._addFileChildren(
+  DestinationsRouteChildren,
+)
+
 interface ExpeditionCruisesRouteChildren {
   ExpeditionCruisesSlugRoute: typeof ExpeditionCruisesSlugRoute
   ExpeditionCruisesIndexRoute: typeof ExpeditionCruisesIndexRoute
@@ -2684,7 +2713,7 @@ const rootRouteChildren: RootRouteChildren = {
   CookiesRoute: CookiesRoute,
   CruisesRoute: CruisesRouteWithChildren,
   CulturalRoute: CulturalRouteWithChildren,
-  DestinationsRoute: DestinationsRoute,
+  DestinationsRoute: DestinationsRouteWithChildren,
   ExpeditionCruisesRoute: ExpeditionCruisesRouteWithChildren,
   FamilyRoute: FamilyRouteWithChildren,
   FdFlightsRoute: FdFlightsRoute,
