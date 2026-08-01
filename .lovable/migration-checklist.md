@@ -68,11 +68,12 @@ Migration runs module-by-module; each lands build-clean before the next.
 [ ] /developers, developer portal (keys, plans, usage, explorer, docs), API governance, gateway
 
 ## 19. Content & Trust
-[ ] about, contact, help, trust, privacy, terms, cookies, blog, guides, unsubscribe
+[x] about, contact (stores enquiries in contact_messages), help, trust, privacy, terms, cookies
+[ ] blog, guides, unsubscribe
 
 ## Execution order (priority)
-1. Customer Portal (schema + sub-routes)   ← in progress
-2. Content & Trust pages
+1. Customer Portal (schema + sub-routes)   [done]
+2. Content & Trust pages                   [done]
 3. Private Aviation expansion
 4. Booking engine (book / checkout / pay)
 5. Supplier & Operator portal

@@ -10,17 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as TrustRouteImport } from './routes/trust'
 import { Route as TripBuilderRouteImport } from './routes/trip-builder'
 import { Route as TransfersRouteImport } from './routes/transfers'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PrivateJetsRouteImport } from './routes/private-jets'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PrePurchasedFlightsRouteImport } from './routes/pre-purchased-flights'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as KycRouteImport } from './routes/kyc'
 import { Route as HotelsRouteImport } from './routes/hotels'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as FdFlightsRouteImport } from './routes/fd-flights'
+import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConciergeRouteImport } from './routes/concierge'
 import { Route as BusesRouteImport } from './routes/buses'
 import { Route as B2cRouteImport } from './routes/b2c'
@@ -31,6 +37,7 @@ import { Route as AgentRouteImport } from './routes/agent'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as B2bIndexRouteImport } from './routes/b2b.index'
 import { Route as AgentIndexRouteImport } from './routes/agent.index'
@@ -68,6 +75,11 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrustRoute = TrustRouteImport.update({
+  id: '/trust',
+  path: '/trust',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TripBuilderRoute = TripBuilderRouteImport.update({
   id: '/trip-builder',
   path: '/trip-builder',
@@ -78,6 +90,11 @@ const TransfersRoute = TransfersRouteImport.update({
   path: '/transfers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsRoute = ProductsRouteImport.update({
   id: '/products',
   path: '/products',
@@ -86,6 +103,11 @@ const ProductsRoute = ProductsRouteImport.update({
 const PrivateJetsRoute = PrivateJetsRouteImport.update({
   id: '/private-jets',
   path: '/private-jets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrePurchasedFlightsRoute = PrePurchasedFlightsRouteImport.update({
@@ -113,6 +135,11 @@ const HotelsRoute = HotelsRouteImport.update({
   path: '/hotels',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FlightsRoute = FlightsRouteImport.update({
   id: '/flights',
   path: '/flights',
@@ -121,6 +148,16 @@ const FlightsRoute = FlightsRouteImport.update({
 const FdFlightsRoute = FdFlightsRouteImport.update({
   id: '/fd-flights',
   path: '/fd-flights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConciergeRoute = ConciergeRouteImport.update({
@@ -171,6 +208,11 @@ const ActivitiesRoute = ActivitiesRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -335,6 +377,7 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRouteWithChildren
   '/activities': typeof ActivitiesRoute
   '/admin': typeof AdminRouteWithChildren
@@ -345,17 +388,23 @@ export interface FileRoutesByFullPath {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
+  '/help': typeof HelpRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
   '/pre-purchased-flights': typeof PrePurchasedFlightsRoute
+  '/privacy': typeof PrivacyRoute
   '/private-jets': typeof PrivateJetsRoute
   '/products': typeof ProductsRoute
+  '/terms': typeof TermsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
+  '/trust': typeof TrustRoute
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -390,23 +439,30 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/activities': typeof ActivitiesRoute
   '/aircraft': typeof AircraftRoute
   '/auth': typeof AuthRoute
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
+  '/help': typeof HelpRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
   '/pre-purchased-flights': typeof PrePurchasedFlightsRoute
+  '/privacy': typeof PrivacyRoute
   '/private-jets': typeof PrivateJetsRoute
   '/products': typeof ProductsRoute
+  '/terms': typeof TermsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
+  '/trust': typeof TrustRoute
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -442,6 +498,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRouteWithChildren
   '/activities': typeof ActivitiesRoute
   '/admin': typeof AdminRouteWithChildren
@@ -452,17 +509,23 @@ export interface FileRoutesById {
   '/b2c': typeof B2cRoute
   '/buses': typeof BusesRoute
   '/concierge': typeof ConciergeRoute
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/fd-flights': typeof FdFlightsRoute
   '/flights': typeof FlightsRoute
+  '/help': typeof HelpRoute
   '/hotels': typeof HotelsRoute
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
   '/pre-purchased-flights': typeof PrePurchasedFlightsRoute
+  '/privacy': typeof PrivacyRoute
   '/private-jets': typeof PrivateJetsRoute
   '/products': typeof ProductsRoute
+  '/terms': typeof TermsRoute
   '/transfers': typeof TransfersRoute
   '/trip-builder': typeof TripBuilderRoute
+  '/trust': typeof TrustRoute
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -499,6 +562,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/account'
     | '/activities'
     | '/admin'
@@ -509,17 +573,23 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
+    | '/contact'
+    | '/cookies'
     | '/fd-flights'
     | '/flights'
+    | '/help'
     | '/hotels'
     | '/kyc'
     | '/mcp'
     | '/membership'
     | '/pre-purchased-flights'
+    | '/privacy'
     | '/private-jets'
     | '/products'
+    | '/terms'
     | '/transfers'
     | '/trip-builder'
+    | '/trust'
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -554,23 +624,30 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/activities'
     | '/aircraft'
     | '/auth'
     | '/b2c'
     | '/buses'
     | '/concierge'
+    | '/contact'
+    | '/cookies'
     | '/fd-flights'
     | '/flights'
+    | '/help'
     | '/hotels'
     | '/kyc'
     | '/mcp'
     | '/membership'
     | '/pre-purchased-flights'
+    | '/privacy'
     | '/private-jets'
     | '/products'
+    | '/terms'
     | '/transfers'
     | '/trip-builder'
+    | '/trust'
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -605,6 +682,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/account'
     | '/activities'
     | '/admin'
@@ -615,17 +693,23 @@ export interface FileRouteTypes {
     | '/b2c'
     | '/buses'
     | '/concierge'
+    | '/contact'
+    | '/cookies'
     | '/fd-flights'
     | '/flights'
+    | '/help'
     | '/hotels'
     | '/kyc'
     | '/mcp'
     | '/membership'
     | '/pre-purchased-flights'
+    | '/privacy'
     | '/private-jets'
     | '/products'
+    | '/terms'
     | '/transfers'
     | '/trip-builder'
+    | '/trust'
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -661,6 +745,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRouteWithChildren
   ActivitiesRoute: typeof ActivitiesRoute
   AdminRoute: typeof AdminRouteWithChildren
@@ -671,17 +756,23 @@ export interface RootRouteChildren {
   B2cRoute: typeof B2cRoute
   BusesRoute: typeof BusesRoute
   ConciergeRoute: typeof ConciergeRoute
+  ContactRoute: typeof ContactRoute
+  CookiesRoute: typeof CookiesRoute
   FdFlightsRoute: typeof FdFlightsRoute
   FlightsRoute: typeof FlightsRoute
+  HelpRoute: typeof HelpRoute
   HotelsRoute: typeof HotelsRoute
   KycRoute: typeof KycRoute
   McpRoute: typeof McpRoute
   MembershipRoute: typeof MembershipRoute
   PrePurchasedFlightsRoute: typeof PrePurchasedFlightsRoute
+  PrivacyRoute: typeof PrivacyRoute
   PrivateJetsRoute: typeof PrivateJetsRoute
   ProductsRoute: typeof ProductsRoute
+  TermsRoute: typeof TermsRoute
   TransfersRoute: typeof TransfersRoute
   TripBuilderRoute: typeof TripBuilderRoute
+  TrustRoute: typeof TrustRoute
   WalletRoute: typeof WalletRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -699,6 +790,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trust': {
+      id: '/trust'
+      path: '/trust'
+      fullPath: '/trust'
+      preLoaderRoute: typeof TrustRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trip-builder': {
       id: '/trip-builder'
       path: '/trip-builder'
@@ -713,6 +811,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TransfersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products': {
       id: '/products'
       path: '/products'
@@ -725,6 +830,13 @@ declare module '@tanstack/react-router' {
       path: '/private-jets'
       fullPath: '/private-jets'
       preLoaderRoute: typeof PrivateJetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pre-purchased-flights': {
@@ -762,6 +874,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HotelsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/flights': {
       id: '/flights'
       path: '/flights'
@@ -774,6 +893,20 @@ declare module '@tanstack/react-router' {
       path: '/fd-flights'
       fullPath: '/fd-flights'
       preLoaderRoute: typeof FdFlightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/concierge': {
@@ -844,6 +977,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -1151,6 +1291,7 @@ const B2bRouteWithChildren = B2bRoute._addFileChildren(B2bRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AccountRoute: AccountRouteWithChildren,
   ActivitiesRoute: ActivitiesRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -1161,17 +1302,23 @@ const rootRouteChildren: RootRouteChildren = {
   B2cRoute: B2cRoute,
   BusesRoute: BusesRoute,
   ConciergeRoute: ConciergeRoute,
+  ContactRoute: ContactRoute,
+  CookiesRoute: CookiesRoute,
   FdFlightsRoute: FdFlightsRoute,
   FlightsRoute: FlightsRoute,
+  HelpRoute: HelpRoute,
   HotelsRoute: HotelsRoute,
   KycRoute: KycRoute,
   McpRoute: McpRoute,
   MembershipRoute: MembershipRoute,
   PrePurchasedFlightsRoute: PrePurchasedFlightsRoute,
+  PrivacyRoute: PrivacyRoute,
   PrivateJetsRoute: PrivateJetsRoute,
   ProductsRoute: ProductsRoute,
+  TermsRoute: TermsRoute,
   TransfersRoute: TransfersRoute,
   TripBuilderRoute: TripBuilderRoute,
+  TrustRoute: TrustRoute,
   WalletRoute: WalletRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
