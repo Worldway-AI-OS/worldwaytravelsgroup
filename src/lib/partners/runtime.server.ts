@@ -663,3 +663,39 @@ export async function syncAll(): Promise<PartnerSyncResult[]> {
   const catalogPartners = PARTNER_CONNECTORS.filter((c) => c.capabilities.includes("catalog"));
   return Promise.all(catalogPartners.map((c) => syncCatalogue(c.id)));
 }
+
+/** Accept pushed feed records (already field-mapped), normalise and cache them
+ *  so the catalogue serves partner data on the next read. */
+export function ingestFeedRecords(
+  cfg: PartnerConnectorConfig,
+  records: Record<string, unknown>[],
+): { received: number; accepted: number; syncedAt: string } {
+  const journeys = records.map((r) => normaliseJourney(cfg, r)).filter((j) => j.title && j.code);
+  const syncedAt = new Date().toISOString();
+  const result: PartnerSyncResult = {
+    partnerId: cfg.id,
+    partnerName: cfg.name,
+    mode: "live",
+    journeys,
+    received: records.length,
+    created: journeys.length,
+    updated: 0,
+    unchanged: 0,
+    cursor: syncedAt,
+    fromCache: false,
+    durationMs: 0,
+    warnings: [],
+    syncedAt,
+  };
+  invalidatePartnerCache(cfg.id);
+  cacheSet(`${cfg.id}:catalog:full`, result, cfg.cacheTtlSeconds);
+  log({
+    at: syncedAt,
+    partnerId: cfg.id,
+    operation: "feed-push",
+    status: "ok",
+    durationMs: 0,
+    detail: `${journeys.length}/${records.length} accepted`,
+  });
+  return { received: records.length, accepted: journeys.length, syncedAt };
+}
