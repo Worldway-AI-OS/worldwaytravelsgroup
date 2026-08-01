@@ -126,6 +126,43 @@ export interface JourneyMedia {
   brochureUrl?: string;
 }
 
+/** Geo waypoints powering the itinerary map on every detail template. */
+export interface JourneyWaypoint {
+  name: string;
+  lat: number;
+  lng: number;
+  day?: number;
+  kind?: "start" | "stop" | "port" | "camp" | "end";
+}
+
+/** Partner-supplied documents: brochures, deck plans, visa notes, T&Cs. */
+export interface JourneyDocument {
+  title: string;
+  url: string;
+  kind: "brochure" | "deck-plan" | "itinerary-pdf" | "terms" | "insurance" | "other";
+  sizeKb?: number;
+}
+
+export interface JourneyFaq {
+  question: string;
+  answer: string;
+}
+
+/** Vessel / train / residence specification, used by cruise, rail, yacht,
+ *  villa and safari templates. */
+export interface JourneyVessel {
+  name: string;
+  type: string;
+  guests?: number;
+  cabins?: number;
+  crew?: number;
+  yearBuilt?: number;
+  iceClass?: string;
+  bedrooms?: number;
+  amenities?: string[];
+  cabinGrades?: { name: string; description: string; priceFrom: number; available: boolean }[];
+}
+
 /** The enterprise journey model every partner feed normalises into. */
 export interface Journey {
   code: string;
@@ -164,6 +201,15 @@ export interface Journey {
   rating: number;
   reviewCount: number;
   interests: string[];
+  /** Presentation template id (see `templates.ts`). Derived when absent. */
+  templateId?: string;
+  waypoints?: JourneyWaypoint[];
+  documents?: JourneyDocument[];
+  faqs?: JourneyFaq[];
+  vessel?: JourneyVessel;
+  /** ISO dates that are open for enquiry when a supplier publishes a calendar
+   *  rather than fixed departures (villas, yachts, private journeys). */
+  availableDates?: string[];
   /** Provenance — demonstration records are clearly badged in the UI. */
   dataSource: "partner-api" | "demonstration";
   updatedAt: string;
