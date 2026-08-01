@@ -7,6 +7,8 @@ import {
   formatMoney,
 } from "@/lib/collections";
 import { Button } from "@/components/ui/button";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 
 export function SectionHeading({
   eyebrow,
@@ -103,7 +105,9 @@ export function CollectionLanding({ kind, items }: { kind: CollectionKind; items
   ];
 
   return (
-    <main>
+    <>
+      <SiteHeader />
+      <main>
       <section className="relative h-[60vh] min-h-[420px] overflow-hidden">
         <img src={meta.heroImage} alt={meta.title} className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/25 to-background/90" />
@@ -174,7 +178,9 @@ export function CollectionLanding({ kind, items }: { kind: CollectionKind; items
           </div>
         </div>
       </section>
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
 
@@ -188,7 +194,9 @@ export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: C
   ];
 
   return (
-    <main>
+    <>
+      <SiteHeader />
+      <main>
       <section className="relative h-[65vh] min-h-[460px] overflow-hidden">
         <img src={item.image} alt={item.title} className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-background/45 via-background/20 to-background/95" />
@@ -254,6 +262,8 @@ export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: C
           </aside>
         </div>
       </section>
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
