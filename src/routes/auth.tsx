@@ -17,9 +17,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Sign in or create your Worldway Travels Group account — clients, agents, and admins." },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>) => ({
-    next: typeof s.next === "string" ? s.next : undefined,
-  }),
+  validateSearch: (s: Record<string, unknown>): { next?: string } =>
+    typeof s.next === "string" ? { next: s.next } : {},
   component: AuthPage,
 });
 

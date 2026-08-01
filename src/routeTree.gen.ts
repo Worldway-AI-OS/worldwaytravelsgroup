@@ -34,6 +34,7 @@ import { Route as PolarExpeditionsRouteImport } from './routes/polar-expeditions
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as KycRouteImport } from './routes/kyc'
+import { Route as JourneysRouteImport } from './routes/journeys'
 import { Route as InsuranceRouteImport } from './routes/insurance'
 import { Route as HotelsRouteImport } from './routes/hotels'
 import { Route as HoneymoonRouteImport } from './routes/honeymoon'
@@ -42,6 +43,7 @@ import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as FdFlightsRouteImport } from './routes/fd-flights'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as ExpeditionCruisesRouteImport } from './routes/expedition-cruises'
+import { Route as DestinationsRouteImport } from './routes/destinations'
 import { Route as CulturalRouteImport } from './routes/cultural'
 import { Route as CruisesRouteImport } from './routes/cruises'
 import { Route as CookiesRouteImport } from './routes/cookies'
@@ -70,10 +72,12 @@ import { Route as SafariIndexRouteImport } from './routes/safari.index'
 import { Route as RiverCruisesIndexRouteImport } from './routes/river-cruises.index'
 import { Route as RailIndexRouteImport } from './routes/rail.index'
 import { Route as PolarExpeditionsIndexRouteImport } from './routes/polar-expeditions.index'
+import { Route as JourneysIndexRouteImport } from './routes/journeys.index'
 import { Route as InsuranceIndexRouteImport } from './routes/insurance.index'
 import { Route as HoneymoonIndexRouteImport } from './routes/honeymoon.index'
 import { Route as FamilyIndexRouteImport } from './routes/family.index'
 import { Route as ExpeditionCruisesIndexRouteImport } from './routes/expedition-cruises.index'
+import { Route as DestinationsIndexRouteImport } from './routes/destinations.index'
 import { Route as CulturalIndexRouteImport } from './routes/cultural.index'
 import { Route as CruisesIndexRouteImport } from './routes/cruises.index'
 import { Route as B2bIndexRouteImport } from './routes/b2b.index'
@@ -93,10 +97,12 @@ import { Route as RiverCruisesSlugRouteImport } from './routes/river-cruises.$sl
 import { Route as RailSlugRouteImport } from './routes/rail.$slug'
 import { Route as PrivateAviationEmptyLegsRouteImport } from './routes/private-aviation.empty-legs'
 import { Route as PolarExpeditionsSlugRouteImport } from './routes/polar-expeditions.$slug'
+import { Route as JourneysCodeRouteImport } from './routes/journeys.$code'
 import { Route as InsuranceSlugRouteImport } from './routes/insurance.$slug'
 import { Route as HoneymoonSlugRouteImport } from './routes/honeymoon.$slug'
 import { Route as FamilySlugRouteImport } from './routes/family.$slug'
 import { Route as ExpeditionCruisesSlugRouteImport } from './routes/expedition-cruises.$slug'
+import { Route as DestinationsRegionRouteImport } from './routes/destinations.$region'
 import { Route as CulturalSlugRouteImport } from './routes/cultural.$slug'
 import { Route as CruisesSlugRouteImport } from './routes/cruises.$slug'
 import { Route as B2bTeamRouteImport } from './routes/b2b.team'
@@ -107,6 +113,7 @@ import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSuperRouteImport } from './routes/admin.super'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
+import { Route as AdminPartnersRouteImport } from './routes/admin.partners'
 import { Route as AdminKycRouteImport } from './routes/admin.kyc'
 import { Route as AdminCrmRouteImport } from './routes/admin.crm'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
@@ -122,8 +129,10 @@ import { Route as AccountDocumentsRouteImport } from './routes/account.documents
 import { Route as AccountBookingsRouteImport } from './routes/account.bookings'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as DestinationsRegionCountryRouteImport } from './routes/destinations.$region.$country'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as DestinationsRegionCountryDestinationRouteImport } from './routes/destinations.$region.$country.$destination'
 
 const YachtsRoute = YachtsRouteImport.update({
   id: '/yachts',
@@ -250,6 +259,11 @@ const KycRoute = KycRouteImport.update({
   path: '/kyc',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JourneysRoute = JourneysRouteImport.update({
+  id: '/journeys',
+  path: '/journeys',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InsuranceRoute = InsuranceRouteImport.update({
   id: '/insurance',
   path: '/insurance',
@@ -288,6 +302,11 @@ const FamilyRoute = FamilyRouteImport.update({
 const ExpeditionCruisesRoute = ExpeditionCruisesRouteImport.update({
   id: '/expedition-cruises',
   path: '/expedition-cruises',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DestinationsRoute = DestinationsRouteImport.update({
+  id: '/destinations',
+  path: '/destinations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CulturalRoute = CulturalRouteImport.update({
@@ -430,6 +449,11 @@ const PolarExpeditionsIndexRoute = PolarExpeditionsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PolarExpeditionsRoute,
 } as any)
+const JourneysIndexRoute = JourneysIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => JourneysRoute,
+} as any)
 const InsuranceIndexRoute = InsuranceIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -449,6 +473,11 @@ const ExpeditionCruisesIndexRoute = ExpeditionCruisesIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => ExpeditionCruisesRoute,
+} as any)
+const DestinationsIndexRoute = DestinationsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DestinationsRoute,
 } as any)
 const CulturalIndexRoute = CulturalIndexRouteImport.update({
   id: '/',
@@ -546,6 +575,11 @@ const PolarExpeditionsSlugRoute = PolarExpeditionsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => PolarExpeditionsRoute,
 } as any)
+const JourneysCodeRoute = JourneysCodeRouteImport.update({
+  id: '/$code',
+  path: '/$code',
+  getParentRoute: () => JourneysRoute,
+} as any)
 const InsuranceSlugRoute = InsuranceSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -565,6 +599,11 @@ const ExpeditionCruisesSlugRoute = ExpeditionCruisesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => ExpeditionCruisesRoute,
+} as any)
+const DestinationsRegionRoute = DestinationsRegionRouteImport.update({
+  id: '/$region',
+  path: '/$region',
+  getParentRoute: () => DestinationsRoute,
 } as any)
 const CulturalSlugRoute = CulturalSlugRouteImport.update({
   id: '/$slug',
@@ -614,6 +653,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
 const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
   id: '/payments',
   path: '/payments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPartnersRoute = AdminPartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminKycRoute = AdminKycRouteImport.update({
@@ -693,6 +737,12 @@ const Char91DotmcpChar93ListToolsRoute =
     path: '/.mcp/list-tools',
     getParentRoute: () => rootRouteImport,
   } as any)
+const DestinationsRegionCountryRoute =
+  DestinationsRegionCountryRouteImport.update({
+    id: '/$country',
+    path: '/$country',
+    getParentRoute: () => DestinationsRegionRoute,
+  } as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
   Char91DotmcpChar93InvokeToolToolRouteImport.update({
     id: '/.mcp/invoke-tool/$tool',
@@ -704,6 +754,12 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DestinationsRegionCountryDestinationRoute =
+  DestinationsRegionCountryDestinationRouteImport.update({
+    id: '/$destination',
+    path: '/$destination',
+    getParentRoute: () => DestinationsRegionCountryRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -722,6 +778,7 @@ export interface FileRoutesByFullPath {
   '/cookies': typeof CookiesRoute
   '/cruises': typeof CruisesRouteWithChildren
   '/cultural': typeof CulturalRouteWithChildren
+  '/destinations': typeof DestinationsRouteWithChildren
   '/expedition-cruises': typeof ExpeditionCruisesRouteWithChildren
   '/family': typeof FamilyRouteWithChildren
   '/fd-flights': typeof FdFlightsRoute
@@ -730,6 +787,7 @@ export interface FileRoutesByFullPath {
   '/honeymoon': typeof HoneymoonRouteWithChildren
   '/hotels': typeof HotelsRoute
   '/insurance': typeof InsuranceRouteWithChildren
+  '/journeys': typeof JourneysRouteWithChildren
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
@@ -770,6 +828,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
   '/admin/kyc': typeof AdminKycRoute
+  '/admin/partners': typeof AdminPartnersRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/super': typeof AdminSuperRoute
@@ -780,10 +839,12 @@ export interface FileRoutesByFullPath {
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
   '/cultural/$slug': typeof CulturalSlugRoute
+  '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
   '/family/$slug': typeof FamilySlugRoute
   '/honeymoon/$slug': typeof HoneymoonSlugRoute
   '/insurance/$slug': typeof InsuranceSlugRoute
+  '/journeys/$code': typeof JourneysCodeRoute
   '/polar-expeditions/$slug': typeof PolarExpeditionsSlugRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/rail/$slug': typeof RailSlugRoute
@@ -803,10 +864,12 @@ export interface FileRoutesByFullPath {
   '/b2b/': typeof B2bIndexRoute
   '/cruises/': typeof CruisesIndexRoute
   '/cultural/': typeof CulturalIndexRoute
+  '/destinations/': typeof DestinationsIndexRoute
   '/expedition-cruises/': typeof ExpeditionCruisesIndexRoute
   '/family/': typeof FamilyIndexRoute
   '/honeymoon/': typeof HoneymoonIndexRoute
   '/insurance/': typeof InsuranceIndexRoute
+  '/journeys/': typeof JourneysIndexRoute
   '/polar-expeditions/': typeof PolarExpeditionsIndexRoute
   '/rail/': typeof RailIndexRoute
   '/river-cruises/': typeof RiverCruisesIndexRoute
@@ -821,6 +884,8 @@ export interface FileRoutesByFullPath {
   '/yachts/': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -865,6 +930,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
   '/admin/kyc': typeof AdminKycRoute
+  '/admin/partners': typeof AdminPartnersRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/super': typeof AdminSuperRoute
@@ -875,10 +941,12 @@ export interface FileRoutesByTo {
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
   '/cultural/$slug': typeof CulturalSlugRoute
+  '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
   '/family/$slug': typeof FamilySlugRoute
   '/honeymoon/$slug': typeof HoneymoonSlugRoute
   '/insurance/$slug': typeof InsuranceSlugRoute
+  '/journeys/$code': typeof JourneysCodeRoute
   '/polar-expeditions/$slug': typeof PolarExpeditionsSlugRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/rail/$slug': typeof RailSlugRoute
@@ -898,10 +966,12 @@ export interface FileRoutesByTo {
   '/b2b': typeof B2bIndexRoute
   '/cruises': typeof CruisesIndexRoute
   '/cultural': typeof CulturalIndexRoute
+  '/destinations': typeof DestinationsIndexRoute
   '/expedition-cruises': typeof ExpeditionCruisesIndexRoute
   '/family': typeof FamilyIndexRoute
   '/honeymoon': typeof HoneymoonIndexRoute
   '/insurance': typeof InsuranceIndexRoute
+  '/journeys': typeof JourneysIndexRoute
   '/polar-expeditions': typeof PolarExpeditionsIndexRoute
   '/rail': typeof RailIndexRoute
   '/river-cruises': typeof RiverCruisesIndexRoute
@@ -916,6 +986,8 @@ export interface FileRoutesByTo {
   '/yachts': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -935,6 +1007,7 @@ export interface FileRoutesById {
   '/cookies': typeof CookiesRoute
   '/cruises': typeof CruisesRouteWithChildren
   '/cultural': typeof CulturalRouteWithChildren
+  '/destinations': typeof DestinationsRouteWithChildren
   '/expedition-cruises': typeof ExpeditionCruisesRouteWithChildren
   '/family': typeof FamilyRouteWithChildren
   '/fd-flights': typeof FdFlightsRoute
@@ -943,6 +1016,7 @@ export interface FileRoutesById {
   '/honeymoon': typeof HoneymoonRouteWithChildren
   '/hotels': typeof HotelsRoute
   '/insurance': typeof InsuranceRouteWithChildren
+  '/journeys': typeof JourneysRouteWithChildren
   '/kyc': typeof KycRoute
   '/mcp': typeof McpRoute
   '/membership': typeof MembershipRoute
@@ -983,6 +1057,7 @@ export interface FileRoutesById {
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
   '/admin/kyc': typeof AdminKycRoute
+  '/admin/partners': typeof AdminPartnersRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/super': typeof AdminSuperRoute
@@ -993,10 +1068,12 @@ export interface FileRoutesById {
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
   '/cultural/$slug': typeof CulturalSlugRoute
+  '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
   '/family/$slug': typeof FamilySlugRoute
   '/honeymoon/$slug': typeof HoneymoonSlugRoute
   '/insurance/$slug': typeof InsuranceSlugRoute
+  '/journeys/$code': typeof JourneysCodeRoute
   '/polar-expeditions/$slug': typeof PolarExpeditionsSlugRoute
   '/private-aviation/empty-legs': typeof PrivateAviationEmptyLegsRoute
   '/rail/$slug': typeof RailSlugRoute
@@ -1016,10 +1093,12 @@ export interface FileRoutesById {
   '/b2b/': typeof B2bIndexRoute
   '/cruises/': typeof CruisesIndexRoute
   '/cultural/': typeof CulturalIndexRoute
+  '/destinations/': typeof DestinationsIndexRoute
   '/expedition-cruises/': typeof ExpeditionCruisesIndexRoute
   '/family/': typeof FamilyIndexRoute
   '/honeymoon/': typeof HoneymoonIndexRoute
   '/insurance/': typeof InsuranceIndexRoute
+  '/journeys/': typeof JourneysIndexRoute
   '/polar-expeditions/': typeof PolarExpeditionsIndexRoute
   '/rail/': typeof RailIndexRoute
   '/river-cruises/': typeof RiverCruisesIndexRoute
@@ -1034,6 +1113,8 @@ export interface FileRoutesById {
   '/yachts/': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1054,6 +1135,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/cruises'
     | '/cultural'
+    | '/destinations'
     | '/expedition-cruises'
     | '/family'
     | '/fd-flights'
@@ -1062,6 +1144,7 @@ export interface FileRouteTypes {
     | '/honeymoon'
     | '/hotels'
     | '/insurance'
+    | '/journeys'
     | '/kyc'
     | '/mcp'
     | '/membership'
@@ -1102,6 +1185,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/crm'
     | '/admin/kyc'
+    | '/admin/partners'
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/super'
@@ -1112,10 +1196,12 @@ export interface FileRouteTypes {
     | '/b2b/team'
     | '/cruises/$slug'
     | '/cultural/$slug'
+    | '/destinations/$region'
     | '/expedition-cruises/$slug'
     | '/family/$slug'
     | '/honeymoon/$slug'
     | '/insurance/$slug'
+    | '/journeys/$code'
     | '/polar-expeditions/$slug'
     | '/private-aviation/empty-legs'
     | '/rail/$slug'
@@ -1135,10 +1221,12 @@ export interface FileRouteTypes {
     | '/b2b/'
     | '/cruises/'
     | '/cultural/'
+    | '/destinations/'
     | '/expedition-cruises/'
     | '/family/'
     | '/honeymoon/'
     | '/insurance/'
+    | '/journeys/'
     | '/polar-expeditions/'
     | '/rail/'
     | '/river-cruises/'
@@ -1153,6 +1241,8 @@ export interface FileRouteTypes {
     | '/yachts/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/destinations/$region/$country'
+    | '/destinations/$region/$country/$destination'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1197,6 +1287,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/crm'
     | '/admin/kyc'
+    | '/admin/partners'
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/super'
@@ -1207,10 +1298,12 @@ export interface FileRouteTypes {
     | '/b2b/team'
     | '/cruises/$slug'
     | '/cultural/$slug'
+    | '/destinations/$region'
     | '/expedition-cruises/$slug'
     | '/family/$slug'
     | '/honeymoon/$slug'
     | '/insurance/$slug'
+    | '/journeys/$code'
     | '/polar-expeditions/$slug'
     | '/private-aviation/empty-legs'
     | '/rail/$slug'
@@ -1230,10 +1323,12 @@ export interface FileRouteTypes {
     | '/b2b'
     | '/cruises'
     | '/cultural'
+    | '/destinations'
     | '/expedition-cruises'
     | '/family'
     | '/honeymoon'
     | '/insurance'
+    | '/journeys'
     | '/polar-expeditions'
     | '/rail'
     | '/river-cruises'
@@ -1248,6 +1343,8 @@ export interface FileRouteTypes {
     | '/yachts'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/destinations/$region/$country'
+    | '/destinations/$region/$country/$destination'
   id:
     | '__root__'
     | '/'
@@ -1266,6 +1363,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/cruises'
     | '/cultural'
+    | '/destinations'
     | '/expedition-cruises'
     | '/family'
     | '/fd-flights'
@@ -1274,6 +1372,7 @@ export interface FileRouteTypes {
     | '/honeymoon'
     | '/hotels'
     | '/insurance'
+    | '/journeys'
     | '/kyc'
     | '/mcp'
     | '/membership'
@@ -1314,6 +1413,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/crm'
     | '/admin/kyc'
+    | '/admin/partners'
     | '/admin/payments'
     | '/admin/settings'
     | '/admin/super'
@@ -1324,10 +1424,12 @@ export interface FileRouteTypes {
     | '/b2b/team'
     | '/cruises/$slug'
     | '/cultural/$slug'
+    | '/destinations/$region'
     | '/expedition-cruises/$slug'
     | '/family/$slug'
     | '/honeymoon/$slug'
     | '/insurance/$slug'
+    | '/journeys/$code'
     | '/polar-expeditions/$slug'
     | '/private-aviation/empty-legs'
     | '/rail/$slug'
@@ -1347,10 +1449,12 @@ export interface FileRouteTypes {
     | '/b2b/'
     | '/cruises/'
     | '/cultural/'
+    | '/destinations/'
     | '/expedition-cruises/'
     | '/family/'
     | '/honeymoon/'
     | '/insurance/'
+    | '/journeys/'
     | '/polar-expeditions/'
     | '/rail/'
     | '/river-cruises/'
@@ -1365,6 +1469,8 @@ export interface FileRouteTypes {
     | '/yachts/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/destinations/$region/$country'
+    | '/destinations/$region/$country/$destination'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1384,6 +1490,7 @@ export interface RootRouteChildren {
   CookiesRoute: typeof CookiesRoute
   CruisesRoute: typeof CruisesRouteWithChildren
   CulturalRoute: typeof CulturalRouteWithChildren
+  DestinationsRoute: typeof DestinationsRouteWithChildren
   ExpeditionCruisesRoute: typeof ExpeditionCruisesRouteWithChildren
   FamilyRoute: typeof FamilyRouteWithChildren
   FdFlightsRoute: typeof FdFlightsRoute
@@ -1392,6 +1499,7 @@ export interface RootRouteChildren {
   HoneymoonRoute: typeof HoneymoonRouteWithChildren
   HotelsRoute: typeof HotelsRoute
   InsuranceRoute: typeof InsuranceRouteWithChildren
+  JourneysRoute: typeof JourneysRouteWithChildren
   KycRoute: typeof KycRoute
   McpRoute: typeof McpRoute
   MembershipRoute: typeof MembershipRoute
@@ -1601,6 +1709,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KycRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/journeys': {
+      id: '/journeys'
+      path: '/journeys'
+      fullPath: '/journeys'
+      preLoaderRoute: typeof JourneysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/insurance': {
       id: '/insurance'
       path: '/insurance'
@@ -1655,6 +1770,13 @@ declare module '@tanstack/react-router' {
       path: '/expedition-cruises'
       fullPath: '/expedition-cruises'
       preLoaderRoute: typeof ExpeditionCruisesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/destinations': {
+      id: '/destinations'
+      path: '/destinations'
+      fullPath: '/destinations'
+      preLoaderRoute: typeof DestinationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cultural': {
@@ -1853,6 +1975,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PolarExpeditionsIndexRouteImport
       parentRoute: typeof PolarExpeditionsRoute
     }
+    '/journeys/': {
+      id: '/journeys/'
+      path: '/'
+      fullPath: '/journeys/'
+      preLoaderRoute: typeof JourneysIndexRouteImport
+      parentRoute: typeof JourneysRoute
+    }
     '/insurance/': {
       id: '/insurance/'
       path: '/'
@@ -1880,6 +2009,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/expedition-cruises/'
       preLoaderRoute: typeof ExpeditionCruisesIndexRouteImport
       parentRoute: typeof ExpeditionCruisesRoute
+    }
+    '/destinations/': {
+      id: '/destinations/'
+      path: '/'
+      fullPath: '/destinations/'
+      preLoaderRoute: typeof DestinationsIndexRouteImport
+      parentRoute: typeof DestinationsRoute
     }
     '/cultural/': {
       id: '/cultural/'
@@ -2014,6 +2150,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PolarExpeditionsSlugRouteImport
       parentRoute: typeof PolarExpeditionsRoute
     }
+    '/journeys/$code': {
+      id: '/journeys/$code'
+      path: '/$code'
+      fullPath: '/journeys/$code'
+      preLoaderRoute: typeof JourneysCodeRouteImport
+      parentRoute: typeof JourneysRoute
+    }
     '/insurance/$slug': {
       id: '/insurance/$slug'
       path: '/$slug'
@@ -2041,6 +2184,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/expedition-cruises/$slug'
       preLoaderRoute: typeof ExpeditionCruisesSlugRouteImport
       parentRoute: typeof ExpeditionCruisesRoute
+    }
+    '/destinations/$region': {
+      id: '/destinations/$region'
+      path: '/$region'
+      fullPath: '/destinations/$region'
+      preLoaderRoute: typeof DestinationsRegionRouteImport
+      parentRoute: typeof DestinationsRoute
     }
     '/cultural/$slug': {
       id: '/cultural/$slug'
@@ -2110,6 +2260,13 @@ declare module '@tanstack/react-router' {
       path: '/payments'
       fullPath: '/admin/payments'
       preLoaderRoute: typeof AdminPaymentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/partners': {
+      id: '/admin/partners'
+      path: '/partners'
+      fullPath: '/admin/partners'
+      preLoaderRoute: typeof AdminPartnersRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/kyc': {
@@ -2217,6 +2374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/destinations/$region/$country': {
+      id: '/destinations/$region/$country'
+      path: '/$country'
+      fullPath: '/destinations/$region/$country'
+      preLoaderRoute: typeof DestinationsRegionCountryRouteImport
+      parentRoute: typeof DestinationsRegionRoute
+    }
     '/.mcp/invoke-tool/$tool': {
       id: '/.mcp/invoke-tool/$tool'
       path: '/.mcp/invoke-tool/$tool'
@@ -2230,6 +2394,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/.lovable/oauth/consent'
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/destinations/$region/$country/$destination': {
+      id: '/destinations/$region/$country/$destination'
+      path: '/$destination'
+      fullPath: '/destinations/$region/$country/$destination'
+      preLoaderRoute: typeof DestinationsRegionCountryDestinationRouteImport
+      parentRoute: typeof DestinationsRegionCountryRoute
     }
   }
 }
@@ -2265,6 +2436,7 @@ interface AdminRouteChildren {
   AdminContentRoute: typeof AdminContentRoute
   AdminCrmRoute: typeof AdminCrmRoute
   AdminKycRoute: typeof AdminKycRoute
+  AdminPartnersRoute: typeof AdminPartnersRoute
   AdminPaymentsRoute: typeof AdminPaymentsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSuperRoute: typeof AdminSuperRoute
@@ -2280,6 +2452,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminContentRoute: AdminContentRoute,
   AdminCrmRoute: AdminCrmRoute,
   AdminKycRoute: AdminKycRoute,
+  AdminPartnersRoute: AdminPartnersRoute,
   AdminPaymentsRoute: AdminPaymentsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSuperRoute: AdminSuperRoute,
@@ -2344,6 +2517,46 @@ const CulturalRouteWithChildren = CulturalRoute._addFileChildren(
   CulturalRouteChildren,
 )
 
+interface DestinationsRegionCountryRouteChildren {
+  DestinationsRegionCountryDestinationRoute: typeof DestinationsRegionCountryDestinationRoute
+}
+
+const DestinationsRegionCountryRouteChildren: DestinationsRegionCountryRouteChildren =
+  {
+    DestinationsRegionCountryDestinationRoute:
+      DestinationsRegionCountryDestinationRoute,
+  }
+
+const DestinationsRegionCountryRouteWithChildren =
+  DestinationsRegionCountryRoute._addFileChildren(
+    DestinationsRegionCountryRouteChildren,
+  )
+
+interface DestinationsRegionRouteChildren {
+  DestinationsRegionCountryRoute: typeof DestinationsRegionCountryRouteWithChildren
+}
+
+const DestinationsRegionRouteChildren: DestinationsRegionRouteChildren = {
+  DestinationsRegionCountryRoute: DestinationsRegionCountryRouteWithChildren,
+}
+
+const DestinationsRegionRouteWithChildren =
+  DestinationsRegionRoute._addFileChildren(DestinationsRegionRouteChildren)
+
+interface DestinationsRouteChildren {
+  DestinationsRegionRoute: typeof DestinationsRegionRouteWithChildren
+  DestinationsIndexRoute: typeof DestinationsIndexRoute
+}
+
+const DestinationsRouteChildren: DestinationsRouteChildren = {
+  DestinationsRegionRoute: DestinationsRegionRouteWithChildren,
+  DestinationsIndexRoute: DestinationsIndexRoute,
+}
+
+const DestinationsRouteWithChildren = DestinationsRoute._addFileChildren(
+  DestinationsRouteChildren,
+)
+
 interface ExpeditionCruisesRouteChildren {
   ExpeditionCruisesSlugRoute: typeof ExpeditionCruisesSlugRoute
   ExpeditionCruisesIndexRoute: typeof ExpeditionCruisesIndexRoute
@@ -2396,6 +2609,20 @@ const InsuranceRouteChildren: InsuranceRouteChildren = {
 
 const InsuranceRouteWithChildren = InsuranceRoute._addFileChildren(
   InsuranceRouteChildren,
+)
+
+interface JourneysRouteChildren {
+  JourneysCodeRoute: typeof JourneysCodeRoute
+  JourneysIndexRoute: typeof JourneysIndexRoute
+}
+
+const JourneysRouteChildren: JourneysRouteChildren = {
+  JourneysCodeRoute: JourneysCodeRoute,
+  JourneysIndexRoute: JourneysIndexRoute,
+}
+
+const JourneysRouteWithChildren = JourneysRoute._addFileChildren(
+  JourneysRouteChildren,
 )
 
 interface PolarExpeditionsRouteChildren {
@@ -2573,6 +2800,7 @@ const rootRouteChildren: RootRouteChildren = {
   CookiesRoute: CookiesRoute,
   CruisesRoute: CruisesRouteWithChildren,
   CulturalRoute: CulturalRouteWithChildren,
+  DestinationsRoute: DestinationsRouteWithChildren,
   ExpeditionCruisesRoute: ExpeditionCruisesRouteWithChildren,
   FamilyRoute: FamilyRouteWithChildren,
   FdFlightsRoute: FdFlightsRoute,
@@ -2581,6 +2809,7 @@ const rootRouteChildren: RootRouteChildren = {
   HoneymoonRoute: HoneymoonRouteWithChildren,
   HotelsRoute: HotelsRoute,
   InsuranceRoute: InsuranceRouteWithChildren,
+  JourneysRoute: JourneysRouteWithChildren,
   KycRoute: KycRoute,
   McpRoute: McpRoute,
   MembershipRoute: MembershipRoute,

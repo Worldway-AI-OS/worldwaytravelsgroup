@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { portal, type PortalUser } from "@/lib/portal-store";
 import { PortalShell } from "@/components/portal-shell";
 import { useVerifiedRole } from "@/hooks/use-verified-role";
-import { LayoutDashboard, Users, Briefcase, ClipboardList, ShieldAlert, Contact2, KeyRound, CreditCard, FileCog, ScrollText, Settings, BadgeCheck } from "lucide-react";
+import { LayoutDashboard, Users, Briefcase, ClipboardList, ShieldAlert, Contact2, KeyRound, CreditCard, FileCog, ScrollText, Settings, BadgeCheck, PlugZap } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -21,6 +21,7 @@ const NAV = [
   { to: "/admin/bookings", label: "Bookings", icon: <ClipboardList className="h-4 w-4" /> },
   { to: "/admin/payments", label: "Payments", icon: <CreditCard className="h-4 w-4" /> },
   { to: "/admin/api", label: "API Management", icon: <KeyRound className="h-4 w-4" /> },
+  { to: "/admin/partners", label: "Partner connectors", icon: <PlugZap className="h-4 w-4" /> },
   { to: "/admin/users", label: "Users", icon: <Users className="h-4 w-4" /> },
   { to: "/admin/agents", label: "Agents", icon: <Briefcase className="h-4 w-4" /> },
   { to: "/admin/kyc", label: "KYC & Compliance", icon: <BadgeCheck className="h-4 w-4" /> },

@@ -11,9 +11,8 @@ import { MembershipUpgradeDialog } from "@/components/membership-upgrade-dialog"
 import { LocationAutocomplete } from "@/components/location-autocomplete";
 
 export const Route = createFileRoute("/concierge")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    prompt: typeof search.prompt === "string" ? search.prompt.slice(0, 400) : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { prompt?: string } =>
+    typeof search.prompt === "string" ? { prompt: search.prompt.slice(0, 400) } : {},
   head: () => ({
     meta: [
       { title: "AI Concierge — Worldway Travels Group" },
