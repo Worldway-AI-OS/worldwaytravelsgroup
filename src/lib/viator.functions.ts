@@ -79,13 +79,19 @@ export const getViatorSchedule = createServerFn({ method: "POST" })
 export const getViatorCategories = createServerFn({ method: "GET" }).handler(async () => {
   const { viatorTags } = await import("./viator.server");
   const rows = await viatorTags();
-  // Top-level tags (no parents) make the most useful category facet.
-  const roots = rows.filter((t) => t.parents.length === 0);
-  const source = roots.length > 8 ? roots : rows;
+  // Real taxonomy categories are root tags that parent many other tags.
+  // Plain root tags also include amenity/accessibility labels ("24-Hour Front
+  // Desk", "Accessible-height sink"), which are useless as a category facet.
+  const childCount = new Map<number, number>();
+  for (const t of rows) {
+    for (const p of t.parents) childCount.set(p, (childCount.get(p) ?? 0) + 1);
+  }
+  const roots = rows.filter((t) => t.parents.length === 0 && (childCount.get(t.id) ?? 0) >= 3);
+  const source = roots.length >= 8 ? roots : rows.filter((t) => t.parents.length === 0);
   return {
     categories: source
       .map((t) => ({ id: t.id, name: t.name }))
       .sort((a, b) => a.name.localeCompare(b.name))
-      .slice(0, 60),
+      .slice(0, 40),
   };
 });
