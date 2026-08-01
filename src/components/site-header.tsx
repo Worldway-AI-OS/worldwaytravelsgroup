@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { Search } from "lucide-react";
 import { useSyncExternalStore, useState, useRef, useEffect } from "react";
 import logo from "@/assets/worldway-logo.jpeg.asset.json";
 import { portal } from "@/lib/portal-store";
