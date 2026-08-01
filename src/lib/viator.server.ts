@@ -160,6 +160,7 @@ type RawProduct = {
   productCode?: string;
   title?: string;
   description?: string;
+  status?: string;
   images?: {
     variants?: { url?: string; width?: number; height?: number }[];
     isCover?: boolean;
