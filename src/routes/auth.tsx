@@ -90,8 +90,8 @@ function AuthPage() {
         if (error) throw error;
         toast.success("Account created — you're signed in.");
       }
-    } catch (e: any) {
-      setErr(e?.message ?? "Something went wrong.");
+    } catch (e: unknown) {
+      setErr((e as { message?: string })?.message ?? "Something went wrong.");
     } finally {
       setBusy(false);
     }
@@ -107,8 +107,8 @@ function AuthPage() {
       });
       if (result.error) throw result.error;
       // if redirected: browser navigates away
-    } catch (e: any) {
-      setErr(e?.message ?? "Google sign-in failed.");
+    } catch (e: unknown) {
+      setErr((e as { message?: string })?.message ?? "Google sign-in failed.");
       setBusy(false);
     }
   }

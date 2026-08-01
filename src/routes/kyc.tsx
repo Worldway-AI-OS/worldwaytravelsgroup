@@ -129,10 +129,6 @@ function KycPage() {
   }, [applicant]);
   const spec = KYC_DOCS.find((d) => d.type === doc.type)!;
 
-  // Keep the selected doc type valid when the applicant filter changes.
-  if (applicant && !availableDocs.some((d) => d.type === doc.type) && availableDocs[0]) {
-  }
-
   function startApplication(e: React.FormEvent) {
     e.preventDefault();
     const a = kyc.createApplicant({ ...form, status: "draft" });
