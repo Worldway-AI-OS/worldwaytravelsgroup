@@ -28,11 +28,13 @@ function DestinationsIndex() {
   const regions = allRegions();
   return (
     <div className="mx-auto max-w-7xl px-4 py-14">
-      <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Where we travel</p>
+      <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+        Where we travel
+      </p>
       <h1 className="mt-2 font-serif text-4xl">Destinations</h1>
       <p className="mt-3 max-w-3xl text-muted-foreground">
-        Every Worldway destination is mapped to the partners, ships, lodges and guides we trust there. Choose a region to drill
-        down through countries, states and individual destinations.
+        Every Worldway destination is mapped to the partners, ships, lodges and guides we trust
+        there. Choose a region to drill down through countries, states and individual destinations.
       </p>
       <DemoNotice className="mt-5 max-w-3xl" />
 

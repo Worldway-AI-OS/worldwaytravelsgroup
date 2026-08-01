@@ -14,7 +14,10 @@ export const Route = createFileRoute("/account/travellers")({
       { title: "Saved travellers — Worldway Travels Group" },
       { name: "description", content: "Store passenger details once and book faster every time." },
       { property: "og:title", content: "Saved travellers — Worldway Travels Group" },
-      { property: "og:description", content: "Store passenger details once and book faster every time." },
+      {
+        property: "og:description",
+        content: "Store passenger details once and book faster every time.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -33,7 +36,10 @@ const BLANK = {
 
 function Travellers() {
   const qc = useQueryClient();
-  const { data = [], isLoading } = useQuery({ queryKey: ["account", "travellers"], queryFn: accountApi.travellers });
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["account", "travellers"],
+    queryFn: accountApi.travellers,
+  });
   const [form, setForm] = useState(BLANK);
 
   const add = useMutation({
@@ -73,30 +79,58 @@ function Travellers() {
         >
           <div>
             <Label htmlFor="t-name">Full name (as in passport)</Label>
-            <Input id="t-name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+            <Input
+              id="t-name"
+              value={form.full_name}
+              onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+            />
           </div>
           <div>
             <Label htmlFor="t-dob">Date of birth</Label>
-            <Input id="t-dob" type="date" value={form.date_of_birth} onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })} />
+            <Input
+              id="t-dob"
+              type="date"
+              value={form.date_of_birth}
+              onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })}
+            />
           </div>
           <div>
             <Label htmlFor="t-nat">Nationality</Label>
-            <Input id="t-nat" value={form.nationality} onChange={(e) => setForm({ ...form, nationality: e.target.value })} />
+            <Input
+              id="t-nat"
+              value={form.nationality}
+              onChange={(e) => setForm({ ...form, nationality: e.target.value })}
+            />
           </div>
           <div>
             <Label htmlFor="t-pp">Passport number</Label>
-            <Input id="t-pp" value={form.passport_number} onChange={(e) => setForm({ ...form, passport_number: e.target.value })} />
+            <Input
+              id="t-pp"
+              value={form.passport_number}
+              onChange={(e) => setForm({ ...form, passport_number: e.target.value })}
+            />
           </div>
           <div>
             <Label htmlFor="t-ppx">Passport expiry</Label>
-            <Input id="t-ppx" type="date" value={form.passport_expiry} onChange={(e) => setForm({ ...form, passport_expiry: e.target.value })} />
+            <Input
+              id="t-ppx"
+              type="date"
+              value={form.passport_expiry}
+              onChange={(e) => setForm({ ...form, passport_expiry: e.target.value })}
+            />
           </div>
           <div>
             <Label htmlFor="t-ff">Frequent flyer</Label>
-            <Input id="t-ff" value={form.frequent_flyer} onChange={(e) => setForm({ ...form, frequent_flyer: e.target.value })} />
+            <Input
+              id="t-ff"
+              value={form.frequent_flyer}
+              onChange={(e) => setForm({ ...form, frequent_flyer: e.target.value })}
+            />
           </div>
           <div className="lg:col-span-3">
-            <Button type="submit" disabled={add.isPending}>{add.isPending ? "Saving…" : "Save traveller"}</Button>
+            <Button type="submit" disabled={add.isPending}>
+              {add.isPending ? "Saving…" : "Save traveller"}
+            </Button>
           </div>
         </form>
       </Panel>

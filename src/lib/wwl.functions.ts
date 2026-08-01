@@ -33,86 +33,116 @@ export const getPartnerManifest = createServerFn({ method: "GET" }).handler(asyn
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date");
 const shortStr = (max = 120) => z.string().trim().min(1).max(max);
 
-const flightsSchema = z.object({
-  origin: shortStr(10).optional(),
-  destination: shortStr(10).optional(),
-  depart_date: isoDate.optional(),
-  return_date: isoDate.optional(),
-  legs: z.array(z.object({
-    origin: shortStr(10),
-    destination: shortStr(10),
+const flightsSchema = z
+  .object({
+    origin: shortStr(10).optional(),
+    destination: shortStr(10).optional(),
+    depart_date: isoDate.optional(),
+    return_date: isoDate.optional(),
+    legs: z
+      .array(
+        z.object({
+          origin: shortStr(10),
+          destination: shortStr(10),
+          date: isoDate,
+          preferredTime: z
+            .string()
+            .regex(/^\d{2}:\d{2}$/)
+            .optional(),
+        }),
+      )
+      .min(1)
+      .max(6)
+      .optional(),
+    trip_type: z.enum(["one_way", "round_trip", "multi_city"]).optional(),
+    passengers: z.number().int().min(1).max(9).optional(),
+    cabin: z.enum(["economy", "premium_economy", "business", "first"]).optional(),
+  })
+  .strict()
+  .refine((v) => (v.legs && v.legs.length > 0) || (v.origin && v.destination && v.depart_date), {
+    message: "Provide either origin+destination+depart_date or legs[]",
+  });
+
+const hotelsSchema = z
+  .object({
+    destination: shortStr(120),
+    check_in: isoDate,
+    check_out: isoDate,
+    guests: z.number().int().min(1).max(20).optional(),
+    rooms: z.number().int().min(1).max(10).optional(),
+  })
+  .strict();
+
+const activitiesSchema = z
+  .object({
+    destination: shortStr(120),
+    date: isoDate.optional(),
+    travelers: z.number().int().min(1).max(30).optional(),
+    category: shortStr(60).optional(),
+  })
+  .strict();
+
+const transfersSchema = z
+  .object({
+    pickup: shortStr(200),
+    dropoff: shortStr(200),
     date: isoDate,
-    preferredTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-  })).min(1).max(6).optional(),
-  trip_type: z.enum(["one_way", "round_trip", "multi_city"]).optional(),
-  passengers: z.number().int().min(1).max(9).optional(),
-  cabin: z.enum(["economy", "premium_economy", "business", "first"]).optional(),
-}).strict().refine(
-  (v) => (v.legs && v.legs.length > 0) || (v.origin && v.destination && v.depart_date),
-  { message: "Provide either origin+destination+depart_date or legs[]" },
-);
+    time: z
+      .string()
+      .regex(/^\d{2}:\d{2}$/)
+      .optional(),
+    passengers: z.number().int().min(1).max(50).optional(),
+    vehicle: shortStr(60).optional(),
+  })
+  .strict();
 
-const hotelsSchema = z.object({
-  destination: shortStr(120),
-  check_in: isoDate,
-  check_out: isoDate,
-  guests: z.number().int().min(1).max(20).optional(),
-  rooms: z.number().int().min(1).max(10).optional(),
-}).strict();
+const busesSchema = z
+  .object({
+    origin: shortStr(120),
+    destination: shortStr(120),
+    date: isoDate,
+    passengers: z.number().int().min(1).max(50).optional(),
+  })
+  .strict();
 
-const activitiesSchema = z.object({
-  destination: shortStr(120),
-  date: isoDate.optional(),
-  travelers: z.number().int().min(1).max(30).optional(),
-  category: shortStr(60).optional(),
-}).strict();
+const privateJetsSchema = z
+  .object({
+    origin: shortStr(20),
+    destination: shortStr(20),
+    depart_date: isoDate,
+    return_date: isoDate.optional(),
+    passengers: z.number().int().min(1).max(20),
+    aircraft: shortStr(60).optional(),
+  })
+  .strict();
 
-const transfersSchema = z.object({
-  pickup: shortStr(200),
-  dropoff: shortStr(200),
-  date: isoDate,
-  time: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-  passengers: z.number().int().min(1).max(50).optional(),
-  vehicle: shortStr(60).optional(),
-}).strict();
+const tripBuilderSchema = z
+  .object({
+    destination: shortStr(200),
+    start_date: isoDate,
+    end_date: isoDate,
+    travelers: z.number().int().min(1).max(30),
+    budget: z.number().nonnegative().max(1_000_000_000).optional(),
+    interests: z.array(shortStr(60)).max(20).optional(),
+    notes: z.string().max(2000).optional(),
+  })
+  .strict();
 
-const busesSchema = z.object({
-  origin: shortStr(120),
-  destination: shortStr(120),
-  date: isoDate,
-  passengers: z.number().int().min(1).max(50).optional(),
-}).strict();
+const conciergeSchema = z
+  .object({
+    message: z.string().trim().min(1).max(4000),
+    session_id: z.string().max(120).optional(),
+    context: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
+  })
+  .strict();
 
-const privateJetsSchema = z.object({
-  origin: shortStr(20),
-  destination: shortStr(20),
-  depart_date: isoDate,
-  return_date: isoDate.optional(),
-  passengers: z.number().int().min(1).max(20),
-  aircraft: shortStr(60).optional(),
-}).strict();
-
-const tripBuilderSchema = z.object({
-  destination: shortStr(200),
-  start_date: isoDate,
-  end_date: isoDate,
-  travelers: z.number().int().min(1).max(30),
-  budget: z.number().nonnegative().max(1_000_000_000).optional(),
-  interests: z.array(shortStr(60)).max(20).optional(),
-  notes: z.string().max(2000).optional(),
-}).strict();
-
-const conciergeSchema = z.object({
-  message: z.string().trim().min(1).max(4000),
-  session_id: z.string().max(120).optional(),
-  context: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
-}).strict();
-
-const lookupSchema = z.object({
-  kind: z.enum(["airports", "cities", "locations"]),
-  query: z.string().trim().min(1).max(120),
-  limit: z.number().int().min(1).max(25).optional(),
-}).strict();
+const lookupSchema = z
+  .object({
+    kind: z.enum(["airports", "cities", "locations"]),
+    query: z.string().trim().min(1).max(120),
+    limit: z.number().int().min(1).max(25).optional(),
+  })
+  .strict();
 
 // -------- Partner lookup (no auth: powers autocomplete) --------
 export const lookupPartner = createServerFn({ method: "POST" })
@@ -220,7 +250,9 @@ export const walletBalance = createServerFn({ method: "POST" })
 
 export const walletTransactions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => clientIdSchema.extend({ limit: z.number().int().min(1).max(100).optional() }).parse(d))
+  .inputValidator((d: unknown) =>
+    clientIdSchema.extend({ limit: z.number().int().min(1).max(100).optional() }).parse(d),
+  )
   .handler(async ({ data, context }) => {
     const { assertWalletOwner, callPartner } = await import("./wwl.server");
     await assertWalletOwner(context as unknown as AuthCtx, data.clientEmail);
@@ -240,11 +272,13 @@ export const createTopup = createServerFn({ method: "POST" })
 export const verifyTopup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({
-      method: z.enum(["razorpay", "paypal"]),
-      reference: z.string().min(1).max(200),
-      clientEmail: z.string().email().max(255),
-    }).parse(d),
+    z
+      .object({
+        method: z.enum(["razorpay", "paypal"]),
+        reference: z.string().min(1).max(200),
+        clientEmail: z.string().email().max(255),
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     const { assertWalletOwner, callPartner } = await import("./wwl.server");
@@ -276,31 +310,131 @@ export type ProductDef = {
 };
 
 export const PRODUCT_REGISTRY: ReadonlyArray<ProductDef> = [
-  { key: "flights", label: "Flights", category: "travel", status: "live", route: "/flights", endpoint: ENDPOINT_PATHS.flights },
-  { key: "hotels", label: "Hotels", category: "travel", status: "live", route: "/hotels", endpoint: ENDPOINT_PATHS.hotels },
-  { key: "activities", label: "Activities & Experiences", category: "travel", status: "live", route: "/activities", endpoint: ENDPOINT_PATHS.activities },
-  { key: "transfers", label: "Airport & City Transfers", category: "ground", status: "live", route: "/transfers", endpoint: ENDPOINT_PATHS.transfers },
-  { key: "buses", label: "Buses", category: "ground", status: "live", route: "/buses", endpoint: ENDPOINT_PATHS.buses },
-  { key: "privateJets", label: "Private Jets", category: "aviation", status: "live", route: "/private-jets", endpoint: ENDPOINT_PATHS.privateJets },
-  { key: "tripBuilder", label: "Trip Builder", category: "planning", status: "live", route: "/trip-builder", endpoint: ENDPOINT_PATHS.tripBuilder },
-  { key: "concierge", label: "AI Concierge", category: "concierge", status: "live", route: "/concierge", endpoint: ENDPOINT_PATHS.concierge },
-  { key: "cruises", label: "Cruises", category: "travel", status: "dormant", note: "Awaiting /cruises/search confirmation" },
-  { key: "rail", label: "Rail", category: "ground", status: "dormant", note: "Awaiting /rail/search confirmation" },
-  { key: "carRental", label: "Car Rental", category: "ground", status: "dormant", note: "Awaiting /car-rental/search confirmation" },
-  { key: "villas", label: "Luxury Villas", category: "travel", status: "dormant", note: "Awaiting /villas/search confirmation" },
-  { key: "yachts", label: "Yacht Charters", category: "aviation", status: "dormant", note: "Awaiting /yachts/quote confirmation" },
-  { key: "visa", label: "Visa Assistance", category: "planning", status: "dormant", note: "Awaiting /visa/apply confirmation" },
-  { key: "insurance", label: "Travel Insurance", category: "planning", status: "dormant", note: "Awaiting /insurance/quote confirmation" },
+  {
+    key: "flights",
+    label: "Flights",
+    category: "travel",
+    status: "live",
+    route: "/flights",
+    endpoint: ENDPOINT_PATHS.flights,
+  },
+  {
+    key: "hotels",
+    label: "Hotels",
+    category: "travel",
+    status: "live",
+    route: "/hotels",
+    endpoint: ENDPOINT_PATHS.hotels,
+  },
+  {
+    key: "activities",
+    label: "Activities & Experiences",
+    category: "travel",
+    status: "live",
+    route: "/activities",
+    endpoint: ENDPOINT_PATHS.activities,
+  },
+  {
+    key: "transfers",
+    label: "Airport & City Transfers",
+    category: "ground",
+    status: "live",
+    route: "/transfers",
+    endpoint: ENDPOINT_PATHS.transfers,
+  },
+  {
+    key: "buses",
+    label: "Buses",
+    category: "ground",
+    status: "live",
+    route: "/buses",
+    endpoint: ENDPOINT_PATHS.buses,
+  },
+  {
+    key: "privateJets",
+    label: "Private Jets",
+    category: "aviation",
+    status: "live",
+    route: "/private-jets",
+    endpoint: ENDPOINT_PATHS.privateJets,
+  },
+  {
+    key: "tripBuilder",
+    label: "Trip Builder",
+    category: "planning",
+    status: "live",
+    route: "/trip-builder",
+    endpoint: ENDPOINT_PATHS.tripBuilder,
+  },
+  {
+    key: "concierge",
+    label: "AI Concierge",
+    category: "concierge",
+    status: "live",
+    route: "/concierge",
+    endpoint: ENDPOINT_PATHS.concierge,
+  },
+  {
+    key: "cruises",
+    label: "Cruises",
+    category: "travel",
+    status: "dormant",
+    note: "Awaiting /cruises/search confirmation",
+  },
+  {
+    key: "rail",
+    label: "Rail",
+    category: "ground",
+    status: "dormant",
+    note: "Awaiting /rail/search confirmation",
+  },
+  {
+    key: "carRental",
+    label: "Car Rental",
+    category: "ground",
+    status: "dormant",
+    note: "Awaiting /car-rental/search confirmation",
+  },
+  {
+    key: "villas",
+    label: "Luxury Villas",
+    category: "travel",
+    status: "dormant",
+    note: "Awaiting /villas/search confirmation",
+  },
+  {
+    key: "yachts",
+    label: "Yacht Charters",
+    category: "aviation",
+    status: "dormant",
+    note: "Awaiting /yachts/quote confirmation",
+  },
+  {
+    key: "visa",
+    label: "Visa Assistance",
+    category: "planning",
+    status: "dormant",
+    note: "Awaiting /visa/apply confirmation",
+  },
+  {
+    key: "insurance",
+    label: "Travel Insurance",
+    category: "planning",
+    status: "dormant",
+    note: "Awaiting /insurance/quote confirmation",
+  },
 ];
 
 function makeDormantFn(productKey: string) {
   return createServerFn({ method: "POST" })
     .inputValidator((d: unknown) => (d ?? {}) as Record<string, unknown>)
-    .handler(async (): Promise<PartnerResult> => ({
-      ok: false,
-      status: 501,
-      error: `Product "${productKey}" is coming soon — awaiting official partner API confirmation.`,
-    }));
+    .handler(
+      async (): Promise<PartnerResult> => ({
+        ok: false,
+        status: 501,
+        error: `Product "${productKey}" is coming soon — awaiting official partner API confirmation.`,
+      }),
+    );
 }
 
 export const searchCruises = makeDormantFn("cruises");
@@ -318,7 +452,8 @@ export function validateProductRegistry(): { total: number; live: number; dorman
     keys.add(p.key);
     if (p.status === "live") {
       if (!p.endpoint) throw new Error(`Live product "${p.key}" is missing endpoint`);
-      if (!p.route || !p.route.startsWith("/")) throw new Error(`Live product "${p.key}" has invalid route`);
+      if (!p.route || !p.route.startsWith("/"))
+        throw new Error(`Live product "${p.key}" has invalid route`);
     } else {
       if (p.endpoint) throw new Error(`Dormant product "${p.key}" must not declare an endpoint`);
     }

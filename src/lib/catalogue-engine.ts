@@ -17,8 +17,18 @@ import type {
 } from "./catalogue-types";
 
 const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 // kind -> supplier registry key
@@ -72,11 +82,17 @@ const STYLE_BY_KIND: Partial<Record<CollectionKind, string[]>> = {
 };
 
 const INTEREST_RULES: { interest: string; test: RegExp }[] = [
-  { interest: "Wildlife", test: /wildlife|safari|big five|penguin|polar bear|whale|bird|gorilla|tiger/i },
+  {
+    interest: "Wildlife",
+    test: /wildlife|safari|big five|penguin|polar bear|whale|bird|gorilla|tiger/i,
+  },
   { interest: "Culinary", test: /dining|chef|michelin|wine|cuisine|culinary|tasting|sommelier/i },
   { interest: "Wellness", test: /spa|wellness|yoga|ayurved|retreat|detox|thermal/i },
   { interest: "Adventure", test: /zodiac|kayak|trek|hik|dive|snorkel|expedition|heli-ski|climb/i },
-  { interest: "Culture & heritage", test: /temple|museum|heritage|history|palace|archaeolog|ancient|art/i },
+  {
+    interest: "Culture & heritage",
+    test: /temple|museum|heritage|history|palace|archaeolog|ancient|art/i,
+  },
   { interest: "Beach & islands", test: /beach|island|reef|lagoon|coast|atoll/i },
   { interest: "Romance", test: /honeymoon|romantic|couple|private dinner|sunset/i },
   { interest: "Family", test: /family|kids|children|teen/i },
@@ -101,7 +117,8 @@ function luxuryLevel(price?: number): CatalogueProduct["luxuryLevel"] {
 
 function groupSize(kind: CollectionKind, item: CollectionItem): CatalogueProduct["groupSize"] {
   if (kind === "small-group") return "small-group";
-  if (["tailor-made", "villas", "yachts", "aviation", "transfers", "honeymoon"].includes(kind)) return "private";
+  if (["tailor-made", "villas", "yachts", "aviation", "transfers", "honeymoon"].includes(kind))
+    return "private";
   const cap = item.capacity?.match(/(\d[\d,]*)/);
   if (cap) {
     const n = Number(cap[1].replace(/,/g, ""));
@@ -116,7 +133,15 @@ function countryOf(item: CollectionItem): string {
 }
 
 function textOf(item: CollectionItem): string {
-  return [item.title, item.subtitle, item.location, item.operator, ...(item.highlights ?? []), ...(item.inclusions ?? []), ...(item.tags ?? [])]
+  return [
+    item.title,
+    item.subtitle,
+    item.location,
+    item.operator,
+    ...(item.highlights ?? []),
+    ...(item.inclusions ?? []),
+    ...(item.tags ?? []),
+  ]
     .filter(Boolean)
     .join(" ");
 }
@@ -132,7 +157,7 @@ function supplierStatusFor(kind: CollectionKind): SupplierStatus {
 let registryCache: Record<string, string> | null = null;
 function REGISTRY_STATUS(): Record<string, string> {
   if (registryCache) return registryCache;
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+
   const out: Record<string, string> = {};
   for (const p of SUPPLIER_REGISTRY) out[p.key] = p.status;
   registryCache = out;
@@ -242,7 +267,8 @@ function matches(p: CatalogueProduct, f: CatalogueFilters): boolean {
   if (f.priceMin != null && (p.priceFrom ?? 0) < f.priceMin) return false;
   if (f.priceMax != null && p.priceFrom != null && p.priceFrom > f.priceMax) return false;
   if (f.durationMin != null && (p.durationNights ?? 0) < f.durationMin) return false;
-  if (f.durationMax != null && p.durationNights != null && p.durationNights > f.durationMax) return false;
+  if (f.durationMax != null && p.durationNights != null && p.durationNights > f.durationMax)
+    return false;
   return true;
 }
 
@@ -288,8 +314,14 @@ function buildFacets(items: CatalogueProduct[]): CatalogueFacets {
     luxuryLevels: uniq(items.map((i) => i.luxuryLevel)),
     groupSizes: uniq(items.map((i) => i.groupSize)),
     departureMonths: MONTHS,
-    priceRange: { min: prices.length ? Math.min(...prices) : 0, max: prices.length ? Math.max(...prices) : 0 },
-    durationRange: { min: durations.length ? Math.min(...durations) : 0, max: durations.length ? Math.max(...durations) : 0 },
+    priceRange: {
+      min: prices.length ? Math.min(...prices) : 0,
+      max: prices.length ? Math.max(...prices) : 0,
+    },
+    durationRange: {
+      min: durations.length ? Math.min(...durations) : 0,
+      max: durations.length ? Math.max(...durations) : 0,
+    },
   };
 }
 
@@ -328,12 +360,17 @@ export function queryCatalogue(input: QueryInput): CatalogueQueryResult {
   };
 }
 
-export function getCatalogueProductBySlug(kind: CollectionKind, slug: string): CatalogueProduct | null {
+export function getCatalogueProductBySlug(
+  kind: CollectionKind,
+  slug: string,
+): CatalogueProduct | null {
   return catalogueIndex().find((p) => p.kind === kind && p.slug === slug) ?? null;
 }
 
 export function relatedProducts(product: CatalogueProduct, limit = 3): CatalogueProduct[] {
-  const pool = catalogueIndex().filter((p) => !(p.kind === product.kind && p.slug === product.slug));
+  const pool = catalogueIndex().filter(
+    (p) => !(p.kind === product.kind && p.slug === product.slug),
+  );
   const scored = pool.map((p) => {
     let s = 0;
     if (p.kind === product.kind) s += 4;
@@ -343,7 +380,10 @@ export function relatedProducts(product: CatalogueProduct, limit = 3): Catalogue
     if (p.luxuryLevel === product.luxuryLevel) s += 1;
     return { p, s };
   });
-  return scored.sort((a, b) => b.s - a.s).slice(0, limit).map((x) => x.p);
+  return scored
+    .sort((a, b) => b.s - a.s)
+    .slice(0, limit)
+    .map((x) => x.p);
 }
 
 export interface GlobalSearchGroup {
@@ -380,7 +420,10 @@ export function globalSearch(q: string, limit = 24) {
     .filter((c) => !lower || c.toLowerCase().includes(lower))
     .slice(0, 8);
   const collections = Object.values(collectionsMeta)
-    .filter((m) => !lower || m.title.toLowerCase().includes(lower) || m.intro.toLowerCase().includes(lower))
+    .filter(
+      (m) =>
+        !lower || m.title.toLowerCase().includes(lower) || m.intro.toLowerCase().includes(lower),
+    )
     .slice(0, 8)
     .map((m) => ({ slug: m.slug, title: m.title, path: m.detailBasePath }));
 

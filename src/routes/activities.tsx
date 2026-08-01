@@ -33,8 +33,17 @@ function ActivitiesPage() {
           travelers: Number(f.get("guests") || 2),
         })}
       >
-        <Field label="Destination"><LocationAutocomplete name="destination" kind="cities" required placeholder="Kyoto, Marrakech…" /></Field>
-        <Field label="Date"><input type="date" name="date" required className={inputClass} /></Field>
+        <Field label="Destination">
+          <LocationAutocomplete
+            name="destination"
+            kind="cities"
+            required
+            placeholder="Kyoto, Marrakech…"
+          />
+        </Field>
+        <Field label="Date">
+          <input type="date" name="date" required className={inputClass} />
+        </Field>
         <Field label="Category">
           <select name="category" className={inputClass} defaultValue="cultural">
             <option value="cultural">Cultural</option>
@@ -43,7 +52,9 @@ function ActivitiesPage() {
             <option value="wellness">Wellness</option>
           </select>
         </Field>
-        <Field label="Guests"><input type="number" min={1} defaultValue={2} name="guests" className={inputClass} /></Field>
+        <Field label="Guests">
+          <input type="number" min={1} defaultValue={2} name="guests" className={inputClass} />
+        </Field>
       </SearchForm>
     </PageShell>
   );

@@ -127,19 +127,35 @@ export function SiteHeader() {
     () => null,
   );
   const roleHome =
-    session?.role === "super_admin" ? "/admin/super"
-    : session?.role === "admin" ? "/admin"
-    : session?.role === "agent" ? "/agent"
-    : session?.role === "b2b" ? "/b2b"
-    : "/b2c";
+    session?.role === "super_admin"
+      ? "/admin/super"
+      : session?.role === "admin"
+        ? "/admin"
+        : session?.role === "agent"
+          ? "/agent"
+          : session?.role === "b2b"
+            ? "/b2b"
+            : "/b2c";
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center gap-6 px-6 py-3">
-        <Link to="/" aria-label="Worldway Travels Group home" className="mr-auto flex shrink-0 items-center gap-3 font-serif text-primary lg:mr-8">
-          <img src={logo.url} alt="Worldway Travels Group logo" className="h-10 w-10 rounded-full object-cover ring-1 ring-primary/40 shadow-[0_0_18px_-6px_oklch(0.82_0.13_85/0.55)]" />
+        <Link
+          to="/"
+          aria-label="Worldway Travels Group home"
+          className="mr-auto flex shrink-0 items-center gap-3 font-serif text-primary lg:mr-8"
+        >
+          <img
+            src={logo.url}
+            alt="Worldway Travels Group logo"
+            className="h-10 w-10 rounded-full object-cover ring-1 ring-primary/40 shadow-[0_0_18px_-6px_oklch(0.82_0.13_85/0.55)]"
+          />
           <span className="flex flex-col leading-tight whitespace-nowrap">
-            <span className="font-serif text-[0.95rem] tracking-[0.24em] text-primary">WORLDWAY</span>
-            <span className="text-[0.55rem] uppercase tracking-[0.44em] text-muted-foreground">Travels Group</span>
+            <span className="font-serif text-[0.95rem] tracking-[0.24em] text-primary">
+              WORLDWAY
+            </span>
+            <span className="text-[0.55rem] uppercase tracking-[0.44em] text-muted-foreground">
+              Travels Group
+            </span>
           </span>
         </Link>
         <nav className="hidden items-center gap-1 lg:flex">
@@ -176,7 +192,10 @@ export function SiteHeader() {
                 {session.name || session.email}
               </Link>
               <button
-                onClick={async () => { await portal.signOut(); nav({ to: "/" }); }}
+                onClick={async () => {
+                  await portal.signOut();
+                  nav({ to: "/" });
+                }}
                 className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[9px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-primary"
               >
                 Sign out

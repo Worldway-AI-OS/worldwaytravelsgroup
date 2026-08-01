@@ -8,7 +8,11 @@ export const Route = createFileRoute("/membership")({
   head: () => ({
     meta: [
       { title: "Membership — Worldway Travels Group" },
-      { name: "description", content: "Traveler, Travel Plus, Elite, and Enterprise memberships from Worldway Travels Group." },
+      {
+        name: "description",
+        content:
+          "Traveler, Travel Plus, Elite, and Enterprise memberships from Worldway Travels Group.",
+      },
     ],
   }),
   component: MembershipPage,
@@ -28,7 +32,10 @@ type Plan = {
 
 const PLANS: Plan[] = [
   {
-    id: "traveler", name: "Traveler", price: "Free", cadence: "forever",
+    id: "traveler",
+    name: "Traveler",
+    price: "Free",
+    cadence: "forever",
     tagline: "Everything you need to start.",
     icon: <Sparkles className="h-5 w-5" />,
     features: [
@@ -41,7 +48,10 @@ const PLANS: Plan[] = [
     cta: "Start free",
   },
   {
-    id: "travel_plus", name: "Travel Plus", price: "$199", cadence: "per year",
+    id: "travel_plus",
+    name: "Travel Plus",
+    price: "$199",
+    cadence: "per year",
     tagline: "Member-only pricing & priority care.",
     icon: <Crown className="h-5 w-5" />,
     features: [
@@ -55,7 +65,11 @@ const PLANS: Plan[] = [
     cta: "Choose Travel Plus",
   },
   {
-    id: "elite", name: "Elite", price: "$299–399", cadence: "per year", featured: true,
+    id: "elite",
+    name: "Elite",
+    price: "$299–399",
+    cadence: "per year",
+    featured: true,
     tagline: "Unlimited AI. Unlimited luxury.",
     icon: <Crown className="h-5 w-5" />,
     features: [
@@ -72,7 +86,10 @@ const PLANS: Plan[] = [
     cta: "Upgrade to Elite",
   },
   {
-    id: "elite_plus", name: "Elite Plus", price: "$599", cadence: "per year",
+    id: "elite_plus",
+    name: "Elite Plus",
+    price: "$599",
+    cadence: "per year",
     tagline: "Unlimited AI Concierge. Zero limits.",
     icon: <Crown className="h-5 w-5" />,
     features: [
@@ -87,7 +104,10 @@ const PLANS: Plan[] = [
     cta: "Upgrade to Elite Plus",
   },
   {
-    id: "enterprise", name: "Enterprise", price: "Custom", cadence: "contact sales",
+    id: "enterprise",
+    name: "Enterprise",
+    price: "Custom",
+    cadence: "contact sales",
     tagline: "White-label platform & full API.",
     icon: <Building2 className="h-5 w-5" />,
     features: [
@@ -106,9 +126,18 @@ function MembershipPage() {
   const session = portal.session();
 
   function choose(id: Plan["id"]) {
-    if (id === "enterprise") { nav({ to: "/b2b" }); return; }
-    if (!session) { nav({ to: "/auth" }); return; }
-    if (id === "traveler") { nav({ to: "/account" }); return; }
+    if (id === "enterprise") {
+      nav({ to: "/b2b" });
+      return;
+    }
+    if (!session) {
+      nav({ to: "/auth" });
+      return;
+    }
+    if (id === "traveler") {
+      nav({ to: "/account" });
+      return;
+    }
     // Paid tier upgrades run through a verified payment flow. Until checkout
     // is wired, hand the member off to the concierge to complete the upgrade.
     const label = PLANS.find((p) => p.id === id)?.name ?? "this plan";
@@ -129,9 +158,7 @@ function MembershipPage() {
           <div
             key={p.id}
             className={`relative flex flex-col rounded-2xl border p-6 backdrop-blur-xl ${
-              p.featured
-                ? "border-primary/50 bg-card/90 shadow-2xl"
-                : "border-border/60 bg-card/70"
+              p.featured ? "border-primary/50 bg-card/90 shadow-2xl" : "border-border/60 bg-card/70"
             }`}
             style={p.featured ? { boxShadow: "var(--shadow-glow)" } : undefined}
           >
@@ -140,13 +167,21 @@ function MembershipPage() {
                 Most popular
               </span>
             ) : null}
-            <div className="flex items-center gap-2 text-primary">{p.icon}<span className="text-xs uppercase tracking-[0.25em]">{p.name}</span></div>
+            <div className="flex items-center gap-2 text-primary">
+              {p.icon}
+              <span className="text-xs uppercase tracking-[0.25em]">{p.name}</span>
+            </div>
             <div className="mt-4 font-serif text-4xl text-foreground">{p.price}</div>
-            <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{p.cadence}</div>
+            <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              {p.cadence}
+            </div>
             <p className="mt-3 text-sm text-muted-foreground">{p.tagline}</p>
             <ul className="mt-5 flex-1 space-y-2 text-sm text-muted-foreground">
               {p.features.map((f) => (
-                <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />{f}</li>
+                <li key={f} className="flex gap-2">
+                  <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
+                  {f}
+                </li>
               ))}
             </ul>
             <button
@@ -165,8 +200,11 @@ function MembershipPage() {
         ))}
       </section>
       <div className="mx-auto mt-10 max-w-3xl px-6 pb-24 text-center text-xs text-muted-foreground">
-        Existing Enterprise, Agency, Company, HNI, UHNI, Corporate, White Label, and Partner memberships remain unchanged.{" "}
-        <Link to="/b2b" className="text-primary">Learn more</Link>
+        Existing Enterprise, Agency, Company, HNI, UHNI, Corporate, White Label, and Partner
+        memberships remain unchanged.{" "}
+        <Link to="/b2b" className="text-primary">
+          Learn more
+        </Link>
       </div>
     </PageShell>
   );

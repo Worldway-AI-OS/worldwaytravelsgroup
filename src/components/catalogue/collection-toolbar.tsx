@@ -1,7 +1,13 @@
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -24,7 +30,9 @@ function FacetSelect({
   if (options.length === 0) return null;
   return (
     <div className="space-y-1.5">
-      <Label className="text-[0.65rem] uppercase tracking-widest text-muted-foreground">{label}</Label>
+      <Label className="text-[0.65rem] uppercase tracking-widest text-muted-foreground">
+        {label}
+      </Label>
       <Select value={value ?? ANY} onValueChange={(v) => onChange(v === ANY ? undefined : v)}>
         <SelectTrigger className="h-9 text-sm">
           <SelectValue placeholder={`Any ${label.toLowerCase()}`} />
@@ -64,7 +72,9 @@ export function CollectionToolbar({
   onOpenChange: (v: boolean) => void;
 }) {
   const set = (patch: Partial<CatalogueFilters>) => onFilters({ ...filters, ...patch });
-  const activeCount = Object.entries(filters).filter(([k, v]) => k !== "q" && v !== undefined && v !== false).length;
+  const activeCount = Object.entries(filters).filter(
+    ([k, v]) => k !== "q" && v !== undefined && v !== false,
+  ).length;
   const maxPrice = Math.max(facets.priceRange.max, 1);
 
   return (
@@ -104,14 +114,54 @@ export function CollectionToolbar({
 
       {open && (
         <div className="mt-5 grid gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
-          <FacetSelect label="Destination" value={filters.destination} options={facets.destinations} onChange={(v) => set({ destination: v })} />
-          <FacetSelect label="Country" value={filters.country} options={facets.countries} onChange={(v) => set({ country: v })} />
-          <FacetSelect label="Travel style" value={filters.travelStyle} options={facets.travelStyles} onChange={(v) => set({ travelStyle: v })} />
-          <FacetSelect label="Interest" value={filters.interest} options={facets.interests} onChange={(v) => set({ interest: v })} />
-          <FacetSelect label="Luxury level" value={filters.luxuryLevel} options={facets.luxuryLevels} onChange={(v) => set({ luxuryLevel: v })} />
-          <FacetSelect label="Group size" value={filters.groupSize} options={facets.groupSizes} onChange={(v) => set({ groupSize: v })} />
-          <FacetSelect label="Departure month" value={filters.departureMonth} options={facets.departureMonths} onChange={(v) => set({ departureMonth: v })} />
-          <FacetSelect label="Supplier" value={filters.supplier} options={facets.suppliers} onChange={(v) => set({ supplier: v })} />
+          <FacetSelect
+            label="Destination"
+            value={filters.destination}
+            options={facets.destinations}
+            onChange={(v) => set({ destination: v })}
+          />
+          <FacetSelect
+            label="Country"
+            value={filters.country}
+            options={facets.countries}
+            onChange={(v) => set({ country: v })}
+          />
+          <FacetSelect
+            label="Travel style"
+            value={filters.travelStyle}
+            options={facets.travelStyles}
+            onChange={(v) => set({ travelStyle: v })}
+          />
+          <FacetSelect
+            label="Interest"
+            value={filters.interest}
+            options={facets.interests}
+            onChange={(v) => set({ interest: v })}
+          />
+          <FacetSelect
+            label="Luxury level"
+            value={filters.luxuryLevel}
+            options={facets.luxuryLevels}
+            onChange={(v) => set({ luxuryLevel: v })}
+          />
+          <FacetSelect
+            label="Group size"
+            value={filters.groupSize}
+            options={facets.groupSizes}
+            onChange={(v) => set({ groupSize: v })}
+          />
+          <FacetSelect
+            label="Departure month"
+            value={filters.departureMonth}
+            options={facets.departureMonths}
+            onChange={(v) => set({ departureMonth: v })}
+          />
+          <FacetSelect
+            label="Supplier"
+            value={filters.supplier}
+            options={facets.suppliers}
+            onChange={(v) => set({ supplier: v })}
+          />
 
           <div className="space-y-2 sm:col-span-2">
             <Label className="text-[0.65rem] uppercase tracking-widest text-muted-foreground">
@@ -135,21 +185,41 @@ export function CollectionToolbar({
               min={Math.max(0, facets.durationRange.min)}
               max={Math.max(facets.durationRange.max, 1)}
               step={1}
-              onValueChange={([v]) => set({ durationMax: v >= facets.durationRange.max ? undefined : v })}
+              onValueChange={([v]) =>
+                set({ durationMax: v >= facets.durationRange.max ? undefined : v })
+              }
             />
           </div>
 
           <div className="flex items-center gap-3">
-            <Switch id="family" checked={!!filters.familyFriendly} onCheckedChange={(v) => set({ familyFriendly: v || undefined })} />
-            <Label htmlFor="family" className="text-sm">Family friendly</Label>
+            <Switch
+              id="family"
+              checked={!!filters.familyFriendly}
+              onCheckedChange={(v) => set({ familyFriendly: v || undefined })}
+            />
+            <Label htmlFor="family" className="text-sm">
+              Family friendly
+            </Label>
           </div>
           <div className="flex items-center gap-3">
-            <Switch id="access" checked={!!filters.accessible} onCheckedChange={(v) => set({ accessible: v || undefined })} />
-            <Label htmlFor="access" className="text-sm">Accessibility friendly</Label>
+            <Switch
+              id="access"
+              checked={!!filters.accessible}
+              onCheckedChange={(v) => set({ accessible: v || undefined })}
+            />
+            <Label htmlFor="access" className="text-sm">
+              Accessibility friendly
+            </Label>
           </div>
           <div className="flex items-center gap-3">
-            <Switch id="avail" checked={!!filters.availableOnly} onCheckedChange={(v) => set({ availableOnly: v || undefined })} />
-            <Label htmlFor="avail" className="text-sm">Live supplier availability</Label>
+            <Switch
+              id="avail"
+              checked={!!filters.availableOnly}
+              onCheckedChange={(v) => set({ availableOnly: v || undefined })}
+            />
+            <Label htmlFor="avail" className="text-sm">
+              Live supplier availability
+            </Label>
           </div>
           <div className="flex items-end">
             <Button variant="ghost" className="h-9" onClick={() => onFilters({ q: filters.q })}>

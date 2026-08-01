@@ -33,9 +33,17 @@ function BusesPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     window.dispatchEvent(new Event("wwtg:search-submit"));
-    if (!origin || !destination) { setError("Please choose both cities."); return; }
-    if (!portal.canSearch()) { setGate(true); return; }
-    setLoading(true); setError(null); setData(null);
+    if (!origin || !destination) {
+      setError("Please choose both cities.");
+      return;
+    }
+    if (!portal.canSearch()) {
+      setGate(true);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    setData(null);
     try {
       const res = await runBusSearch({ data: { origin, destination, date, passengers } });
       if (!res.ok) setError(res.error ?? "Request failed");
@@ -62,21 +70,51 @@ function BusesPage() {
         <form onSubmit={onSubmit} className="space-y-5">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Field label="From">
-              <LocationAutocomplete name="origin_visible" kind="cities" required placeholder="Delhi, Rome, Bangkok…"
+              <LocationAutocomplete
+                name="origin_visible"
+                kind="cities"
+                required
+                placeholder="Delhi, Rome, Bangkok…"
                 onChange={setOrigin}
-                onSelect={(r) => setOrigin(r.city ?? r.airport_name ?? "")} />
+                onSelect={(r) => setOrigin(r.city ?? r.airport_name ?? "")}
+              />
             </Field>
             <Field label="To">
-              <LocationAutocomplete name="destination_visible" kind="cities" required placeholder="Jaipur, Florence, Chiang Mai…"
+              <LocationAutocomplete
+                name="destination_visible"
+                kind="cities"
+                required
+                placeholder="Jaipur, Florence, Chiang Mai…"
                 onChange={setDestination}
-                onSelect={(r) => setDestination(r.city ?? r.airport_name ?? "")} />
+                onSelect={(r) => setDestination(r.city ?? r.airport_name ?? "")}
+              />
             </Field>
-            <Field label="Date"><input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} /></Field>
-            <Field label="Passengers"><input type="number" min={1} max={50} value={passengers} onChange={(e) => setPassengers(Number(e.target.value) || 1)} className={inputClass} /></Field>
+            <Field label="Date">
+              <input
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Passengers">
+              <input
+                type="number"
+                min={1}
+                max={50}
+                value={passengers}
+                onChange={(e) => setPassengers(Number(e.target.value) || 1)}
+                className={inputClass}
+              />
+            </Field>
           </div>
           <div className="flex justify-end">
-            <button type="submit" disabled={loading}
-              className="rounded-full bg-primary px-8 py-3 text-xs uppercase tracking-[0.3em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-full bg-primary px-8 py-3 text-xs uppercase tracking-[0.3em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            >
               {loading ? "Searching…" : "Search Buses"}
             </button>
           </div>

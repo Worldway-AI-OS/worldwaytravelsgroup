@@ -17,9 +17,15 @@ export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
       { title: "My Account — Worldway Travels Group" },
-      { name: "description", content: "Manage your trips, bookings, travellers, documents and preferences." },
+      {
+        name: "description",
+        content: "Manage your trips, bookings, travellers, documents and preferences.",
+      },
       { property: "og:title", content: "My Account — Worldway Travels Group" },
-      { property: "og:description", content: "Manage your trips, bookings, travellers, documents and preferences." },
+      {
+        property: "og:description",
+        content: "Manage your trips, bookings, travellers, documents and preferences.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

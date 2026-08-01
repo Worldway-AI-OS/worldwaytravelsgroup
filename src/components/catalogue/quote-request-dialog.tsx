@@ -4,7 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { submitQuoteRequest } from "@/lib/catalogue-client";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 
@@ -53,7 +60,9 @@ export function QuoteRequestDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-serif text-2xl">Request a quotation</DialogTitle>
-          <DialogDescription>{product.title} — {product.location}</DialogDescription>
+          <DialogDescription>
+            {product.title} — {product.location}
+          </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="grid gap-2">
@@ -77,7 +86,14 @@ export function QuoteRequestDialog({
             </div>
             <div className="grid gap-2">
               <Label htmlFor="party_size">Travellers</Label>
-              <Input id="party_size" name="party_size" type="number" min={1} max={40} defaultValue={2} />
+              <Input
+                id="party_size"
+                name="party_size"
+                type="number"
+                min={1}
+                max={40}
+                defaultValue={2}
+              />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="budget">Budget</Label>
@@ -86,7 +102,12 @@ export function QuoteRequestDialog({
           </div>
           <div className="grid gap-2">
             <Label htmlFor="message">Anything we should know?</Label>
-            <Textarea id="message" name="message" rows={4} placeholder="Occasion, preferences, must-sees…" />
+            <Textarea
+              id="message"
+              name="message"
+              rows={4}
+              placeholder="Occasion, preferences, must-sees…"
+            />
           </div>
           <Button type="submit" disabled={busy} className="w-full">
             {busy ? "Sending…" : "Send request"}

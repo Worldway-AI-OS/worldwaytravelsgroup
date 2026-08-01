@@ -7,7 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs, CollectionItemCard, SectionHeading } from "@/components/CollectionTemplate";
 import { globalSearch, searchSuggestions, POPULAR_SEARCHES } from "@/lib/catalogue-engine";
-import { addRecentSearch, clearRecentSearches, getRecentSearches, trackCatalogueEvent } from "@/lib/catalogue-client";
+import {
+  addRecentSearch,
+  clearRecentSearches,
+  getRecentSearches,
+  trackCatalogueEvent,
+} from "@/lib/catalogue-client";
 
 export const Route = createFileRoute("/search")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -89,7 +94,9 @@ function SearchPage() {
                 aria-label="Search the catalogue"
               />
             </div>
-            <Button type="submit" size="lg">Search</Button>
+            <Button type="submit" size="lg">
+              Search
+            </Button>
           </form>
 
           {term && suggestions.length > 0 && (
@@ -109,10 +116,17 @@ function SearchPage() {
 
           <div className="mt-8 grid gap-8 md:grid-cols-2">
             <div>
-              <p className="eyebrow flex items-center gap-2"><Flame className="h-3.5 w-3.5 text-gold" /> Popular searches</p>
+              <p className="eyebrow flex items-center gap-2">
+                <Flame className="h-3.5 w-3.5 text-gold" /> Popular searches
+              </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {POPULAR_SEARCHES.map((p) => (
-                  <button key={p} type="button" onClick={() => run(p)} className="rounded-sm border border-border px-3 py-1.5 text-xs hover:border-gold hover:text-gold">
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => run(p)}
+                    className="rounded-sm border border-border px-3 py-1.5 text-xs hover:border-gold hover:text-gold"
+                  >
                     {p}
                   </button>
                 ))}
@@ -120,16 +134,26 @@ function SearchPage() {
             </div>
             {recent.length > 0 && (
               <div>
-                <p className="eyebrow flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-gold" /> Recent searches</p>
+                <p className="eyebrow flex items-center gap-2">
+                  <Clock className="h-3.5 w-3.5 text-gold" /> Recent searches
+                </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   {recent.map((r) => (
-                    <button key={r} type="button" onClick={() => run(r)} className="rounded-sm border border-border px-3 py-1.5 text-xs hover:border-gold hover:text-gold">
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => run(r)}
+                      className="rounded-sm border border-border px-3 py-1.5 text-xs hover:border-gold hover:text-gold"
+                    >
                       {r}
                     </button>
                   ))}
                   <button
                     type="button"
-                    onClick={() => { clearRecentSearches(); setRecent([]); }}
+                    onClick={() => {
+                      clearRecentSearches();
+                      setRecent([]);
+                    }}
                     className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                   >
                     <X className="h-3 w-3" /> Clear
@@ -152,7 +176,11 @@ function SearchPage() {
                   <p className="eyebrow">Destinations</p>
                   <ul className="mt-3 space-y-1 text-sm">
                     {results.destinations.map((d) => (
-                      <li key={d}><button className="hover:text-gold" onClick={() => run(d)}>{d}</button></li>
+                      <li key={d}>
+                        <button className="hover:text-gold" onClick={() => run(d)}>
+                          {d}
+                        </button>
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -162,7 +190,11 @@ function SearchPage() {
                   <p className="eyebrow">Countries & cities</p>
                   <ul className="mt-3 space-y-1 text-sm">
                     {results.countries.map((c) => (
-                      <li key={c}><button className="hover:text-gold" onClick={() => run(c)}>{c}</button></li>
+                      <li key={c}>
+                        <button className="hover:text-gold" onClick={() => run(c)}>
+                          {c}
+                        </button>
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -173,7 +205,9 @@ function SearchPage() {
                   <ul className="mt-3 space-y-1 text-sm">
                     {results.collections.map((c) => (
                       <li key={c.slug}>
-                        <Link to={c.path} className="hover:text-gold">{c.title}</Link>
+                        <Link to={c.path} className="hover:text-gold">
+                          {c.title}
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -187,7 +221,9 @@ function SearchPage() {
                 <p className="mt-2 text-sm text-muted-foreground">
                   Try a destination, a collection, or ask the concierge to source it for you.
                 </p>
-                <Link to="/concierge" className="mt-5 inline-block"><Button variant="outline">Ask the AI Concierge</Button></Link>
+                <Link to="/concierge" className="mt-5 inline-block">
+                  <Button variant="outline">Ask the AI Concierge</Button>
+                </Link>
               </div>
             ) : (
               <div className="mt-10 space-y-12">
@@ -195,13 +231,20 @@ function SearchPage() {
                   <div key={g.kind}>
                     <div className="flex items-end justify-between gap-4">
                       <h2 className="font-serif text-2xl">{g.title}</h2>
-                      <Link to={g.basePath} className="text-xs uppercase tracking-widest text-gold hover:text-foreground">
+                      <Link
+                        to={g.basePath}
+                        className="text-xs uppercase tracking-widest text-gold hover:text-foreground"
+                      >
                         All {g.total} →
                       </Link>
                     </div>
                     <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                       {g.items.map((item) => (
-                        <CollectionItemCard key={`${item.kind}-${item.slug}`} item={item} detailBase={item.detailBase} />
+                        <CollectionItemCard
+                          key={`${item.kind}-${item.slug}`}
+                          item={item}
+                          detailBase={item.detailBase}
+                        />
                       ))}
                     </div>
                   </div>

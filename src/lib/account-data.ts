@@ -23,11 +23,17 @@ function unwrap<T>(res: { data: T | null; error: { message: string } | null }): 
 
 export const accountApi = {
   async trips(): Promise<Trip[]> {
-    return unwrap(await supabase.from("trips").select("*").order("start_date", { ascending: true }));
+    return unwrap(
+      await supabase.from("trips").select("*").order("start_date", { ascending: true }),
+    );
   },
   async addTrip(input: Omit<TablesInsert<"trips">, "user_id">): Promise<Trip> {
     const user_id = await uid();
-    const { data, error } = await supabase.from("trips").insert({ ...input, user_id }).select().single();
+    const { data, error } = await supabase
+      .from("trips")
+      .insert({ ...input, user_id })
+      .select()
+      .single();
     if (error) throw new Error(error.message);
     return data;
   },
@@ -37,11 +43,15 @@ export const accountApi = {
   },
 
   async bookings(): Promise<Booking[]> {
-    return unwrap(await supabase.from("bookings").select("*").order("travel_date", { ascending: false }));
+    return unwrap(
+      await supabase.from("bookings").select("*").order("travel_date", { ascending: false }),
+    );
   },
 
   async saved(): Promise<SavedItem[]> {
-    return unwrap(await supabase.from("saved_items").select("*").order("created_at", { ascending: false }));
+    return unwrap(
+      await supabase.from("saved_items").select("*").order("created_at", { ascending: false }),
+    );
   },
   async removeSaved(id: string) {
     const { error } = await supabase.from("saved_items").delete().eq("id", id);
@@ -53,7 +63,11 @@ export const accountApi = {
   },
   async addTraveller(input: Omit<TablesInsert<"travellers">, "user_id">): Promise<Traveller> {
     const user_id = await uid();
-    const { data, error } = await supabase.from("travellers").insert({ ...input, user_id }).select().single();
+    const { data, error } = await supabase
+      .from("travellers")
+      .insert({ ...input, user_id })
+      .select()
+      .single();
     if (error) throw new Error(error.message);
     return data;
   },
@@ -63,11 +77,17 @@ export const accountApi = {
   },
 
   async documents(): Promise<MemberDocument[]> {
-    return unwrap(await supabase.from("documents").select("*").order("created_at", { ascending: false }));
+    return unwrap(
+      await supabase.from("documents").select("*").order("created_at", { ascending: false }),
+    );
   },
   async addDocument(input: Omit<TablesInsert<"documents">, "user_id">): Promise<MemberDocument> {
     const user_id = await uid();
-    const { data, error } = await supabase.from("documents").insert({ ...input, user_id }).select().single();
+    const { data, error } = await supabase
+      .from("documents")
+      .insert({ ...input, user_id })
+      .select()
+      .single();
     if (error) throw new Error(error.message);
     return data;
   },

@@ -21,7 +21,10 @@ export const Route = createFileRoute("/account/documents")({
       { title: "Travel documents — Worldway Travels Group" },
       { name: "description", content: "Track passports, visas and tickets with expiry reminders." },
       { property: "og:title", content: "Travel documents — Worldway Travels Group" },
-      { property: "og:description", content: "Track passports, visas and tickets with expiry reminders." },
+      {
+        property: "og:description",
+        content: "Track passports, visas and tickets with expiry reminders.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -33,7 +36,10 @@ const TYPES = ["passport", "visa", "ticket", "insurance", "other"];
 
 function Documents() {
   const qc = useQueryClient();
-  const { data = [], isLoading } = useQuery({ queryKey: ["account", "documents"], queryFn: accountApi.documents });
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["account", "documents"],
+    queryFn: accountApi.documents,
+  });
   const [form, setForm] = useState({ title: "", doc_type: "passport", expires_on: "" });
 
   const add = useMutation({
@@ -79,23 +85,41 @@ function Documents() {
         >
           <div className="lg:col-span-2">
             <Label htmlFor="d-title">Title</Label>
-            <Input id="d-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="UK passport — J. Smith" />
+            <Input
+              id="d-title"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              placeholder="UK passport — J. Smith"
+            />
           </div>
           <div>
             <Label htmlFor="d-type">Type</Label>
             <Select value={form.doc_type} onValueChange={(v) => setForm({ ...form, doc_type: v })}>
-              <SelectTrigger id="d-type"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="d-type">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
-                {TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                {TYPES.map((t) => (
+                  <SelectItem key={t} value={t}>
+                    {t}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
           <div>
             <Label htmlFor="d-exp">Expires on</Label>
-            <Input id="d-exp" type="date" value={form.expires_on} onChange={(e) => setForm({ ...form, expires_on: e.target.value })} />
+            <Input
+              id="d-exp"
+              type="date"
+              value={form.expires_on}
+              onChange={(e) => setForm({ ...form, expires_on: e.target.value })}
+            />
           </div>
           <div className="lg:col-span-4">
-            <Button type="submit" disabled={add.isPending}>{add.isPending ? "Saving…" : "Track document"}</Button>
+            <Button type="submit" disabled={add.isPending}>
+              {add.isPending ? "Saving…" : "Track document"}
+            </Button>
           </div>
         </form>
       </Panel>
@@ -104,7 +128,10 @@ function Documents() {
         {isLoading ? (
           <EmptyState title="Loading…" />
         ) : data.length === 0 ? (
-          <EmptyState title="No documents tracked" hint="Add a passport or visa to get expiry reminders." />
+          <EmptyState
+            title="No documents tracked"
+            hint="Add a passport or visa to get expiry reminders."
+          />
         ) : (
           <Rows>
             {data.map((d) => (

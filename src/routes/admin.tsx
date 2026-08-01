@@ -3,7 +3,21 @@ import { useEffect, useState } from "react";
 import { portal, type PortalUser } from "@/lib/portal-store";
 import { PortalShell } from "@/components/portal-shell";
 import { useVerifiedRole } from "@/hooks/use-verified-role";
-import { LayoutDashboard, Users, Briefcase, ClipboardList, ShieldAlert, Contact2, KeyRound, CreditCard, FileCog, ScrollText, Settings, BadgeCheck, PlugZap } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  Briefcase,
+  ClipboardList,
+  ShieldAlert,
+  Contact2,
+  KeyRound,
+  CreditCard,
+  FileCog,
+  ScrollText,
+  Settings,
+  BadgeCheck,
+  PlugZap,
+} from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -38,7 +52,10 @@ function AdminLayout() {
 
   useEffect(() => {
     if (verified === "checking") return;
-    if (verified === "denied") { nav({ to: "/auth" }); return; }
+    if (verified === "denied") {
+      nav({ to: "/auth" });
+      return;
+    }
     const s = portal.session();
     if (!s || (s.role !== "admin" && s.role !== "super_admin")) {
       nav({ to: "/auth" });

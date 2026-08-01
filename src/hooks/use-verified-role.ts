@@ -41,7 +41,9 @@ export function useVerifiedRole(allowed: Role[]): "checking" | "allowed" | "deni
       }
       setState("denied");
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [allowed.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return state;

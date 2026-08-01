@@ -6,9 +6,17 @@ export const Route = createFileRoute("/trust")({
   head: () => ({
     meta: [
       { title: "Trust, Safety & Security — Worldway Travels Group" },
-      { name: "description", content: "How Worldway Travels Group protects payments, personal data and travellers: live-only inventory, encrypted payments, RBAC, KYC and 24/7 duty of care." },
+      {
+        name: "description",
+        content:
+          "How Worldway Travels Group protects payments, personal data and travellers: live-only inventory, encrypted payments, RBAC, KYC and 24/7 duty of care.",
+      },
       { property: "og:title", content: "Trust, Safety & Security at Worldway" },
-      { property: "og:description", content: "Live-only inventory, encrypted payments, strict access control, KYC and 24/7 duty of care." },
+      {
+        property: "og:description",
+        content:
+          "Live-only inventory, encrypted payments, strict access control, KYC and 24/7 duty of care.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -51,9 +59,9 @@ function TrustPage() {
         </Clause>
         <Clause heading="Identity & compliance">
           <p>
-            Agents, corporate accounts and high-value transactions pass KYC review before activation.
-            Verification documents are stored with restricted access and retained only as long as
-            regulation requires.
+            Agents, corporate accounts and high-value transactions pass KYC review before
+            activation. Verification documents are stored with restricted access and retained only
+            as long as regulation requires.
           </p>
         </Clause>
         <Clause heading="Duty of care">
@@ -64,10 +72,12 @@ function TrustPage() {
         </Clause>
         <Clause heading="Reporting a concern">
           <p>
-            Security researchers and travellers can report vulnerabilities or safety concerns through
-            our{" "}
-            <Link to="/contact" className="text-primary underline-offset-4 hover:underline">contact desk</Link>.
-            We acknowledge reports within one business day.
+            Security researchers and travellers can report vulnerabilities or safety concerns
+            through our{" "}
+            <Link to="/contact" className="text-primary underline-offset-4 hover:underline">
+              contact desk
+            </Link>
+            . We acknowledge reports within one business day.
           </p>
         </Clause>
       </ContentBody>

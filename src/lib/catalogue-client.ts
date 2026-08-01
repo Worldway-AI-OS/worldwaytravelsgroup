@@ -26,7 +26,10 @@ export function trackCatalogueEvent(
       query: payload.query ?? null,
       filters: (payload.filters ?? {}) as never,
     })
-    .then(() => undefined, () => undefined);
+    .then(
+      () => undefined,
+      () => undefined,
+    );
 }
 
 const RECENT_KEY = "wwtg:recent-searches";
@@ -36,7 +39,9 @@ export function getRecentSearches(): string[] {
   try {
     const raw = window.localStorage.getItem(RECENT_KEY);
     const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string").slice(0, 8) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === "string").slice(0, 8)
+      : [];
   } catch {
     return [];
   }
@@ -46,7 +51,10 @@ export function addRecentSearch(q: string) {
   if (typeof window === "undefined") return;
   const term = q.trim();
   if (!term) return;
-  const next = [term, ...getRecentSearches().filter((s) => s.toLowerCase() !== term.toLowerCase())].slice(0, 8);
+  const next = [
+    term,
+    ...getRecentSearches().filter((s) => s.toLowerCase() !== term.toLowerCase()),
+  ].slice(0, 8);
   try {
     window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
   } catch {

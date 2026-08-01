@@ -8,7 +8,10 @@ export const Route = createFileRoute("/private-jets")({
   head: () => ({
     meta: [
       { title: "Private Jets — Worldway Travels Group" },
-      { name: "description", content: "Instant private aviation quotes across light jets, midsize, and heavy." },
+      {
+        name: "description",
+        content: "Instant private aviation quotes across light jets, midsize, and heavy.",
+      },
     ],
   }),
   component: JetsPage,
@@ -40,10 +43,23 @@ function JetsPage() {
           };
         }}
       >
-        <Field label="From"><LocationAutocomplete name="origin" kind="airports" required placeholder="TEB, LTN…" /></Field>
-        <Field label="To"><LocationAutocomplete name="destination" kind="airports" required placeholder="LBG, NCE…" /></Field>
-        <Field label="Departure"><input type="datetime-local" name="departure_at" required className={inputClass} /></Field>
-        <Field label="Passengers"><input type="number" min={1} defaultValue={4} name="passengers" className={inputClass} /></Field>
+        <Field label="From">
+          <LocationAutocomplete name="origin" kind="airports" required placeholder="TEB, LTN…" />
+        </Field>
+        <Field label="To">
+          <LocationAutocomplete
+            name="destination"
+            kind="airports"
+            required
+            placeholder="LBG, NCE…"
+          />
+        </Field>
+        <Field label="Departure">
+          <input type="datetime-local" name="departure_at" required className={inputClass} />
+        </Field>
+        <Field label="Passengers">
+          <input type="number" min={1} defaultValue={4} name="passengers" className={inputClass} />
+        </Field>
         <Field label="Aircraft">
           <select name="aircraft" className={inputClass} defaultValue="midsize">
             <option value="light">Light Jet</option>

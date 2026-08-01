@@ -15,10 +15,19 @@ function AgentLayout() {
   const verified = useVerifiedRole(["agent", "admin", "super_admin"]);
   useEffect(() => {
     if (verified === "checking") return;
-    if (verified === "denied") { nav({ to: "/auth" }); return; }
+    if (verified === "denied") {
+      nav({ to: "/auth" });
+      return;
+    }
     const s = portal.session();
-    if (!s) { nav({ to: "/auth" }); return; }
-    if (s.role !== "agent" && s.role !== "admin" && s.role !== "super_admin") { nav({ to: "/account" }); return; }
+    if (!s) {
+      nav({ to: "/auth" });
+      return;
+    }
+    if (s.role !== "agent" && s.role !== "admin" && s.role !== "super_admin") {
+      nav({ to: "/account" });
+      return;
+    }
     setMe(s);
   }, [nav, verified]);
   if (verified !== "allowed" || !me) return null;

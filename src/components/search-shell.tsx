@@ -54,13 +54,7 @@ export function SearchCard({ children, title }: { children: ReactNode; title?: s
   );
 }
 
-export function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
@@ -98,7 +92,9 @@ export function ResultsPanel({
           </pre>
         ) : null}
         {!error && !data && !loading ? (
-          <div className="text-sm text-muted-foreground">Submit the search to see live results.</div>
+          <div className="text-sm text-muted-foreground">
+            Submit the search to see live results.
+          </div>
         ) : null}
       </div>
     </section>

@@ -10,7 +10,10 @@ export const Route = createFileRoute("/account/")({
       { title: "Account overview — Worldway Travels Group" },
       { name: "description", content: "Your trips, bookings and saved journeys at a glance." },
       { property: "og:title", content: "Account overview — Worldway Travels Group" },
-      { property: "og:description", content: "Your trips, bookings and saved journeys at a glance." },
+      {
+        property: "og:description",
+        content: "Your trips, bookings and saved journeys at a glance.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -30,9 +33,21 @@ function Overview() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatTile label="Trips" value={String(trips.data?.length ?? 0)} hint="Planned & completed" />
-        <StatTile label="Upcoming bookings" value={String(upcoming.length)} hint="Confirmed departures" />
-        <StatTile label="Saved" value={String(saved.data?.length ?? 0)} hint="Bookmarked journeys" />
+        <StatTile
+          label="Trips"
+          value={String(trips.data?.length ?? 0)}
+          hint="Planned & completed"
+        />
+        <StatTile
+          label="Upcoming bookings"
+          value={String(upcoming.length)}
+          hint="Confirmed departures"
+        />
+        <StatTile
+          label="Saved"
+          value={String(saved.data?.length ?? 0)}
+          hint="Bookmarked journeys"
+        />
       </div>
 
       <Panel
@@ -53,7 +68,11 @@ function Overview() {
                 key={b.id}
                 title={b.title}
                 meta={`${b.product_type} · ${b.reference} · ${fmtDate(b.travel_date)}`}
-                right={<span className="text-xs uppercase tracking-widest text-muted-foreground">{b.status}</span>}
+                right={
+                  <span className="text-xs uppercase tracking-widest text-muted-foreground">
+                    {b.status}
+                  </span>
+                }
               />
             ))}
           </Rows>
@@ -62,7 +81,10 @@ function Overview() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Panel title="Plan a journey" description="Build a bespoke itinerary with our planner.">
-          <Link to="/trip-builder" className="text-sm text-primary underline-offset-4 hover:underline">
+          <Link
+            to="/trip-builder"
+            className="text-sm text-primary underline-offset-4 hover:underline"
+          >
             Open Trip Builder →
           </Link>
         </Panel>

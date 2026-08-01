@@ -12,7 +12,10 @@ export const Route = createFileRoute("/flights")({
   head: () => ({
     meta: [
       { title: "Flights — Worldway Travels Group" },
-      { name: "description", content: "One-way, round-trip and multi-city flights across the world's finest cabins." },
+      {
+        name: "description",
+        content: "One-way, round-trip and multi-city flights across the world's finest cabins.",
+      },
     ],
   }),
   component: FlightsPage,
@@ -60,16 +63,23 @@ function FlightsPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     window.dispatchEvent(new Event("wwtg:search-submit"));
-    if (!portal.canSearch()) { setGate(true); return; }
+    if (!portal.canSearch()) {
+      setGate(true);
+      return;
+    }
     setError(null);
     if (trip === "multi_city") {
       const valid = legs.filter((l) => l.origin && l.destination && l.date);
-      if (valid.length < 2) { setError("Please fill origin, destination and date for at least two legs."); return; }
+      if (valid.length < 2) {
+        setError("Please fill origin, destination and date for at least two legs.");
+        return;
+      }
     } else if (!origin || !destination || !depart) {
       setError("Please fill origin, destination and departure date.");
       return;
     }
-    setLoading(true); setData(null);
+    setLoading(true);
+    setData(null);
     try {
       const payload: Record<string, unknown> = { passengers, cabin, trip_type: trip };
       if (trip === "multi_city") {
@@ -125,24 +135,60 @@ function FlightsPage() {
           {trip !== "multi_city" ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <Field label="From">
-                <LocationAutocomplete name="origin_visible" kind="airports" required placeholder="JFK, London Heathrow…" onChange={setOrigin} onSelect={(r) => setOrigin(r.iata ?? r.city ?? "")} />
+                <LocationAutocomplete
+                  name="origin_visible"
+                  kind="airports"
+                  required
+                  placeholder="JFK, London Heathrow…"
+                  onChange={setOrigin}
+                  onSelect={(r) => setOrigin(r.iata ?? r.city ?? "")}
+                />
               </Field>
               <Field label="To">
-                <LocationAutocomplete name="destination_visible" kind="airports" required placeholder="LHR, Paris CDG…" onChange={setDestination} onSelect={(r) => setDestination(r.iata ?? r.city ?? "")} />
+                <LocationAutocomplete
+                  name="destination_visible"
+                  kind="airports"
+                  required
+                  placeholder="LHR, Paris CDG…"
+                  onChange={setDestination}
+                  onSelect={(r) => setDestination(r.iata ?? r.city ?? "")}
+                />
               </Field>
               <Field label="Departure">
-                <input type="date" required value={depart} onChange={(e) => setDepart(e.target.value)} className={inputClass} />
+                <input
+                  type="date"
+                  required
+                  value={depart}
+                  onChange={(e) => setDepart(e.target.value)}
+                  className={inputClass}
+                />
               </Field>
               {trip === "round_trip" ? (
                 <Field label="Return">
-                  <input type="date" value={ret} onChange={(e) => setRet(e.target.value)} className={inputClass} />
+                  <input
+                    type="date"
+                    value={ret}
+                    onChange={(e) => setRet(e.target.value)}
+                    className={inputClass}
+                  />
                 </Field>
               ) : null}
               <Field label="Passengers">
-                <input type="number" min={1} max={9} value={passengers} onChange={(e) => setPassengers(Number(e.target.value) || 1)} className={inputClass} />
+                <input
+                  type="number"
+                  min={1}
+                  max={9}
+                  value={passengers}
+                  onChange={(e) => setPassengers(Number(e.target.value) || 1)}
+                  className={inputClass}
+                />
               </Field>
               <Field label="Cabin">
-                <select value={cabin} onChange={(e) => setCabin(e.target.value)} className={inputClass}>
+                <select
+                  value={cabin}
+                  onChange={(e) => setCabin(e.target.value)}
+                  className={inputClass}
+                >
                   <option value="economy">Economy</option>
                   <option value="premium_economy">Premium Economy</option>
                   <option value="business">Business</option>
@@ -153,39 +199,77 @@ function FlightsPage() {
           ) : (
             <div className="space-y-4">
               {legs.map((leg, i) => (
-                <div key={i} className="grid gap-4 rounded-xl border border-border/50 bg-background/30 p-4 md:grid-cols-[1fr_1fr_1fr_auto]">
+                <div
+                  key={i}
+                  className="grid gap-4 rounded-xl border border-border/50 bg-background/30 p-4 md:grid-cols-[1fr_1fr_1fr_auto]"
+                >
                   <Field label={`Leg ${i + 1} From`}>
-                    <LocationAutocomplete name={`leg${i}_from`} kind="airports" required placeholder="Airport"
+                    <LocationAutocomplete
+                      name={`leg${i}_from`}
+                      kind="airports"
+                      required
+                      placeholder="Airport"
                       onChange={(value) => updateLeg(i, { origin: value })}
-                      onSelect={(r) => updateLeg(i, { origin: r.iata ?? r.city ?? "" })} />
+                      onSelect={(r) => updateLeg(i, { origin: r.iata ?? r.city ?? "" })}
+                    />
                   </Field>
                   <Field label="To">
-                    <LocationAutocomplete name={`leg${i}_to`} kind="airports" required placeholder="Airport"
+                    <LocationAutocomplete
+                      name={`leg${i}_to`}
+                      kind="airports"
+                      required
+                      placeholder="Airport"
                       onChange={(value) => updateLeg(i, { destination: value })}
-                      onSelect={(r) => updateLeg(i, { destination: r.iata ?? r.city ?? "" })} />
+                      onSelect={(r) => updateLeg(i, { destination: r.iata ?? r.city ?? "" })}
+                    />
                   </Field>
                   <Field label="Date">
-                    <input type="date" required value={leg.date} onChange={(e) => updateLeg(i, { date: e.target.value })} className={inputClass} />
+                    <input
+                      type="date"
+                      required
+                      value={leg.date}
+                      onChange={(e) => updateLeg(i, { date: e.target.value })}
+                      className={inputClass}
+                    />
                   </Field>
                   <div className="flex items-end">
-                    <button type="button" onClick={() => removeLeg(i)} disabled={legs.length <= 2}
-                      className="rounded-full border border-border px-3 py-2 text-[10px] uppercase tracking-[0.25em] text-muted-foreground disabled:opacity-40">
+                    <button
+                      type="button"
+                      onClick={() => removeLeg(i)}
+                      disabled={legs.length <= 2}
+                      className="rounded-full border border-border px-3 py-2 text-[10px] uppercase tracking-[0.25em] text-muted-foreground disabled:opacity-40"
+                    >
                       Remove
                     </button>
                   </div>
                 </div>
               ))}
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <button type="button" onClick={addLeg} disabled={legs.length >= 6}
-                  className="rounded-full border border-primary/60 px-4 py-2 text-[11px] uppercase tracking-[0.25em] text-primary disabled:opacity-40">
+                <button
+                  type="button"
+                  onClick={addLeg}
+                  disabled={legs.length >= 6}
+                  className="rounded-full border border-primary/60 px-4 py-2 text-[11px] uppercase tracking-[0.25em] text-primary disabled:opacity-40"
+                >
                   + Add another leg
                 </button>
                 <div className="flex flex-wrap gap-4">
                   <Field label="Passengers">
-                    <input type="number" min={1} max={9} value={passengers} onChange={(e) => setPassengers(Number(e.target.value) || 1)} className={inputClass} />
+                    <input
+                      type="number"
+                      min={1}
+                      max={9}
+                      value={passengers}
+                      onChange={(e) => setPassengers(Number(e.target.value) || 1)}
+                      className={inputClass}
+                    />
                   </Field>
                   <Field label="Cabin">
-                    <select value={cabin} onChange={(e) => setCabin(e.target.value)} className={inputClass}>
+                    <select
+                      value={cabin}
+                      onChange={(e) => setCabin(e.target.value)}
+                      className={inputClass}
+                    >
                       <option value="economy">Economy</option>
                       <option value="premium_economy">Premium Economy</option>
                       <option value="business">Business</option>
@@ -198,8 +282,11 @@ function FlightsPage() {
           )}
 
           <div className="flex justify-end">
-            <button type="submit" disabled={loading}
-              className="rounded-full bg-primary px-8 py-3 text-xs uppercase tracking-[0.3em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-full bg-primary px-8 py-3 text-xs uppercase tracking-[0.3em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            >
               {loading ? "Searching…" : "Search Flights"}
             </button>
           </div>

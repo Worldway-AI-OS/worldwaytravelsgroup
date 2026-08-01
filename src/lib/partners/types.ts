@@ -193,3 +193,23 @@ export interface PartnerLogEntry {
   durationMs: number;
   detail?: string;
 }
+/** Non-sensitive readiness summary surfaced on the executive console. */
+export interface PartnerReadinessRow {
+  id: string;
+  name: string;
+  category: PartnerCategory;
+  summary: string;
+  contractStatus: "signed" | "in-negotiation" | "prospective";
+  authKind: PartnerAuthKind;
+  capabilities: PartnerCapability[];
+  collections: string[];
+  mode: PartnerMode;
+  credentialsRequired: number;
+  credentialsConfigured: number;
+  awaiting: boolean;
+}
+
+export interface PartnerReadiness {
+  generatedAt: string;
+  partners: PartnerReadinessRow[];
+}

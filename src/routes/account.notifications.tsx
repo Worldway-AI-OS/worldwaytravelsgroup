@@ -10,9 +10,15 @@ export const Route = createFileRoute("/account/notifications")({
   head: () => ({
     meta: [
       { title: "Notification preferences — Worldway Travels Group" },
-      { name: "description", content: "Choose how Worldway reaches you about trips, offers and alerts." },
+      {
+        name: "description",
+        content: "Choose how Worldway reaches you about trips, offers and alerts.",
+      },
       { property: "og:title", content: "Notification preferences — Worldway Travels Group" },
-      { property: "og:description", content: "Choose how Worldway reaches you about trips, offers and alerts." },
+      {
+        property: "og:description",
+        content: "Choose how Worldway reaches you about trips, offers and alerts.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -30,7 +36,10 @@ const FIELDS: { key: keyof NotificationPrefs; label: string; hint: string }[] = 
 
 function Notifications() {
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ["account", "prefs"], queryFn: accountApi.prefs });
+  const { data, isLoading } = useQuery({
+    queryKey: ["account", "prefs"],
+    queryFn: accountApi.prefs,
+  });
 
   const save = useMutation({
     mutationFn: (patch: Partial<NotificationPrefs>) => accountApi.savePrefs(patch),
@@ -50,7 +59,9 @@ function Notifications() {
           {FIELDS.map((f) => (
             <div key={String(f.key)} className="flex items-center justify-between gap-4 px-4 py-4">
               <div>
-                <Label htmlFor={String(f.key)} className="text-sm text-foreground">{f.label}</Label>
+                <Label htmlFor={String(f.key)} className="text-sm text-foreground">
+                  {f.label}
+                </Label>
                 <p className="mt-0.5 text-xs text-muted-foreground">{f.hint}</p>
               </div>
               <Switch

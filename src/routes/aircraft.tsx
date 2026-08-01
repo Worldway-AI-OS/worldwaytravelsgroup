@@ -7,10 +7,21 @@ export const Route = createFileRoute("/aircraft")({
   head: () => ({
     meta: [
       { title: "Aircraft Catalogue — Worldway Private Aviation" },
-      { name: "description", content: "Explore the fleet: Gulfstream, Bombardier, Dassault Falcon, Embraer, Cessna Citation, HondaJet, Pilatus, Airbus & Boeing VIP airliners." },
+      {
+        name: "description",
+        content:
+          "Explore the fleet: Gulfstream, Bombardier, Dassault Falcon, Embraer, Cessna Citation, HondaJet, Pilatus, Airbus & Boeing VIP airliners.",
+      },
       { property: "og:title", content: "Aircraft Catalogue — Worldway Private Aviation" },
-      { property: "og:description", content: "Specifications, seating and range for the world's finest business jets." },
-      { property: "og:image", content: "https://images.unsplash.com/photo-1583500178690-f7fd39c69217?auto=format&fit=crop&w=1600&q=80" },
+      {
+        property: "og:description",
+        content: "Specifications, seating and range for the world's finest business jets.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://images.unsplash.com/photo-1583500178690-f7fd39c69217?auto=format&fit=crop&w=1600&q=80",
+      },
     ],
   }),
   component: AircraftCatalogue,
@@ -53,7 +64,10 @@ function AircraftCatalogue() {
       <section className="mx-auto mt-14 max-w-7xl px-6 pb-24">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {list.map((a) => (
-            <article key={a.slug} className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/70">
+            <article
+              key={a.slug}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/70"
+            >
               <div className="aspect-[16/10] overflow-hidden">
                 <img
                   src={a.image}
@@ -67,7 +81,9 @@ function AircraftCatalogue() {
                 />
               </div>
               <div className="flex flex-1 flex-col p-5">
-                <div className="text-[10px] uppercase tracking-[0.3em] text-primary">{a.category}</div>
+                <div className="text-[10px] uppercase tracking-[0.3em] text-primary">
+                  {a.category}
+                </div>
                 <div className="mt-2 font-serif text-2xl leading-tight">{a.name}</div>
                 <div className="text-xs text-muted-foreground">{a.manufacturer}</div>
                 <dl className="mt-4 grid grid-cols-2 gap-2 text-xs">
@@ -79,7 +95,10 @@ function AircraftCatalogue() {
                 </dl>
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {a.amenities.map((am) => (
-                    <span key={am} className="rounded-full border border-border/60 bg-background/40 px-2.5 py-1 text-[10px] text-muted-foreground">
+                    <span
+                      key={am}
+                      className="rounded-full border border-border/60 bg-background/40 px-2.5 py-1 text-[10px] text-muted-foreground"
+                    >
                       {am}
                     </span>
                   ))}

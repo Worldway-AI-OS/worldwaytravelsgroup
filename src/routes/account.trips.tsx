@@ -12,9 +12,15 @@ export const Route = createFileRoute("/account/trips")({
   head: () => ({
     meta: [
       { title: "My trips — Worldway Travels Group" },
-      { name: "description", content: "Plan, track and manage every Worldway journey in one place." },
+      {
+        name: "description",
+        content: "Plan, track and manage every Worldway journey in one place.",
+      },
       { property: "og:title", content: "My trips — Worldway Travels Group" },
-      { property: "og:description", content: "Plan, track and manage every Worldway journey in one place." },
+      {
+        property: "og:description",
+        content: "Plan, track and manage every Worldway journey in one place.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -24,7 +30,10 @@ export const Route = createFileRoute("/account/trips")({
 
 function Trips() {
   const qc = useQueryClient();
-  const { data = [], isLoading } = useQuery({ queryKey: ["account", "trips"], queryFn: accountApi.trips });
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["account", "trips"],
+    queryFn: accountApi.trips,
+  });
   const [form, setForm] = useState({ name: "", destination: "", start_date: "", end_date: "" });
 
   const add = useMutation({
@@ -62,22 +71,44 @@ function Trips() {
         >
           <div className="lg:col-span-2">
             <Label htmlFor="trip-name">Trip name</Label>
-            <Input id="trip-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Maldives escape" />
+            <Input
+              id="trip-name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Maldives escape"
+            />
           </div>
           <div>
             <Label htmlFor="trip-dest">Destination</Label>
-            <Input id="trip-dest" value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} placeholder="Malé" />
+            <Input
+              id="trip-dest"
+              value={form.destination}
+              onChange={(e) => setForm({ ...form, destination: e.target.value })}
+              placeholder="Malé"
+            />
           </div>
           <div>
             <Label htmlFor="trip-start">Start</Label>
-            <Input id="trip-start" type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
+            <Input
+              id="trip-start"
+              type="date"
+              value={form.start_date}
+              onChange={(e) => setForm({ ...form, start_date: e.target.value })}
+            />
           </div>
           <div>
             <Label htmlFor="trip-end">End</Label>
-            <Input id="trip-end" type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} />
+            <Input
+              id="trip-end"
+              type="date"
+              value={form.end_date}
+              onChange={(e) => setForm({ ...form, end_date: e.target.value })}
+            />
           </div>
           <div className="lg:col-span-5">
-            <Button type="submit" disabled={add.isPending}>{add.isPending ? "Saving…" : "Add trip"}</Button>
+            <Button type="submit" disabled={add.isPending}>
+              {add.isPending ? "Saving…" : "Add trip"}
+            </Button>
           </div>
         </form>
       </Panel>

@@ -35,7 +35,9 @@ export function EmptyState({ title, hint }: { title: string; hint?: string }) {
 }
 
 export function Rows({ children }: { children: ReactNode }) {
-  return <div className="divide-y divide-border/50 rounded-xl border border-border/60">{children}</div>;
+  return (
+    <div className="divide-y divide-border/50 rounded-xl border border-border/60">{children}</div>
+  );
 }
 
 export function Row({

@@ -8,7 +8,10 @@ export const Route = createFileRoute("/transfers")({
   head: () => ({
     meta: [
       { title: "Transfers — Worldway Travels Group" },
-      { name: "description", content: "Chauffeured black-car and armored transfers, city to tarmac." },
+      {
+        name: "description",
+        content: "Chauffeured black-car and armored transfers, city to tarmac.",
+      },
     ],
   }),
   component: TransfersPage,
@@ -40,10 +43,28 @@ function TransfersPage() {
           };
         }}
       >
-        <Field label="Pickup"><LocationAutocomplete name="pickup" kind="locations" required placeholder="LHR, Mayfair…" /></Field>
-        <Field label="Dropoff"><LocationAutocomplete name="dropoff" kind="locations" required placeholder="Claridge's, JFK…" /></Field>
-        <Field label="Pickup Time"><input type="datetime-local" name="pickup_at" required className={inputClass} /></Field>
-        <Field label="Passengers"><input type="number" min={1} defaultValue={2} name="passengers" className={inputClass} /></Field>
+        <Field label="Pickup">
+          <LocationAutocomplete
+            name="pickup"
+            kind="locations"
+            required
+            placeholder="LHR, Mayfair…"
+          />
+        </Field>
+        <Field label="Dropoff">
+          <LocationAutocomplete
+            name="dropoff"
+            kind="locations"
+            required
+            placeholder="Claridge's, JFK…"
+          />
+        </Field>
+        <Field label="Pickup Time">
+          <input type="datetime-local" name="pickup_at" required className={inputClass} />
+        </Field>
+        <Field label="Passengers">
+          <input type="number" min={1} defaultValue={2} name="passengers" className={inputClass} />
+        </Field>
         <Field label="Vehicle Class">
           <select name="vehicle" className={inputClass} defaultValue="luxury">
             <option value="business">Business Saloon</option>
