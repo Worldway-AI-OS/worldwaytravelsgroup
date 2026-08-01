@@ -44,7 +44,7 @@ function ConciergePage() {
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", content: "Good day. I'm your Worldway concierge — where shall we begin?" },
   ]);
-  const [input, setInput] = useState(prompt ?? "");
+  const [input, setInput] = useState<string>(prompt ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gate, setGate] = useState(false);
