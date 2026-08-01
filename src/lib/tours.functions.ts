@@ -79,3 +79,12 @@ export const getTourConnectorStatus = createServerFn({ method: "GET" }).handler(
   const { toursStatus } = await import("./tours.server");
   return toursStatus();
 });
+
+export const getTourDeparture = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ departureId: z.string().max(30), currency: z.string().max(3).optional() }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { getDepartureDetail } = await import("./tours.server");
+    return getDepartureDetail(data.departureId, data.currency ?? "USD");
+  });
