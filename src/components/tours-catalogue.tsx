@@ -204,7 +204,7 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
                   </div>
                   <div className="space-y-3 p-5">
                     <div className="text-[10px] uppercase tracking-[0.24em] text-primary">
-                      {t.region ?? t.countries[0] ?? "Worldwide"}
+                      {t.region ?? t.countries[0] ?? t.categories[0] ?? "Guided journey"}
                     </div>
                     <h3 className="font-serif text-lg leading-snug text-foreground">{t.name}</h3>
                     <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">
@@ -212,7 +212,9 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
                     </p>
                     <div className="flex items-center justify-between border-t border-border/50 pt-3 text-[11px] uppercase tracking-[0.18em]">
                       <span className="text-muted-foreground">
-                        {t.countries.length > 1 ? `${t.countries.length} countries` : "Guided"}
+                        {t.departuresStart
+                          ? `Next ${new Date(t.departuresStart).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}`
+                          : "Guided"}
                       </span>
                       <span className="text-primary">{money(t.fromPrice, t.currency)}</span>
                     </div>
