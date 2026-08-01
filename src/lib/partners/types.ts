@@ -54,6 +54,21 @@ export interface PartnerEndpointMap {
   documents?: string;
 }
 
+/** Authorised bulk-feed ingestion (XML/JSON/CSV) offered by many luxury
+ *  operators alongside — or instead of — a REST API. */
+export interface PartnerFeedConfig {
+  format: "json" | "xml" | "csv";
+  /** Absolute feed URL, or a path appended to `baseUrl`. */
+  url: string;
+  /** Element/array name holding one product per entry (XML/JSON). */
+  recordPath: string;
+  /** Feed field name → journey model field name. */
+  fieldMap: Record<string, string>;
+  /** Optional shared secret name used to verify pushed feed webhooks. */
+  webhookSecret?: string;
+  refreshCron?: string;
+}
+
 export interface PartnerConnectorConfig {
   id: string;
   name: string;
@@ -77,6 +92,10 @@ export interface PartnerConnectorConfig {
   syncStrategy: "full" | "cursor" | "updated-since";
   contractStatus: "signed" | "in-negotiation" | "prospective";
   docsUrl?: string;
+  /** Authorised feed fallback when the partner ships files rather than REST. */
+  feed?: PartnerFeedConfig;
+  /** Vertical templates this supplier is expected to populate. */
+  templates?: string[];
 }
 
 export interface PartnerHealth {
