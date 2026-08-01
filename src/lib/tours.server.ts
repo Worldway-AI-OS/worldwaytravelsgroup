@@ -417,7 +417,7 @@ export async function getTourDetail(
       ? gFetch<RawItinerary>(`/itineraries/${itinRef.id}/${itinRef.variation_id}`)
       : Promise.resolve({ ok: false, status: 404 } as Res<RawItinerary>),
     gFetch<{ results?: RawDeparture[] }>(
-      `/departures?tour_dossier=${encodeURIComponent(id)}&start_date__gte=${start}&max_per_page=40`,
+      `/tours/${encodeURIComponent(id)}/departures?start_date__gte=${start}&max_per_page=40`,
     ),
   ]);
 
@@ -451,7 +451,7 @@ export async function getTourDepartures(id: string, currency = "USD", fromDate?:
   }
   const start = fromDate || new Date().toISOString().slice(0, 10);
   const res = await gFetch<{ results?: RawDeparture[] }>(
-    `/departures?tour_dossier=${encodeURIComponent(id)}&start_date__gte=${start}&max_per_page=60`,
+    `/tours/${encodeURIComponent(id)}/departures?start_date__gte=${start}&max_per_page=60`,
   );
   return {
     ok: res.ok,
