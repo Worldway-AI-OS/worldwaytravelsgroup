@@ -9,12 +9,13 @@ export const Route = createFileRoute("/activities/")({
       {
         name: "description",
         content:
-          "Browse the full Viator catalogue of tours, tastings and access-only experiences worldwide, bookable through Worldway.",
+          "Search 400,000+ tours, tastings, private guides and access-only experiences worldwide — filter by destination, budget and duration, and book with Worldway.",
       },
       { property: "og:title", content: "Activities & Experiences — Worldway Travels Group" },
       {
         property: "og:description",
-        content: "Live Viator experiences worldwide, curated by Worldway Travels Group.",
+        content:
+          "Enterprise search, live availability and instant booking across the global experiences catalogue.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
