@@ -27,6 +27,5 @@ export const Route = createFileRoute("/insurance/")({
 });
 
 function Page() {
-  const { items } = Route.useLoaderData();
-  return <CollectionLanding kind={KIND} items={items} />;
+  return <CollectionLanding kind={KIND} />;
 }
