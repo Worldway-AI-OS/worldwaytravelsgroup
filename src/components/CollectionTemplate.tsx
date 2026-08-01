@@ -84,8 +84,7 @@ export function CollectionItemCard({
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
           <span className="text-sm font-medium">{formatMoney(item.priceFrom, item.priceUnit)}</span>
           <Link
-            to={`${detailBase}/$slug`}
-            params={{ slug: item.slug }}
+            {...({ to: `${detailBase}/$slug`, params: { slug: item.slug } } as never)}
             className="text-xs uppercase tracking-widest text-gold hover:text-foreground"
           >
             View →
