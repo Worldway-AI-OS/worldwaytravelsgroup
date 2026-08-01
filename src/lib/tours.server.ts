@@ -532,3 +532,19 @@ export async function createTourBooking(input: TourBookingInput) {
     lead: lead?.email ?? null,
   };
 }
+
+export async function getDepartureDetail(departureId: string, currency = "USD") {
+  if (!toursConfigured()) {
+    return { ok: false, status: 503, configured: false, error: "Not configured." };
+  }
+  const res = await gFetch<RawDeparture>(`/departures/${encodeURIComponent(departureId)}`);
+  if (!res.ok || !res.data) {
+    return { ok: false, status: res.status, configured: true, error: res.error };
+  }
+  return {
+    ok: true,
+    status: 200,
+    configured: true,
+    departure: normaliseDeparture(res.data, currency),
+  };
+}
