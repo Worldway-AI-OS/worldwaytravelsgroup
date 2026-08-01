@@ -1,0 +1,502 @@
+// Server-only client for the multi-day guided-tour supplier REST API.
+// Auth: `X-Application-Key` header. Never expose the key to the browser.
+// Secrets: TOURS_API_KEY, TOURS_API_ENV, TOURS_AGENCY_CODE, TOURS_WEBHOOK_KEY.
+
+const BASE = "https://rest.gadventures.com";
+
+export type TourSummary = {
+  id: string;
+  name: string;
+  slug: string;
+  productLine: string;
+  description: string;
+  image: string | null;
+  map: string | null;
+  region: string | null;
+  countries: string[];
+  startCity: string | null;
+  finishCity: string | null;
+  categories: string[];
+  fromPrice: number | null;
+  currency: string;
+  departuresStart: string | null;
+  departuresEnd: string | null;
+};
+
+export type TourDay = {
+  day: number;
+  title: string;
+  summary: string;
+  location: string | null;
+  accommodation: string | null;
+  meals: string[];
+};
+
+export type TourDeparture = {
+  id: string;
+  startDate: string;
+  finishDate: string;
+  days: number | null;
+  status: string;
+  availableSpaces: number | null;
+  price: number | null;
+  currency: string;
+  rooms: { code: string; name: string; status: string; price: number | null; currency: string }[];
+};
+
+export type TourDetail = TourSummary & {
+  highlights: string | null;
+  included: string | null;
+  details: { label: string; body: string }[];
+  itinerary: TourDay[];
+  durationDays: number | null;
+  departures: TourDeparture[];
+};
+
+export function toursEnvironment(): "sandbox" | "production" {
+  return process.env.TOURS_API_ENV === "production" ? "production" : "sandbox";
+}
+
+export function toursConfigured(): boolean {
+  return Boolean(process.env.TOURS_API_KEY);
+}
+
+export function toursBookingConfigured(): boolean {
+  return Boolean(process.env.TOURS_API_KEY && process.env.TOURS_AGENCY_CODE);
+}
+
+export function toursStatus() {
+  return {
+    configured: toursConfigured(),
+    bookingConfigured: toursBookingConfigured(),
+    environment: toursEnvironment(),
+    missing: [
+      process.env.TOURS_API_KEY ? null : "TOURS_API_KEY",
+      process.env.TOURS_AGENCY_CODE ? null : "TOURS_AGENCY_CODE",
+      process.env.TOURS_WEBHOOK_KEY ? null : "TOURS_WEBHOOK_KEY",
+    ].filter(Boolean) as string[],
+  };
+}
+
+type Res<T> = { ok: boolean; status: number; error?: string; data?: T };
+
+async function gFetch<T>(
+  path: string,
+  init?: { method?: "GET" | "POST" | "PATCH"; body?: unknown },
+): Promise<Res<T>> {
+  const key = process.env.TOURS_API_KEY;
+  if (!key) return { ok: false, status: 503, error: "Tour supplier API key not configured." };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const res = await fetch(`${BASE}${path}`, {
+      method: init?.method ?? "GET",
+      headers: {
+        "X-Application-Key": key,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: init?.body ? JSON.stringify(init.body) : undefined,
+      signal: controller.signal,
+    });
+    const text = await res.text();
+    let json: unknown = null;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      json = null;
+    }
+    if (!res.ok) {
+      const j = json as { message?: string; errors?: { message?: string }[] } | null;
+      return {
+        ok: false,
+        status: res.status,
+        error: j?.errors?.[0]?.message ?? j?.message ?? `Supplier responded ${res.status}`,
+      };
+    }
+    return { ok: true, status: res.status, data: json as T };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 502,
+      error: err instanceof Error ? err.message : "Supplier request failed",
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ---------- normalisation ----------
+
+type RawPrice = { currency?: string; amount?: string | null; room?: { code?: string } | null };
+type RawDossier = {
+  id?: string;
+  name?: string;
+  slug?: string;
+  product_line?: string;
+  description?: string;
+  departures_start_date?: string | null;
+  departures_end_date?: string | null;
+  images?: { type?: string; image_href?: string }[];
+  advertised_departures?: RawPrice[];
+  categories?: { name?: string; category_type?: { label?: string } }[];
+  geography?: {
+    region?: { name?: string } | null;
+    visited_countries?: { name?: string }[];
+    start_city?: { name?: string } | null;
+    finish_city?: { name?: string } | null;
+  } | null;
+  details?: { body?: string; detail_type?: { label?: string; id?: string } }[];
+  structured_itineraries?: {
+    id?: string;
+    variation_id?: string;
+    valid_during_ranges?: { start_date?: string; end_date?: string | null }[];
+  }[];
+};
+
+function pickImage(images: RawDossier["images"], type: string): string | null {
+  return images?.find((i) => i.type === type)?.image_href ?? null;
+}
+
+function lowestPrice(prices: RawPrice[] | undefined, currency: string) {
+  const rows = (prices ?? []).filter((p) => p.currency === currency && p.amount);
+  if (!rows.length) return null;
+  return rows.reduce<number | null>((min, p) => {
+    const v = Number(p.amount);
+    return Number.isFinite(v) && (min === null || v < min) ? v : min;
+  }, null);
+}
+
+export function normaliseTour(raw: RawDossier, currency: string): TourSummary {
+  return {
+    id: String(raw.id ?? ""),
+    name: raw.name ?? "Guided journey",
+    slug: raw.slug ?? String(raw.id ?? ""),
+    productLine: raw.product_line ?? "",
+    description: (raw.description ?? "").replace(/\s+/g, " ").trim(),
+    image: pickImage(raw.images, "BANNER_HIRES") ?? pickImage(raw.images, "BANNER"),
+    map: pickImage(raw.images, "MAP"),
+    region: raw.geography?.region?.name ?? null,
+    countries: (raw.geography?.visited_countries ?? [])
+      .map((c) => c.name ?? "")
+      .filter(Boolean)
+      .slice(0, 8),
+    startCity: raw.geography?.start_city?.name ?? null,
+    finishCity: raw.geography?.finish_city?.name ?? null,
+    categories: (raw.categories ?? []).map((c) => c.name ?? "").filter(Boolean).slice(0, 6),
+    fromPrice: lowestPrice(raw.advertised_departures, currency),
+    currency,
+    departuresStart: raw.departures_start_date ?? null,
+    departuresEnd: raw.departures_end_date ?? null,
+  };
+}
+
+// ---------- search ----------
+
+export type TourSearchInput = {
+  q?: string;
+  country?: string;
+  page?: number;
+  pageSize?: number;
+  currency?: string;
+  sort?: "NAME" | "PRICE" | "DEPARTURE";
+};
+
+export type TourSearchResult = {
+  ok: boolean;
+  status: number;
+  error?: string;
+  configured: boolean;
+  environment: "sandbox" | "production";
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  currency: string;
+  tours: TourSummary[];
+  hasMore: boolean;
+};
+
+export async function searchTours(input: TourSearchInput): Promise<TourSearchResult> {
+  const currency = (input.currency ?? "USD").toUpperCase();
+  const page = Math.max(1, input.page ?? 1);
+  const pageSize = Math.min(50, Math.max(1, input.pageSize ?? 24));
+  const base: TourSearchResult = {
+    ok: false,
+    status: 503,
+    configured: toursConfigured(),
+    environment: toursEnvironment(),
+    totalCount: 0,
+    page,
+    pageSize,
+    currency,
+    tours: [],
+    hasMore: false,
+  };
+  if (!toursConfigured()) {
+    return { ...base, error: "Tour supplier credentials are not configured yet." };
+  }
+
+  const params = new URLSearchParams();
+  params.set("max_per_page", String(pageSize));
+  params.set("page", String(page));
+  if (input.q?.trim()) params.set("name", input.q.trim());
+  if (input.country?.trim()) params.set("geography.visited_countries.name", input.country.trim());
+  if (input.sort === "NAME") params.set("order_by", "name");
+
+  const res = await gFetch<{ count?: number; results?: RawDossier[] }>(
+    `/tour_dossiers?${params.toString()}`,
+  );
+  if (!res.ok) return { ...base, status: res.status, error: res.error };
+
+  const results = res.data?.results ?? [];
+  let tours = results.map((r) => normaliseTour(r, currency));
+  if (input.sort === "PRICE") {
+    tours = tours.sort((a, b) => (a.fromPrice ?? Infinity) - (b.fromPrice ?? Infinity));
+  }
+  const totalCount = res.data?.count ?? tours.length;
+  return {
+    ...base,
+    ok: true,
+    status: 200,
+    totalCount,
+    tours,
+    hasMore: page * pageSize < totalCount,
+  };
+}
+
+// ---------- detail ----------
+
+type RawItinerary = {
+  days?: {
+    day?: number;
+    label?: string;
+    summary?: string;
+    description?: string;
+    accommodations?: { name?: string; accommodation?: { name?: string } }[];
+    meals?: { included?: boolean; type?: string; label?: string }[];
+    location?: string;
+    start_location?: { name?: string } | null;
+  }[];
+  duration?: number;
+  name?: string;
+};
+
+function normaliseDays(raw: RawItinerary | undefined): TourDay[] {
+  return (raw?.days ?? []).map((d, i) => ({
+    day: d.day ?? i + 1,
+    title: (d.label ?? `Day ${d.day ?? i + 1}`).trim(),
+    summary: (d.summary ?? d.description ?? "").replace(/\s+/g, " ").trim(),
+    location: d.start_location?.name ?? d.location ?? null,
+    accommodation: d.accommodations?.[0]?.accommodation?.name ?? d.accommodations?.[0]?.name ?? null,
+    meals: (d.meals ?? [])
+      .filter((m) => m.included !== false)
+      .map((m) => m.label ?? m.type ?? "")
+      .filter(Boolean),
+  }));
+}
+
+type RawDeparture = {
+  id?: string;
+  start_date?: string;
+  finish_date?: string;
+  availability?: { status?: string; total?: number | null };
+  rooms?: {
+    code?: string;
+    name?: string;
+    availability?: { status?: string; total?: number | null };
+    price_bands?: {
+      prices?: { currency?: string; amount?: string }[];
+      dossier_segment?: string;
+    }[];
+  }[];
+  lowest_pp2a_prices?: { currency?: string; amount?: string }[];
+};
+
+function normaliseDeparture(raw: RawDeparture, currency: string): TourDeparture {
+  const price = (() => {
+    const row = (raw.lowest_pp2a_prices ?? []).find((p) => p.currency === currency);
+    return row?.amount ? Number(row.amount) : null;
+  })();
+  const days =
+    raw.start_date && raw.finish_date
+      ? Math.round(
+          (new Date(raw.finish_date).getTime() - new Date(raw.start_date).getTime()) / 86400000,
+        ) + 1
+      : null;
+  return {
+    id: String(raw.id ?? ""),
+    startDate: raw.start_date ?? "",
+    finishDate: raw.finish_date ?? "",
+    days,
+    status: raw.availability?.status ?? "UNKNOWN",
+    availableSpaces: raw.availability?.total ?? null,
+    price,
+    currency,
+    rooms: (raw.rooms ?? []).map((r) => {
+      const band = r.price_bands?.[0]?.prices?.find((p) => p.currency === currency);
+      return {
+        code: r.code ?? "",
+        name: r.name ?? r.code ?? "Standard",
+        status: r.availability?.status ?? "UNKNOWN",
+        price: band?.amount ? Number(band.amount) : null,
+        currency,
+      };
+    }),
+  };
+}
+
+function detailBody(raw: RawDossier, label: string): string | null {
+  const row = (raw.details ?? []).find((d) =>
+    (d.detail_type?.label ?? "").toLowerCase().includes(label.toLowerCase()),
+  );
+  return row?.body?.trim() ?? null;
+}
+
+export async function getTourDetail(
+  id: string,
+  currency = "USD",
+  fromDate?: string,
+): Promise<{
+  ok: boolean;
+  status: number;
+  error?: string;
+  configured: boolean;
+  tour?: TourDetail;
+}> {
+  if (!toursConfigured()) {
+    return {
+      ok: false,
+      status: 503,
+      configured: false,
+      error: "Tour supplier credentials are not configured yet.",
+    };
+  }
+  const res = await gFetch<RawDossier>(`/tour_dossiers/${encodeURIComponent(id)}`);
+  if (!res.ok || !res.data) {
+    return { ok: false, status: res.status, configured: true, error: res.error };
+  }
+  const raw = res.data;
+  const summary = normaliseTour(raw, currency);
+
+  const start = fromDate || new Date().toISOString().slice(0, 10);
+  const itinRef = (raw.structured_itineraries ?? []).slice(-1)[0];
+  const [itinRes, depRes] = await Promise.all([
+    itinRef?.id && itinRef?.variation_id
+      ? gFetch<RawItinerary>(`/itineraries/${itinRef.id}/${itinRef.variation_id}`)
+      : Promise.resolve({ ok: false, status: 404 } as Res<RawItinerary>),
+    gFetch<{ results?: RawDeparture[] }>(
+      `/departures?tour_dossier=${encodeURIComponent(id)}&start_date__gte=${start}&max_per_page=40`,
+    ),
+  ]);
+
+  const itinerary = normaliseDays(itinRes.ok ? itinRes.data : undefined);
+  const departures = (depRes.ok ? (depRes.data?.results ?? []) : [])
+    .map((d) => normaliseDeparture(d, currency))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+  return {
+    ok: true,
+    status: 200,
+    configured: true,
+    tour: {
+      ...summary,
+      highlights: detailBody(raw, "highlights"),
+      included: detailBody(raw, "included"),
+      details: (raw.details ?? [])
+        .filter((d) => d.body && d.detail_type?.label)
+        .map((d) => ({ label: d.detail_type!.label!, body: d.body!.trim() }))
+        .slice(0, 14),
+      itinerary,
+      durationDays: itinerary.length || departures[0]?.days || null,
+      departures,
+    },
+  };
+}
+
+export async function getTourDepartures(id: string, currency = "USD", fromDate?: string) {
+  if (!toursConfigured()) {
+    return { ok: false, status: 503, configured: false, departures: [] as TourDeparture[] };
+  }
+  const start = fromDate || new Date().toISOString().slice(0, 10);
+  const res = await gFetch<{ results?: RawDeparture[] }>(
+    `/departures?tour_dossier=${encodeURIComponent(id)}&start_date__gte=${start}&max_per_page=60`,
+  );
+  return {
+    ok: res.ok,
+    status: res.status,
+    configured: true,
+    error: res.error,
+    departures: (res.data?.results ?? []).map((d) => normaliseDeparture(d, currency)),
+  };
+}
+
+// ---------- booking ----------
+
+export type TourBookingInput = {
+  departureId: string;
+  roomCode: string;
+  tourName: string;
+  startDate: string;
+  travellers: { firstName: string; lastName: string; email: string; phone?: string }[];
+  currency?: string;
+};
+
+export async function createTourBooking(input: TourBookingInput) {
+  if (!toursConfigured()) {
+    return {
+      ok: false,
+      status: 503,
+      needsCredentials: true,
+      error: "Tour supplier credentials are not configured yet.",
+    };
+  }
+  const agency = process.env.TOURS_AGENCY_CODE;
+  if (!agency) {
+    return {
+      ok: false,
+      status: 503,
+      needsCredentials: true,
+      error: "Agency code required before live reservations can be issued.",
+    };
+  }
+  const lead = input.travellers[0];
+  const bookingRes = await gFetch<{ id?: string; href?: string }>("/bookings", {
+    method: "POST",
+    body: {
+      agency: { id: agency },
+      currency: (input.currency ?? "USD").toUpperCase(),
+      customers: input.travellers.map((t) => ({
+        given_name: t.firstName,
+        surname: t.lastName,
+        email_addresses: [{ type: "HOME", email_address: t.email }],
+        ...(t.phone ? { telephones: [{ type: "MOBILE", number: t.phone }] } : {}),
+      })),
+      external_id: `WWTG-${Date.now()}`,
+    },
+  });
+  if (!bookingRes.ok || !bookingRes.data?.id) {
+    return { ok: false, status: bookingRes.status, error: bookingRes.error };
+  }
+  const bookingId = bookingRes.data.id;
+  const serviceRes = await gFetch<{ id?: string; status?: string }>(
+    `/bookings/${bookingId}/services`,
+    {
+      method: "POST",
+      body: {
+        type: "DEPARTURE_SERVICE",
+        departure: { id: input.departureId },
+        room: { code: input.roomCode || "STD" },
+        travellers: input.travellers.map((_, i) => ({ id: String(i + 1) })),
+      },
+    },
+  );
+  return {
+    ok: serviceRes.ok,
+    status: serviceRes.status,
+    error: serviceRes.error,
+    bookingId,
+    serviceStatus: serviceRes.data?.status ?? null,
+    reference: `WWTG-${bookingId}`,
+    lead: lead?.email ?? null,
+  };
+}

@@ -31,7 +31,6 @@ const NAV: NavItem[] = [
   {
     label: "Journeys",
     children: [
-      { to: "/tours", label: "Ultra-Luxury Tours" },
       { to: "/small-group", label: "Small Group" },
       { to: "/tailor-made", label: "Tailor-Made" },
       { to: "/safari", label: "Safari" },
@@ -46,6 +45,7 @@ const NAV: NavItem[] = [
   {
     label: "Experiences",
     children: [
+      { to: "/tours", label: "Tours" },
       { to: "/activities", label: "Activities" },
       { to: "/transfers", label: "Transfers" },
       { to: "/buses", label: "Coach & Bus" },

@@ -1,0 +1,371 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { PageShell } from "@/components/search-shell";
+import { getTourDossier, reserveTourDeparture } from "@/lib/tours.functions";
+import { money } from "@/components/tours-catalogue";
+import { Field, inputClass } from "@/components/search-form";
+
+export const Route = createFileRoute("/tours/journey/$id")({
+  head: () => ({
+    meta: [
+      { title: "Guided Journey — Worldway Travels Group" },
+      {
+        name: "description",
+        content:
+          "Full day-by-day itinerary, live departure pricing and availability for this multi-day guided journey.",
+      },
+      { property: "og:title", content: "Guided Journey — Worldway Travels Group" },
+      {
+        property: "og:description",
+        content: "Day-by-day itinerary with live pricing, availability and booking.",
+      },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: TourDetailPage,
+});
+
+type Day = {
+  day: number;
+  title: string;
+  summary: string;
+  location: string | null;
+  accommodation: string | null;
+  meals: string[];
+};
+type Departure = {
+  id: string;
+  startDate: string;
+  finishDate: string;
+  days: number | null;
+  status: string;
+  availableSpaces: number | null;
+  price: number | null;
+  currency: string;
+  rooms: { code: string; name: string; status: string; price: number | null; currency: string }[];
+};
+type Detail = {
+  id: string;
+  name: string;
+  description: string;
+  image: string | null;
+  map: string | null;
+  region: string | null;
+  countries: string[];
+  startCity: string | null;
+  finishCity: string | null;
+  categories: string[];
+  fromPrice: number | null;
+  currency: string;
+  highlights: string | null;
+  included: string | null;
+  details: { label: string; body: string }[];
+  itinerary: Day[];
+  durationDays: number | null;
+  departures: Departure[];
+};
+
+function statusLabel(status: string) {
+  if (status === "AVAILABLE") return "Available";
+  if (status === "ON_REQUEST") return "On request";
+  if (status === "SOLD_OUT") return "Sold out";
+  return status.replace(/_/g, " ").toLowerCase();
+}
+
+function TourDetailPage() {
+  const { id } = Route.useParams();
+  const load = useServerFn(getTourDossier);
+  const reserve = useServerFn(reserveTourDeparture);
+  const [tour, setTour] = useState<Detail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<Departure | null>(null);
+  const [roomCode, setRoomCode] = useState("");
+  const [booking, setBooking] = useState(false);
+  const [bookingMsg, setBookingMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    void (async () => {
+      try {
+        const res = (await load({ data: { id, currency: "USD" } })) as {
+          ok: boolean;
+          error?: string;
+          tour?: Detail;
+        };
+        if (!alive) return;
+        if (res.ok && res.tour) setTour(res.tour);
+        else setError(res.error ?? "Tour unavailable.");
+      } catch (err) {
+        if (alive) setError(err instanceof Error ? err.message : "Unexpected error");
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [id, load]);
+
+  async function onReserve(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!selected || !tour) return;
+    const form = new FormData(e.currentTarget);
+    setBooking(true);
+    setBookingMsg(null);
+    try {
+      const res = (await reserve({
+        data: {
+          departureId: selected.id,
+          roomCode: roomCode || selected.rooms[0]?.code || "STD",
+          tourName: tour.name,
+          startDate: selected.startDate,
+          currency: "USD",
+          travellers: [
+            {
+              firstName: String(form.get("firstName") ?? ""),
+              lastName: String(form.get("lastName") ?? ""),
+              email: String(form.get("email") ?? ""),
+              phone: String(form.get("phone") ?? "") || undefined,
+            },
+          ],
+        },
+      })) as { ok: boolean; error?: string; reference?: string; needsCredentials?: boolean };
+      setBookingMsg(
+        res.ok
+          ? `Reservation created — reference ${res.reference}. Our travel desk will confirm within the hour.`
+          : (res.error ?? "Reservation could not be created."),
+      );
+    } catch (err) {
+      setBookingMsg(err instanceof Error ? err.message : "Unexpected error");
+    } finally {
+      setBooking(false);
+    }
+  }
+
+  return (
+    <PageShell>
+      <section className="relative overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: `url(${tour?.image ?? "https://images.unsplash.com/photo-1521295121783-8a321d551ad2?auto=format&fit=crop&w=2000&q=80"})`,
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/75 to-background" />
+        <div className="relative mx-auto max-w-6xl px-6 py-24 md:py-28">
+          <Link
+            to="/tours"
+            className="text-[10px] uppercase tracking-[0.3em] text-primary hover:underline"
+          >
+            ← All tours
+          </Link>
+          <h1 className="mt-5 max-w-3xl font-serif text-4xl leading-tight text-foreground md:text-5xl">
+            {tour?.name ?? (loading ? "Loading journey…" : "Journey")}
+          </h1>
+          <div className="mt-4 flex flex-wrap gap-4 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+            {tour?.region ? <span>{tour.region}</span> : null}
+            {tour?.durationDays ? <span>{tour.durationDays} days</span> : null}
+            {tour?.startCity ? (
+              <span>
+                {tour.startCity} → {tour.finishCity ?? tour.startCity}
+              </span>
+            ) : null}
+            {tour?.fromPrice != null ? (
+              <span className="text-primary">from {money(tour.fromPrice, tour.currency)}</span>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[1.6fr_1fr]">
+        <div className="space-y-12">
+          {error ? (
+            <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+              {error}
+            </div>
+          ) : null}
+
+          {tour?.description ? (
+            <p className="text-sm leading-relaxed text-muted-foreground">{tour.description}</p>
+          ) : null}
+
+          {tour?.highlights ? (
+            <div>
+              <h2 className="font-serif text-2xl text-foreground">Highlights</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {tour.highlights}
+              </p>
+            </div>
+          ) : null}
+
+          {tour?.itinerary.length ? (
+            <div>
+              <h2 className="font-serif text-2xl text-foreground">Day-by-day itinerary</h2>
+              <ol className="mt-6 space-y-6 border-l border-border/60 pl-6">
+                {tour.itinerary.map((d) => (
+                  <li key={d.day} className="relative">
+                    <span className="absolute -left-[31px] top-1.5 h-2 w-2 rounded-full bg-primary" />
+                    <div className="text-[10px] uppercase tracking-[0.28em] text-primary">
+                      Day {d.day}
+                    </div>
+                    <h3 className="mt-1 font-serif text-lg text-foreground">{d.title}</h3>
+                    {d.summary ? (
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                        {d.summary}
+                      </p>
+                    ) : null}
+                    <div className="mt-2 flex flex-wrap gap-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground/80">
+                      {d.accommodation ? <span>Stay · {d.accommodation}</span> : null}
+                      {d.meals.length ? <span>Meals · {d.meals.join(", ")}</span> : null}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+
+          {tour?.included ? (
+            <div>
+              <h2 className="font-serif text-2xl text-foreground">What's included</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{tour.included}</p>
+            </div>
+          ) : null}
+
+          {tour?.details.length ? (
+            <div className="space-y-4">
+              <h2 className="font-serif text-2xl text-foreground">Trip details</h2>
+              {tour.details.map((d) => (
+                <details
+                  key={d.label}
+                  className="rounded-xl border border-border/60 bg-card/50 p-4"
+                >
+                  <summary className="cursor-pointer text-xs uppercase tracking-[0.2em] text-primary">
+                    {d.label}
+                  </summary>
+                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                    {d.body}
+                  </p>
+                </details>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <aside className="space-y-6">
+          <div className="rounded-2xl border border-border/60 bg-card/70 p-6">
+            <div className="text-xs uppercase tracking-[0.3em] text-primary">Live departures</div>
+            <div className="mt-5 max-h-[26rem] space-y-3 overflow-y-auto pr-1">
+              {loading ? (
+                <p className="text-sm text-muted-foreground">Loading availability…</p>
+              ) : tour?.departures.length ? (
+                tour.departures.map((d) => (
+                  <button
+                    key={d.id}
+                    onClick={() => {
+                      setSelected(d);
+                      setRoomCode(d.rooms[0]?.code ?? "");
+                      setBookingMsg(null);
+                    }}
+                    className={`w-full rounded-xl border p-4 text-left transition-colors ${
+                      selected?.id === d.id
+                        ? "border-primary/70 bg-primary/10"
+                        : "border-border/60 hover:border-primary/40"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-sm text-foreground">
+                      <span>
+                        {new Date(d.startDate).toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </span>
+                      <span className="text-primary">{money(d.price, d.currency)}</span>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      <span>{d.days ? `${d.days} days` : ""}</span>
+                      <span>{statusLabel(d.status)}</span>
+                    </div>
+                  </button>
+                ))
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No live departures returned for this journey yet.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {selected ? (
+            <form
+              onSubmit={onReserve}
+              className="space-y-4 rounded-2xl border border-primary/30 bg-card/80 p-6"
+            >
+              <div className="text-xs uppercase tracking-[0.3em] text-primary">Reserve</div>
+              <p className="text-xs text-muted-foreground">
+                {new Date(selected.startDate).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "long",
+                  year: "numeric",
+                })}{" "}
+                · {money(selected.price, selected.currency)} per person
+              </p>
+              {selected.rooms.length > 1 ? (
+                <Field label="Room">
+                  <select
+                    className={inputClass}
+                    value={roomCode}
+                    onChange={(e) => setRoomCode(e.target.value)}
+                  >
+                    {selected.rooms.map((r) => (
+                      <option key={r.code} value={r.code}>
+                        {r.name} — {money(r.price, r.currency)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              ) : null}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="First name">
+                  <input name="firstName" required className={inputClass} />
+                </Field>
+                <Field label="Last name">
+                  <input name="lastName" required className={inputClass} />
+                </Field>
+              </div>
+              <Field label="Email">
+                <input name="email" type="email" required className={inputClass} />
+              </Field>
+              <Field label="Phone">
+                <input name="phone" className={inputClass} />
+              </Field>
+              <button
+                type="submit"
+                disabled={booking}
+                className="w-full rounded-full border border-primary/50 bg-primary/10 px-6 py-2.5 text-[10px] uppercase tracking-[0.28em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-50"
+              >
+                {booking ? "Reserving" : "Request reservation"}
+              </button>
+              {bookingMsg ? (
+                <p className="text-xs leading-relaxed text-muted-foreground">{bookingMsg}</p>
+              ) : null}
+            </form>
+          ) : null}
+
+          {tour?.map ? (
+            <img
+              src={tour.map}
+              alt={`${tour.name} route map`}
+              loading="lazy"
+              className="w-full rounded-2xl border border-border/60"
+            />
+          ) : null}
+        </aside>
+      </div>
+    </PageShell>
+  );
+}
