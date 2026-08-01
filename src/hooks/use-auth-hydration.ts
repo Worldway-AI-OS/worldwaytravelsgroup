@@ -3,6 +3,24 @@ import { supabase } from "@/integrations/supabase/client";
 import { portal, type PortalUser, type Role } from "@/lib/portal-store";
 import type { Session, User } from "@supabase/supabase-js";
 
+interface ProfileRow {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  tier: string | null;
+  created_at: string;
+  user_roles?: { role: string }[] | null;
+}
+
+interface ProfilesQuery {
+  select: (columns: string) => {
+    order: (
+      column: string,
+      options: { ascending: boolean },
+    ) => Promise<{ data: ProfileRow[] | null }>;
+  };
+}
+
 function providerOf(user: User): PortalUser["provider"] {
   const p = user.app_metadata?.provider;
   if (p === "google" || p === "apple" || p === "facebook") return p;
@@ -41,12 +59,13 @@ async function hydrate(session: Session | null) {
 
   // Super admins can see all users; other roles just see themselves.
   if (role === "super_admin") {
-    const { data: users } = await (supabase.from("profiles") as unknown as { select: (q: string) => { order: (c: string, o: { ascending: boolean }) => Promise<{ data: Record<string, unknown>[] | null }> } })
+    const query = supabase.from("profiles") as unknown as ProfilesQuery;
+    const { data: users } = await query
       .select("id, email, full_name, tier, created_at, user_roles(role)")
       .order("created_at", { ascending: false });
     if (users) {
       portal._setUsers(
-        users.map((u: Record<string, any>) => ({
+        users.map((u) => ({
           id: u.id,
           email: u.email ?? "",
           name: u.full_name ?? u.email?.split("@")[0] ?? "Member",
