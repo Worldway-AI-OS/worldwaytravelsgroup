@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { PageShell } from "@/components/search-shell";
-import { getTourDossier, reserveTourDeparture } from "@/lib/tours.functions";
+import { getTourDossier, getTourDeparture, reserveTourDeparture } from "@/lib/tours.functions";
 import { money } from "@/components/tours-catalogue";
 import { Field, inputClass } from "@/components/search-form";
 
@@ -77,6 +77,7 @@ function statusLabel(status: string) {
 function TourDetailPage() {
   const { id } = Route.useParams();
   const load = useServerFn(getTourDossier);
+  const loadDeparture = useServerFn(getTourDeparture);
   const reserve = useServerFn(reserveTourDeparture);
   const [tour, setTour] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -269,6 +270,15 @@ function TourDetailPage() {
                       setSelected(d);
                       setRoomCode(d.rooms[0]?.code ?? "");
                       setBookingMsg(null);
+                      void (async () => {
+                        const res = (await loadDeparture({
+                          data: { departureId: d.id, currency: "USD" },
+                        })) as { ok: boolean; departure?: Departure };
+                        if (res.ok && res.departure) {
+                          setSelected(res.departure);
+                          setRoomCode(res.departure.rooms[0]?.code ?? "");
+                        }
+                      })();
                     }}
                     className={`w-full rounded-xl border p-4 text-left transition-colors ${
                       selected?.id === d.id
