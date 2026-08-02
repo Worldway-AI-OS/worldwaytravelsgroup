@@ -118,7 +118,12 @@ export function TourStubRow({ title, items }: { title: string; items: TourStub[]
           >
             <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-muted/30">
               {t.image ? (
-                <img src={t.image} alt={t.name} loading="lazy" className="h-full w-full object-cover" />
+                <img
+                  src={t.image}
+                  alt={t.name}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
               ) : null}
             </div>
             <div className="min-w-0">

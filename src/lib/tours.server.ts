@@ -201,7 +201,10 @@ export function normaliseTour(raw: RawDossier, currency: string): TourSummary {
       .slice(0, 8),
     startCity: raw.geography?.start_city?.name ?? null,
     finishCity: raw.geography?.finish_city?.name ?? null,
-    categories: (raw.categories ?? []).map((c) => c.name ?? "").filter(Boolean).slice(0, 6),
+    categories: (raw.categories ?? [])
+      .map((c) => c.name ?? "")
+      .filter(Boolean)
+      .slice(0, 6),
     fromPrice: lowestPrice(raw.advertised_departures, currency),
     currency,
     departuresStart: raw.departures_start_date ?? null,
@@ -274,7 +277,11 @@ const LIST_TTL = 10 * 60 * 1000;
 const SCAN_BUDGET_MS = 18000;
 const MAX_SUPPLIER_PAGES = 80; // 4,000 dossiers — the full active catalogue
 
-async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+async function mapLimit<T, R>(
+  items: T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
   const out = new Array<R>(items.length);
   let i = 0;
   await Promise.all(
@@ -433,7 +440,9 @@ export async function searchTours(input: TourSearchInput): Promise<TourSearchRes
     tours = tours.sort((a, b) => (a.fromPrice ?? Infinity) - (b.fromPrice ?? Infinity));
   }
   if (input.sort === "DEPARTURE") {
-    tours = tours.sort((a, b) => (a.departuresStart ?? "9999").localeCompare(b.departuresStart ?? "9999"));
+    tours = tours.sort((a, b) =>
+      (a.departuresStart ?? "9999").localeCompare(b.departuresStart ?? "9999"),
+    );
   }
   // Estimate the live catalogue size from the observed live ratio.
   const scanned = index.ids.length || 1;
@@ -474,7 +483,8 @@ function normaliseDays(raw: RawItinerary | undefined): TourDay[] {
     title: (d.label ?? `Day ${d.day ?? i + 1}`).trim(),
     summary: (d.summary ?? d.description ?? "").replace(/\s+/g, " ").trim(),
     location: d.start_location?.name ?? d.location ?? null,
-    accommodation: d.accommodations?.[0]?.accommodation?.name ?? d.accommodations?.[0]?.name ?? null,
+    accommodation:
+      d.accommodations?.[0]?.accommodation?.name ?? d.accommodations?.[0]?.name ?? null,
     meals: (d.meals ?? [])
       .filter((m) => m.included !== false)
       .map((m) => m.label ?? m.type ?? "")

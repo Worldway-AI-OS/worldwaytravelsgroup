@@ -118,8 +118,7 @@ function TourDetailPage() {
             fromPrice: res.tour.fromPrice,
             currency: res.tour.currency,
           });
-        }
-        else setError(res.error ?? "Tour unavailable.");
+        } else setError(res.error ?? "Tour unavailable.");
       } catch (err) {
         if (alive) setError(err instanceof Error ? err.message : "Unexpected error");
       } finally {
@@ -208,7 +207,10 @@ function TourDetailPage() {
           >
             ← All tours
           </Link>
-          <nav aria-label="Breadcrumb" className="mt-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+          <nav
+            aria-label="Breadcrumb"
+            className="mt-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground"
+          >
             <Link to="/" className="hover:text-primary">
               Home
             </Link>
