@@ -136,7 +136,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Expedition Travel",
     "Frontier",
     "Small ships. Remote coastlines.",
-    "Expedition cruising with naturalist-led landings, zodiac excursions and itineraries that follow wildlife and ice rather than a fixed port schedule.",
+    "Marine and small-vessel expeditions with naturalist-led landings, zodiac excursions and itineraries that follow wildlife and weather rather than a fixed port schedule.",
     img("photo-1551986782-d0169b3f8fa7"),
     { category: "Marine" },
     [
@@ -221,7 +221,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Cultural Experiences",
     "Immersion",
     "Time with the people who live there.",
-    "Journeys built around local hosts, craft traditions, markets, ceremonies and community-led experiences rather than a checklist of sights.",
+    "Local-living journeys built around host families, craft traditions, markets and community-run experiences rather than a checklist of sights.",
     img("photo-1493976040374-85c8e12f0c0e"),
     { category: "Local Living" },
     [
@@ -408,7 +408,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Honeymoon Journeys",
     "Just married",
     "Slow starts, long horizons.",
-    "Relaxed, romantic itineraries pairing discovery with genuine downtime — the pace a honeymoon should actually have.",
+    "Upgraded-accommodation journeys pairing discovery with genuine downtime — the comfort level and pace a honeymoon should actually have.",
     img("photo-1518495973542-4542c06a5843"),
     { category: "Upgraded" },
     [
@@ -459,7 +459,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Sailing & Yacht Experiences",
     "Under sail",
     "Small decks, quiet anchorages.",
-    "Yacht-based and small-vessel itineraries through island chains, reached only from the water.",
+    "Crewed yacht and small-sail itineraries through island chains reached only from the water, quoted per charter while we onboard dedicated yacht suppliers.",
     img("photo-1544551763-46a013bb70d5"),
     {},
     [
@@ -467,9 +467,14 @@ export const BROWSE_HUBS: BrowseHub[] = [
         q: "Is sailing experience needed?",
         a: "No. These voyages are crewed; you are welcome to help on deck but nothing is required of you.",
       },
-      priceFaq,
+      {
+        q: "Why is this quoted rather than booked online?",
+        a: "We are onboarding dedicated yacht suppliers. Until their live inventory feed is connected, our marine desk quotes each charter individually.",
+      },
     ],
     ["expedition-travel", "luxury-cruises", "wildlife"],
+    "request",
+    "/yachts",
   ),
   hub(
     "private-aviation",
