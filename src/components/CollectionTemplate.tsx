@@ -340,6 +340,9 @@ export function CollectionLanding({ kind }: { kind: CollectionKind }) {
 export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: CatalogueProduct }) {
   const meta = collectionsMeta[kind];
   const related = useMemo(() => relatedProducts(item), [item]);
+  const geo = useMemo(() => locatePlace(item.location, item.country, item.region), [item]);
+  const cities = useMemo(() => siblingCities(geo), [geo]);
+  const itinerary = useMemo(() => buildItinerary(item), [item]);
 
   useEffect(() => {
     trackCatalogueEvent("product_view", { kind, slug: item.slug });
@@ -396,6 +399,7 @@ export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: C
         <section className="border-b border-border bg-card/40">
           <div className="container-lux py-4">
             <Breadcrumbs crumbs={crumbs} />
+            <GeoTrail geo={geo} />
           </div>
         </section>
 
