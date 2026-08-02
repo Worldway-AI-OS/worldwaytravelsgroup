@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { searchTourCatalogue } from "@/lib/tours.functions";
 import { Field, inputClass } from "./search-form";
 import { BrowseSection, DealsSection, useTourTaxonomy } from "./tours-browse";
+import { TourCard, TourStubRow, money } from "./tours/tour-card";
+import { useRecentlyViewed, useSavedTours } from "@/lib/tour-shortlist";
+
+export { money };
 
 type Tour = {
   id: string;
@@ -19,6 +23,7 @@ type Tour = {
   currency: string;
   departuresStart: string | null;
   departuresEnd: string | null;
+  durationDays?: number | null;
 };
 
 type Result = {
@@ -37,14 +42,62 @@ type Result = {
 
 const PAGE_SIZE = 24;
 
-export function money(price: number | null, currency: string) {
-  if (price == null) return "On request";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(price);
+const DURATIONS = [
+  { label: "Any length", value: "" },
+  { label: "1–7 days", value: "1-7" },
+  { label: "8–14 days", value: "8-14" },
+  { label: "15–21 days", value: "15-21" },
+  { label: "22+ days", value: "22-120" },
+];
+
+const BUDGETS = [
+  { label: "Any budget", value: "" },
+  { label: "Under $1,500", value: "0-1500" },
+  { label: "$1,500 – $3,000", value: "1500-3000" },
+  { label: "$3,000 – $6,000", value: "3000-6000" },
+  { label: "$6,000+", value: "6000-200000" },
+];
+
+function monthOptions() {
+  const out: { label: string; value: string }[] = [{ label: "Any month", value: "" }];
+  const now = new Date();
+  for (let i = 0; i < 14; i += 1) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
+    out.push({
+      label: d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }),
+      value: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`,
+    });
+  }
+  return out;
 }
+
+function monthWindow(month: string) {
+  if (!month) return {};
+  const [y, m] = month.split("-").map(Number);
+  if (!y || !m) return {};
+  const from = new Date(Date.UTC(y, m - 1, 1));
+  const to = new Date(Date.UTC(y, m, 0));
+  const today = new Date().toISOString().slice(0, 10);
+  const fromIso = from.toISOString().slice(0, 10);
+  return { departFrom: fromIso < today ? today : fromIso, departTo: to.toISOString().slice(0, 10) };
+}
+
+function range(value: string) {
+  if (!value) return {};
+  const [min, max] = value.split("-").map(Number);
+  return { min, max };
+}
+
+export type ToursSearchState = {
+  q?: string;
+  country?: string;
+  region?: string;
+  category?: string;
+  duration?: string;
+  budget?: string;
+  month?: string;
+  sort?: "NAME" | "PRICE" | "DEPARTURE";
+};
 
 function SkeletonCard() {
   return (
@@ -58,45 +111,55 @@ function SkeletonCard() {
   );
 }
 
-export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string }) {
+export function ToursCatalogue({ initial = {} }: { initial?: ToursSearchState }) {
   const run = useServerFn(searchTourCatalogue);
-  const [q, setQ] = useState(initialQuery);
-  const [country, setCountry] = useState("");
-  const [region, setRegion] = useState("");
-  const [style, setStyle] = useState("");
+  const navigate = useNavigate();
+  const [q, setQ] = useState(initial.q ?? "");
+  const [country, setCountry] = useState(initial.country ?? "");
+  const [region, setRegion] = useState(initial.region ?? "");
+  const [style, setStyle] = useState(initial.category ?? "");
   const [interest, setInterest] = useState("");
-  const [sort, setSort] = useState<"NAME" | "PRICE" | "DEPARTURE">("DEPARTURE");
+  const [duration, setDuration] = useState(initial.duration ?? "");
+  const [budget, setBudget] = useState(initial.budget ?? "");
+  const [month, setMonth] = useState(initial.month ?? "");
+  const [sort, setSort] = useState<"NAME" | "PRICE" | "DEPARTURE">(initial.sort ?? "DEPARTURE");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const [tours, setTours] = useState<Tour[]>([]);
   const [error, setError] = useState<string | null>(null);
   const taxonomy = useTourTaxonomy();
+  const months = useMemo(monthOptions, []);
+  const { saved } = useSavedTours();
+  const viewed = useRecentlyViewed();
+  const first = useRef(true);
 
   const load = useCallback(
-    async (
-      nextPage: number,
-      term: string,
-      ctry: string,
-      sortKey: string,
-      reg = "",
-      cat = "",
-    ) => {
+    async (nextPage: number, s: Required<ToursSearchState>, append: boolean) => {
       setLoading(true);
       setError(null);
+      const d = range(s.duration);
+      const b = range(s.budget);
       try {
         const res = (await run({
           data: {
-            q: term || undefined,
-            country: ctry || undefined,
-            region: reg || undefined,
-            category: cat || undefined,
+            q: s.q || undefined,
+            country: s.country || undefined,
+            region: s.region || undefined,
+            category: s.category || undefined,
+            durationMin: d.min,
+            durationMax: d.max,
+            priceMin: b.min,
+            priceMax: b.max,
+            ...monthWindow(s.month),
             page: nextPage,
             pageSize: PAGE_SIZE,
             currency: "USD",
-            sort: sortKey as never,
+            sort: s.sort as never,
           },
         })) as Result;
         setResult(res);
+        setTours((prev) => (append ? [...prev, ...(res.tours ?? [])] : (res.tours ?? [])));
         if (!res.ok) setError(res.error ?? "Tour search failed.");
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unexpected error");
@@ -107,19 +170,57 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
     [run],
   );
 
-  useEffect(() => {
-    void load(1, initialQuery, "", "DEPARTURE");
-  }, [load, initialQuery]);
+  const state = useMemo<Required<ToursSearchState>>(
+    () => ({
+      q,
+      country,
+      region,
+      category: style || interest,
+      duration,
+      budget,
+      month,
+      sort,
+    }),
+    [q, country, region, style, interest, duration, budget, month, sort],
+  );
 
-  const category = style || interest;
+  /** Keeps the URL shareable/deep-linkable for every applied facet. */
+  const syncUrl = useCallback(
+    (s: Required<ToursSearchState>) => {
+      const search: Record<string, string> = {};
+      for (const [k, v] of Object.entries(s)) if (v && v !== "DEPARTURE") search[k] = v;
+      void navigate({ to: "/tours", search, replace: true });
+    },
+    [navigate],
+  );
+
+  useEffect(() => {
+    if (!first.current) return;
+    first.current = false;
+    void load(1, state, false);
+  }, [load, state]);
+
+  function apply(next: Partial<ToursSearchState>) {
+    const merged = { ...state, ...next } as Required<ToursSearchState>;
+    setPage(1);
+    syncUrl(merged);
+    void load(1, merged, false);
+    if (typeof window !== "undefined") window.scrollTo({ top: 320, behavior: "smooth" });
+  }
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPage(1);
-    void load(1, q, country, sort, region, category);
+    syncUrl(state);
+    void load(1, state, false);
   }
 
-  function applyFacet(next: { region?: string; style?: string; interest?: string; country?: string }) {
+  function applyFacet(next: {
+    region?: string;
+    style?: string;
+    interest?: string;
+    country?: string;
+  }) {
     const nextRegion = next.region ?? region;
     const nextStyle = next.style ?? style;
     const nextInterest = next.interest ?? interest;
@@ -128,18 +229,42 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
     setStyle(nextStyle);
     setInterest(nextInterest);
     setCountry(nextCountry);
-    setPage(1);
-    void load(1, q, nextCountry, sort, nextRegion, nextStyle || nextInterest);
-    if (typeof window !== "undefined") window.scrollTo({ top: 320, behavior: "smooth" });
+    apply({
+      region: nextRegion,
+      country: nextCountry,
+      category: nextStyle || nextInterest,
+    });
   }
 
-  function goto(next: number) {
+  function loadMore() {
+    const next = page + 1;
     setPage(next);
-    void load(next, q, country, sort, region, category);
-    if (typeof window !== "undefined") window.scrollTo({ top: 320, behavior: "smooth" });
+    void load(next, state, true);
   }
 
-  const pageCount = result ? Math.max(1, Math.ceil(result.totalCount / PAGE_SIZE)) : 1;
+  function resetAll() {
+    setQ("");
+    setCountry("");
+    setRegion("");
+    setStyle("");
+    setInterest("");
+    setDuration("");
+    setBudget("");
+    setMonth("");
+    setSort("DEPARTURE");
+    apply({
+      q: "",
+      country: "",
+      region: "",
+      category: "",
+      duration: "",
+      budget: "",
+      month: "",
+      sort: "DEPARTURE",
+    });
+  }
+
+  const activeFilters = [region, country, style, interest, duration, budget, month].filter(Boolean);
   const notConfigured = result && result.configured === false;
 
   return (
@@ -175,7 +300,11 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
               <select
                 className={inputClass}
                 value={sort}
-                onChange={(e) => setSort(e.target.value as typeof sort)}
+                onChange={(e) => {
+                  const v = e.target.value as typeof sort;
+                  setSort(v);
+                  apply({ sort: v });
+                }}
               >
                 <option value="DEPARTURE">Next departures</option>
                 <option value="NAME">Name A–Z</option>
@@ -192,6 +321,67 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
               </button>
             </div>
           </form>
+
+          <div className="mt-5 grid gap-4 border-t border-border/50 pt-5 md:grid-cols-[1fr_1fr_1fr_auto]">
+            <Field label="Trip length">
+              <select
+                className={inputClass}
+                value={duration}
+                onChange={(e) => {
+                  setDuration(e.target.value);
+                  apply({ duration: e.target.value });
+                }}
+              >
+                {DURATIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Budget per person">
+              <select
+                className={inputClass}
+                value={budget}
+                onChange={(e) => {
+                  setBudget(e.target.value);
+                  apply({ budget: e.target.value });
+                }}
+              >
+                {BUDGETS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Departure month">
+              <select
+                className={inputClass}
+                value={month}
+                onChange={(e) => {
+                  setMonth(e.target.value);
+                  apply({ month: e.target.value });
+                }}
+              >
+                {months.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <div className="flex items-end">
+              <button
+                type="button"
+                onClick={resetAll}
+                disabled={!activeFilters.length && !q}
+                className="w-full rounded-full border border-border/60 px-6 py-2.5 text-[10px] uppercase tracking-[0.24em] text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary disabled:opacity-40"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -251,6 +441,9 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
 
       <DealsSection />
 
+      <TourStubRow title="Your shortlist" items={saved} />
+      <TourStubRow title="Recently viewed" items={viewed} />
+
       <section id="tour-results" className="mx-auto max-w-6xl px-6 py-14">
         {notConfigured ? (
           <div className="rounded-2xl border border-primary/30 bg-primary/5 p-8 text-sm text-muted-foreground">
@@ -269,71 +462,30 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
         ) : null}
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {loading
-            ? Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
-            : (result?.tours ?? []).map((t) => (
-                <Link
-                  key={t.id}
-                  to="/tours/journey/$id"
-                  params={{ id: t.id }}
-                  className="group overflow-hidden rounded-2xl border border-border/60 bg-card/70 transition-colors hover:border-primary/50"
-                >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-muted/30">
-                    {t.image ? (
-                      <img
-                        src={t.image}
-                        alt={t.name}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    ) : null}
-                  </div>
-                  <div className="space-y-3 p-5">
-                    <div className="text-[10px] uppercase tracking-[0.24em] text-primary">
-                      {t.region ?? t.countries[0] ?? t.categories[0] ?? "Guided journey"}
-                    </div>
-                    <h3 className="font-serif text-lg leading-snug text-foreground">{t.name}</h3>
-                    <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-                      {t.description}
-                    </p>
-                    <div className="flex items-center justify-between border-t border-border/50 pt-3 text-[11px] uppercase tracking-[0.18em]">
-                      <span className="text-muted-foreground">
-                        {t.departuresStart
-                          ? `Next ${new Date(t.departuresStart).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}`
-                          : "Guided"}
-                      </span>
-                      <span className="text-primary">{money(t.fromPrice, t.currency)}</span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
+          {tours.map((t) => (
+            <TourCard key={t.id} tour={t} />
+          ))}
+          {loading ? Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />) : null}
         </div>
 
-        {result?.ok && result.tours.length === 0 && !loading ? (
+        {result?.ok && tours.length === 0 && !loading ? (
           <p className="text-sm text-muted-foreground">
-            No tours matched that search. Try a country or a broader keyword.
+            No journeys matched those filters. Widen the trip length, budget or departure month.
           </p>
         ) : null}
 
-        {result?.ok && pageCount > 1 ? (
-          <div className="mt-12 flex items-center justify-center gap-4">
+        {result?.ok && result.hasMore ? (
+          <div className="mt-12 flex flex-col items-center gap-3">
             <button
-              onClick={() => goto(Math.max(1, page - 1))}
-              disabled={page <= 1 || loading}
-              className="rounded-full border border-border/60 px-5 py-2 text-[10px] uppercase tracking-[0.24em] text-muted-foreground disabled:opacity-40"
+              onClick={loadMore}
+              disabled={loading}
+              className="rounded-full border border-primary/50 bg-primary/10 px-8 py-3 text-[10px] uppercase tracking-[0.28em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-40"
             >
-              Previous
+              {loading ? "Loading" : "Load more journeys"}
             </button>
             <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-              {page} / {pageCount}
+              Showing {tours.length} of {result.totalCount.toLocaleString()}
             </span>
-            <button
-              onClick={() => goto(page + 1)}
-              disabled={!result.hasMore || loading}
-              className="rounded-full border border-primary/50 px-5 py-2 text-[10px] uppercase tracking-[0.24em] text-primary disabled:opacity-40"
-            >
-              Next
-            </button>
           </div>
         ) : null}
       </section>
