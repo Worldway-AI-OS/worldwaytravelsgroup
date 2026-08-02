@@ -134,11 +134,13 @@ import { Route as AccountBookingsRouteImport } from './routes/account.bookings'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as ToursBrowseIndexRouteImport } from './routes/tours.browse.index'
+import { Route as DestinationsRegionIndexRouteImport } from './routes/destinations.$region.index'
 import { Route as ToursJourneyIdRouteImport } from './routes/tours.journey.$id'
 import { Route as ToursBrowseHubRouteImport } from './routes/tours.browse.$hub'
 import { Route as DestinationsRegionCountryRouteImport } from './routes/destinations.$region.$country'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as DestinationsRegionCountryIndexRouteImport } from './routes/destinations.$region.$country.index'
 import { Route as DestinationsRegionCountryDestinationRouteImport } from './routes/destinations.$region.$country.$destination'
 import { Route as ApiPublicPartnerFeedPartnerIdRouteImport } from './routes/api/public/partner-feed.$partnerId'
 
@@ -770,6 +772,11 @@ const ToursBrowseIndexRoute = ToursBrowseIndexRouteImport.update({
   path: '/browse/',
   getParentRoute: () => ToursRoute,
 } as any)
+const DestinationsRegionIndexRoute = DestinationsRegionIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DestinationsRegionRoute,
+} as any)
 const ToursJourneyIdRoute = ToursJourneyIdRouteImport.update({
   id: '/journey/$id',
   path: '/journey/$id',
@@ -797,6 +804,12 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DestinationsRegionCountryIndexRoute =
+  DestinationsRegionCountryIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => DestinationsRegionCountryRoute,
+  } as any)
 const DestinationsRegionCountryDestinationRoute =
   DestinationsRegionCountryDestinationRouteImport.update({
     id: '/$destination',
@@ -940,9 +953,11 @@ export interface FileRoutesByFullPath {
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/destinations/$region/': typeof DestinationsRegionIndexRoute
   '/tours/browse/': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
+  '/destinations/$region/$country/': typeof DestinationsRegionCountryIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1001,7 +1016,6 @@ export interface FileRoutesByTo {
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
   '/cultural/$slug': typeof CulturalSlugRoute
-  '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
   '/family/$slug': typeof FamilySlugRoute
   '/honeymoon/$slug': typeof HoneymoonSlugRoute
@@ -1047,12 +1061,13 @@ export interface FileRoutesByTo {
   '/yachts': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/destinations/$region': typeof DestinationsRegionIndexRoute
   '/tours/browse': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
+  '/destinations/$region/$country': typeof DestinationsRegionCountryIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1185,9 +1200,11 @@ export interface FileRoutesById {
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/destinations/$region/': typeof DestinationsRegionIndexRoute
   '/tours/browse/': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
+  '/destinations/$region/$country/': typeof DestinationsRegionCountryIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1321,9 +1338,11 @@ export interface FileRouteTypes {
     | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/destinations/$region/'
     | '/tours/browse/'
     | '/api/public/partner-feed/$partnerId'
     | '/destinations/$region/$country/$destination'
+    | '/destinations/$region/$country/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1382,7 +1401,6 @@ export interface FileRouteTypes {
     | '/b2b/team'
     | '/cruises/$slug'
     | '/cultural/$slug'
-    | '/destinations/$region'
     | '/expedition-cruises/$slug'
     | '/family/$slug'
     | '/honeymoon/$slug'
@@ -1428,12 +1446,13 @@ export interface FileRouteTypes {
     | '/yachts'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
-    | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/destinations/$region'
     | '/tours/browse'
     | '/api/public/partner-feed/$partnerId'
     | '/destinations/$region/$country/$destination'
+    | '/destinations/$region/$country'
   id:
     | '__root__'
     | '/'
@@ -1565,9 +1584,11 @@ export interface FileRouteTypes {
     | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/destinations/$region/'
     | '/tours/browse/'
     | '/api/public/partner-feed/$partnerId'
     | '/destinations/$region/$country/$destination'
+    | '/destinations/$region/$country/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2511,6 +2532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToursBrowseIndexRouteImport
       parentRoute: typeof ToursRoute
     }
+    '/destinations/$region/': {
+      id: '/destinations/$region/'
+      path: '/'
+      fullPath: '/destinations/$region/'
+      preLoaderRoute: typeof DestinationsRegionIndexRouteImport
+      parentRoute: typeof DestinationsRegionRoute
+    }
     '/tours/journey/$id': {
       id: '/tours/journey/$id'
       path: '/journey/$id'
@@ -2545,6 +2573,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/.lovable/oauth/consent'
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/destinations/$region/$country/': {
+      id: '/destinations/$region/$country/'
+      path: '/'
+      fullPath: '/destinations/$region/$country/'
+      preLoaderRoute: typeof DestinationsRegionCountryIndexRouteImport
+      parentRoute: typeof DestinationsRegionCountryRoute
     }
     '/destinations/$region/$country/$destination': {
       id: '/destinations/$region/$country/$destination'
@@ -2677,12 +2712,14 @@ const CulturalRouteWithChildren = CulturalRoute._addFileChildren(
 
 interface DestinationsRegionCountryRouteChildren {
   DestinationsRegionCountryDestinationRoute: typeof DestinationsRegionCountryDestinationRoute
+  DestinationsRegionCountryIndexRoute: typeof DestinationsRegionCountryIndexRoute
 }
 
 const DestinationsRegionCountryRouteChildren: DestinationsRegionCountryRouteChildren =
   {
     DestinationsRegionCountryDestinationRoute:
       DestinationsRegionCountryDestinationRoute,
+    DestinationsRegionCountryIndexRoute: DestinationsRegionCountryIndexRoute,
   }
 
 const DestinationsRegionCountryRouteWithChildren =
@@ -2692,10 +2729,12 @@ const DestinationsRegionCountryRouteWithChildren =
 
 interface DestinationsRegionRouteChildren {
   DestinationsRegionCountryRoute: typeof DestinationsRegionCountryRouteWithChildren
+  DestinationsRegionIndexRoute: typeof DestinationsRegionIndexRoute
 }
 
 const DestinationsRegionRouteChildren: DestinationsRegionRouteChildren = {
   DestinationsRegionCountryRoute: DestinationsRegionCountryRouteWithChildren,
+  DestinationsRegionIndexRoute: DestinationsRegionIndexRoute,
 }
 
 const DestinationsRegionRouteWithChildren =
