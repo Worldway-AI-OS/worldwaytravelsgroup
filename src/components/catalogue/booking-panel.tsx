@@ -122,7 +122,7 @@ export function BookingPanel({ product }: { product: CatalogueProduct }) {
           gateway: "wallet",
         },
       });
-      trackCatalogueEvent("booking_confirmed", { kind: product.kind, slug: product.slug });
+      trackCatalogueEvent("booking_conversion", { kind: product.kind, slug: product.slug });
       setTick((t) => t + 1);
       toast.success(`Booking ${reference} confirmed — paid ${money(amountDue)} from your wallet.`);
       nav({ to: "/account/bookings" });
