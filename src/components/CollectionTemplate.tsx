@@ -614,7 +614,9 @@ function CollectionDetailInner({ kind, item }: { kind: CollectionKind; item: Cat
               </div>
             </div>
 
-            <aside className="h-fit rounded-sm border border-border bg-card p-6 shadow-soft lg:sticky lg:top-28">
+            <aside className="h-fit space-y-6 lg:sticky lg:top-28">
+              <BookingPanel product={item} />
+              <div className="rounded-sm border border-border bg-card p-6 shadow-soft">
               <p className="eyebrow mb-3">From</p>
               <p className="font-serif text-3xl">{formatMoney(item.priceFrom, item.priceUnit)}</p>
               <ul className="mt-6 space-y-3 border-t border-border pt-6 text-sm">
@@ -664,6 +666,7 @@ function CollectionDetailInner({ kind, item }: { kind: CollectionKind; item: Cat
                 Members receive priority allocation, complimentary upgrades where available and a
                 dedicated specialist for this {meta.itemNoun}.
               </p>
+              </div>
             </aside>
           </div>
         </section>
