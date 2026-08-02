@@ -455,6 +455,8 @@ export const BROWSE_HUBS: BrowseHub[] = [
       bookFaq,
     ],
     ["luxury-cruises", "cultural-experiences", "rail-journeys"],
+    "request",
+    "/contact",
   ),
   hub(
     "sailing-and-yachts",
