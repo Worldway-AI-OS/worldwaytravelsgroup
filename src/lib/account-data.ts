@@ -48,6 +48,17 @@ export const accountApi = {
     );
   },
 
+  async addBooking(input: Omit<TablesInsert<"bookings">, "user_id">): Promise<Booking> {
+    const user_id = await uid();
+    const { data, error } = await supabase
+      .from("bookings")
+      .insert({ ...input, user_id })
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return data;
+  },
+
   async saved(): Promise<SavedItem[]> {
     return unwrap(
       await supabase.from("saved_items").select("*").order("created_at", { ascending: false }),

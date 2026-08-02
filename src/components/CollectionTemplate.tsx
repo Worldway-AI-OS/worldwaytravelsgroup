@@ -16,6 +16,15 @@ import type { CatalogueFilters, CatalogueProduct, SortKey } from "@/lib/catalogu
 import { queryCatalogue, relatedProducts } from "@/lib/catalogue-engine";
 import { CollectionToolbar } from "@/components/catalogue/collection-toolbar";
 import { QuoteRequestDialog } from "@/components/catalogue/quote-request-dialog";
+import { BookingPanel } from "@/components/catalogue/booking-panel";
+import { locatePlace, siblingCities } from "@/lib/geo-locate";
+import { buildItinerary } from "@/lib/itinerary";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { saveToWishlist, trackCatalogueEvent } from "@/lib/catalogue-client";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
@@ -329,8 +338,68 @@ export function CollectionLanding({ kind }: { kind: CollectionKind }) {
 }
 
 export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: CatalogueProduct }) {
+  return <CollectionDetailInner kind={kind} item={item} />;
+}
+
+function GeoTrail({ geo }: { geo: ReturnType<typeof locatePlace> }) {
+  if (!geo.region) return null;
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+      <Link to="/destinations" className="hover:text-gold">
+        World
+      </Link>
+      <ChevronRight className="h-3 w-3" />
+      <Link
+        to="/destinations/$region"
+        params={{ region: geo.region.slug }}
+        className="hover:text-gold"
+      >
+        {geo.region.name}
+      </Link>
+      {geo.country && (
+        <>
+          <ChevronRight className="h-3 w-3" />
+          <Link
+            to="/destinations/$region/$country"
+            params={{ region: geo.region.slug, country: geo.country.slug }}
+            className="hover:text-gold"
+          >
+            {geo.country.name}
+          </Link>
+        </>
+      )}
+      {geo.state && (
+        <>
+          <ChevronRight className="h-3 w-3" />
+          <span>{geo.state}</span>
+        </>
+      )}
+      {geo.destination && geo.country && (
+        <>
+          <ChevronRight className="h-3 w-3" />
+          <Link
+            to="/destinations/$region/$country/$destination"
+            params={{
+              region: geo.region.slug,
+              country: geo.country.slug,
+              destination: geo.destination.slug,
+            }}
+            className="text-foreground hover:text-gold"
+          >
+            {geo.destination.name}
+          </Link>
+        </>
+      )}
+    </div>
+  );
+}
+
+function CollectionDetailInner({ kind, item }: { kind: CollectionKind; item: CatalogueProduct }) {
   const meta = collectionsMeta[kind];
   const related = useMemo(() => relatedProducts(item), [item]);
+  const geo = useMemo(() => locatePlace(item.location, item.country, item.region), [item]);
+  const cities = useMemo(() => siblingCities(geo), [geo]);
+  const itinerary = useMemo(() => buildItinerary(item), [item]);
 
   useEffect(() => {
     trackCatalogueEvent("product_view", { kind, slug: item.slug });
@@ -387,6 +456,7 @@ export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: C
         <section className="border-b border-border bg-card/40">
           <div className="container-lux py-4">
             <Breadcrumbs crumbs={crumbs} />
+            <GeoTrail geo={geo} />
           </div>
         </section>
 
@@ -423,6 +493,55 @@ export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: C
                       </li>
                     ))}
                   </ul>
+                </>
+              )}
+
+              <h3 className="mt-10 font-serif text-2xl">Day-by-day itinerary</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {itinerary.length} days · {item.location}. Every day can be privatised, extended or
+                reshaped by your specialist.
+              </p>
+              <Accordion type="single" collapsible className="mt-4" defaultValue="day-1">
+                {itinerary.map((day) => (
+                  <AccordionItem key={day.day} value={`day-${day.day}`}>
+                    <AccordionTrigger className="text-left">
+                      <span className="flex items-start gap-3">
+                        <span className="mt-0.5 rounded-sm bg-primary/15 px-2 py-0.5 text-[0.65rem] uppercase tracking-widest text-gold">
+                          Day {day.day}
+                        </span>
+                        <span className="font-serif text-base">{day.title}</span>
+                      </span>
+                    </AccordionTrigger>
+                    <AccordionContent className="text-sm text-muted-foreground">
+                      <p>{day.summary}</p>
+                      <p className="mt-3 text-xs uppercase tracking-widest">
+                        Meals: {day.meals} · Stay: {day.stay}
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+
+              {cities.length > 0 && geo.region && geo.country && (
+                <>
+                  <h3 className="mt-10 font-serif text-2xl">Explore {geo.country.name}</h3>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {cities.map((c) => (
+                      <Link
+                        key={c.slug}
+                        to="/destinations/$region/$country/$destination"
+                        params={{
+                          region: geo.region!.slug,
+                          country: geo.country!.slug,
+                          destination: c.slug,
+                        }}
+                        className="rounded-sm border border-border bg-card px-3 py-1.5 text-xs hover:border-gold hover:text-gold"
+                      >
+                        {c.name}
+                        {c.state ? ` · ${c.state}` : ""}
+                      </Link>
+                    ))}
+                  </div>
                 </>
               )}
 
@@ -495,7 +614,9 @@ export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: C
               </div>
             </div>
 
-            <aside className="h-fit rounded-sm border border-border bg-card p-6 shadow-soft lg:sticky lg:top-28">
+            <aside className="h-fit space-y-6 lg:sticky lg:top-28">
+              <BookingPanel product={item} />
+              <div className="rounded-sm border border-border bg-card p-6 shadow-soft">
               <p className="eyebrow mb-3">From</p>
               <p className="font-serif text-3xl">{formatMoney(item.priceFrom, item.priceUnit)}</p>
               <ul className="mt-6 space-y-3 border-t border-border pt-6 text-sm">
@@ -545,6 +666,7 @@ export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: C
                 Members receive priority allocation, complimentary upgrades where available and a
                 dedicated specialist for this {meta.itemNoun}.
               </p>
+              </div>
             </aside>
           </div>
         </section>
