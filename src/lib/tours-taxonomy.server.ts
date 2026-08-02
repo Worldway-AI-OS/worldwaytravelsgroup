@@ -265,6 +265,6 @@ export async function getTourDeals(limit = 12): Promise<{
   const deals = (resolved.filter(Boolean) as TourDeal[]).sort(
     (a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0),
   );
-  dealsCache = { at: Date.now(), deals };
+  if (deals.length) dealsCache = { at: Date.now(), deals };
   return { ok: true, configured: true, deals: deals.slice(0, limit) };
 }
