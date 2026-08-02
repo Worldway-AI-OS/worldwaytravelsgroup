@@ -138,7 +138,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Small ships. Remote coastlines.",
     "Expedition cruising with naturalist-led landings, zodiac excursions and itineraries that follow wildlife and ice rather than a fixed port schedule.",
     img("photo-1551986782-d0169b3f8fa7"),
-    { category: "Expedition Cruising" },
+    { category: "Marine" },
     [
       {
         q: "What is included on an expedition voyage?",
@@ -172,7 +172,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Antarctica and the high Arctic.",
     "Ice-strengthened small-ship voyages to Antarctica, South Georgia, the Falklands and the Arctic, with expedition teams and daily landings.",
     img("photo-1531176175280-33e81ea9b0f7"),
-    { q: "Antarctica" },
+    { q: "Polar" },
     [
       {
         q: "How far ahead should we book?",
@@ -206,7 +206,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Journeys with a pulse.",
     "Bigger, bolder itineraries: high passes, jungle rivers, desert crossings and the logistics to make them straightforward.",
     img("photo-1454391304352-2bf4678b1a7a"),
-    { category: "Great Adventures" },
+    { q: "Adventure" },
     [
       {
         q: "How fit do I need to be?",
@@ -223,7 +223,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Time with the people who live there.",
     "Journeys built around local hosts, craft traditions, markets, ceremonies and community-led experiences rather than a checklist of sights.",
     img("photo-1493976040374-85c8e12f0c0e"),
-    { category: "Cultural Immersion" },
+    { category: "Local Living" },
     [
       {
         q: "Are community experiences fairly paid?",
@@ -240,7 +240,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Eat your way through a country.",
     "Culinary itineraries: producer visits, market mornings, cooking with local families, and cellar doors in the regions that made the bottle.",
     img("photo-1414235077428-338989a2e8c0"),
-    { category: "Delicious Discoveries" },
+    { q: "Food" },
     [
       {
         q: "Are dietary requirements handled?",
@@ -274,7 +274,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Built around the light.",
     "Itineraries timed to golden hour, migration, bloom and ice, with pacing that gives you the time a frame actually needs.",
     img("photo-1452421822248-d4c2b47f0c81"),
-    { category: "Photography" },
+    { q: "Photography" },
     [
       {
         q: "What gear should I bring?",
@@ -291,7 +291,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "The route is the itinerary.",
     "Day walks to multi-day treks — coastal paths, pilgrim routes and high-altitude classics with porters and permits arranged.",
     img("photo-1551632811-561732d1e306"),
-    { category: "Walking" },
+    { q: "Trekking" },
     [
       {
         q: "Are permits included?",
@@ -308,7 +308,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Country roads, properly supported.",
     "Supported cycling itineraries with luggage transfers, mechanics and route options for mixed-ability groups.",
     img("photo-1471506480208-91b3a4cc78be"),
-    { category: "Cycling" },
+    { q: "Cycling" },
     [
       {
         q: "Are bikes provided?",
@@ -342,7 +342,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Species first, itinerary second.",
     "Journeys planned around wildlife: primate treks, big-cat country, endemic islands, whale seasons and birding corridors.",
     img("photo-1547970810-dc1eac37d174"),
-    { category: "Wildlife" },
+    { q: "Wildlife" },
     [
       {
         q: "Are sightings guaranteed?",
@@ -359,7 +359,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Be there for the day itself.",
     "Departures scheduled around Holi, Day of the Dead, Songkran, Carnaval, Hogmanay and the celebrations worth crossing a world for.",
     img("photo-1533174072545-7a4b6ad7a6c3"),
-    { category: "Festivals" },
+    { q: "Festival" },
     [
       {
         q: "Do festival departures sell out?",
@@ -376,7 +376,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "More than one border.",
     "Longer itineraries that link several countries into one continuous, logistically-solved journey.",
     img("photo-1476514525535-07fb3b4ae5f1"),
-    { category: "Multi Country" },
+    { q: "Multi" },
     [
       {
         q: "Are visas handled?",
@@ -410,7 +410,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Slow starts, long horizons.",
     "Relaxed, romantic itineraries pairing discovery with genuine downtime — the pace a honeymoon should actually have.",
     img("photo-1518495973542-4542c06a5843"),
-    { category: "Relax & Discover" },
+    { category: "Upgraded" },
     [
       {
         q: "Can you arrange a special occasion?",
@@ -427,7 +427,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Ocean itineraries, licensed and live.",
     "Cruise itineraries available through our licensed supplier network, with live departure calendars and cabin pricing.",
     img("photo-1548574505-5e239809ee19"),
-    { category: "Cruise" },
+    { q: "Cruise" },
     [
       {
         q: "Which cruise lines are available?",
@@ -444,7 +444,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "City centres, from the water.",
     "River itineraries on the Danube, Rhine, Nile, Mekong and Amazon, mooring in the middle of the places you came to see.",
     img("photo-1467269204594-9661b134dd2b"),
-    { category: "River Cruise" },
+    { q: "River Cruise" },
     [
       {
         q: "Are shore excursions included?",
@@ -461,7 +461,7 @@ export const BROWSE_HUBS: BrowseHub[] = [
     "Small decks, quiet anchorages.",
     "Yacht-based and small-vessel itineraries through island chains, reached only from the water.",
     img("photo-1544551763-46a013bb70d5"),
-    { category: "Yacht-based Adventures" },
+    {},
     [
       {
         q: "Is sailing experience needed?",
