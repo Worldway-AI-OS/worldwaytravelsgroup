@@ -218,6 +218,15 @@ export type TourSearchInput = {
   pageSize?: number;
   currency?: string;
   sort?: "NAME" | "PRICE" | "DEPARTURE";
+  /** Inclusive trip-length window in days. */
+  durationMin?: number;
+  durationMax?: number;
+  /** Inclusive per-person budget window in the requested currency. */
+  priceMin?: number;
+  priceMax?: number;
+  /** Departure window (YYYY-MM-DD) used for live availability filtering. */
+  departFrom?: string;
+  departTo?: string;
 };
 
 export type TourSearchResult = {
@@ -238,9 +247,30 @@ export type TourSearchResult = {
 // returns thin records without images/description/geography, so every card
 // needs a full dossier fetch; caching keeps repeat pages fast.
 const dossierCache = new Map<string, RawDossier>();
-const liveCache = new Map<string, { live: boolean; next: string | null; price: string | null }>();
-const idListCache = new Map<string, { ids: string[]; live: string[]; supplierPage: number; exhausted: boolean; total: number; at: number }>();
+
+type LiveEntry = {
+  id: string;
+  live: boolean;
+  next: string | null;
+  price: number | null;
+  duration: number | null;
+};
+
+const liveCache = new Map<string, LiveEntry>();
+const idListCache = new Map<
+  string,
+  {
+    ids: string[];
+    live: LiveEntry[];
+    supplierPage: number;
+    exhausted: boolean;
+    total: number;
+    at: number;
+  }
+>();
 const LIST_TTL = 10 * 60 * 1000;
+const SCAN_BUDGET_MS = 18000;
+const MAX_SUPPLIER_PAGES = 80; // 4,000 dossiers — the full active catalogue
 
 async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length);
@@ -265,19 +295,38 @@ async function fullDossier(id: string): Promise<RawDossier | null> {
   return res.data;
 }
 
-async function liveProbe(id: string, currency: string) {
-  const key = `${id}:${currency}`;
+function daysBetween(start?: string | null, finish?: string | null): number | null {
+  if (!start || !finish) return null;
+  const a = Date.parse(start);
+  const b = Date.parse(finish);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  return Math.round((b - a) / 86400000) + 1;
+}
+
+/** Cheapest live departure inside the requested window, plus trip length. */
+async function liveProbe(
+  id: string,
+  currency: string,
+  from?: string,
+  to?: string,
+): Promise<LiveEntry> {
+  const start = from || new Date().toISOString().slice(0, 10);
+  const key = `${id}:${currency}:${start}:${to ?? ""}`;
   const hit = liveCache.get(key);
   if (hit) return hit;
-  const today = new Date().toISOString().slice(0, 10);
+  const qs = new URLSearchParams({ start_date__gte: start, max_per_page: "1" });
+  if (to) qs.set("start_date__lte", to);
   const probe = await gFetch<{ count?: number; results?: RawDeparture[] }>(
-    `/tours/${encodeURIComponent(id)}/departures?start_date__gte=${today}&max_per_page=1`,
+    `/tours/${encodeURIComponent(id)}/departures?${qs.toString()}`,
   );
   const first = probe.data?.results?.[0];
-  const value = {
+  const amount = (first?.lowest_pp2a_prices ?? []).find((p) => p.currency === currency)?.amount;
+  const value: LiveEntry = {
+    id,
     live: Boolean(probe.ok && (probe.data?.count ?? 0) > 0),
     next: first?.start_date ?? null,
-    price: (first?.lowest_pp2a_prices ?? []).find((p) => p.currency === currency)?.amount ?? null,
+    price: amount != null && Number.isFinite(Number(amount)) ? Number(amount) : null,
+    duration: first?.days ?? daysBetween(first?.start_date, first?.finish_date),
   };
   liveCache.set(key, value);
   return value;
@@ -309,7 +358,9 @@ export async function searchTours(input: TourSearchInput): Promise<TourSearchRes
   if (input.region?.trim()) query.set("geography.region.name", input.region.trim());
   if (input.category?.trim()) query.set("categories.name", input.category.trim());
   if (input.sort === "NAME") query.set("order_by", "name");
-  const cacheKey = `${query.toString()}|${currency}`;
+  const departFrom = input.departFrom?.trim() || undefined;
+  const departTo = input.departTo?.trim() || undefined;
+  const cacheKey = `${query.toString()}|${currency}|${departFrom ?? ""}|${departTo ?? ""}`;
 
   let index = idListCache.get(cacheKey);
   if (!index || Date.now() - index.at > LIST_TTL) {
@@ -319,10 +370,21 @@ export async function searchTours(input: TourSearchInput): Promise<TourSearchRes
 
   const need = page * pageSize;
   let lastError: { status: number; error?: string } | null = null;
+  const startedAt = Date.now();
+
+  const matches = (e: LiveEntry) => {
+    if (input.durationMin != null && (e.duration ?? 0) < input.durationMin) return false;
+    if (input.durationMax != null && (e.duration ?? 9999) > input.durationMax) return false;
+    if (input.priceMin != null && (e.price ?? 0) < input.priceMin) return false;
+    if (input.priceMax != null && e.price != null && e.price > input.priceMax) return false;
+    return true;
+  };
+  const filtered = () => index!.live.filter(matches);
 
   // Scan supplier pages until we have enough journeys with live future
   // departures to satisfy the requested page.
-  while (index.live.length < need + 1 && !index.exhausted) {
+  while (filtered().length < need + 1 && !index.exhausted) {
+    if (Date.now() - startedAt > SCAN_BUDGET_MS) break;
     const p = new URLSearchParams(query);
     p.set("max_per_page", "50");
     p.set("page", String(index.supplierPage + 1));
@@ -340,23 +402,28 @@ export async function searchTours(input: TourSearchInput): Promise<TourSearchRes
     if (!batch.length) break;
     const ids = batch.map((r) => String(r.id ?? "")).filter(Boolean);
     index.ids.push(...ids);
-    const probes = await mapLimit(ids, 10, async (id) => ({ id, ...(await liveProbe(id, currency)) }));
-    index.live.push(...probes.filter((x) => x.live).map((x) => x.id));
-    if (index.supplierPage >= 30) break; // hard guard
+    const probes = await mapLimit(ids, 12, (id) => liveProbe(id, currency, departFrom, departTo));
+    index.live.push(...probes.filter((x) => x.live));
+    if (index.supplierPage >= MAX_SUPPLIER_PAGES) {
+      index.exhausted = true;
+      break;
+    }
   }
 
   if (!index.live.length && lastError) return { ...base, ...lastError };
 
-  const slice = index.live.slice((page - 1) * pageSize, page * pageSize);
+  const eligible = filtered();
+  const slice = eligible.slice((page - 1) * pageSize, page * pageSize).map((e) => e.id);
   const hydrated = await mapLimit(slice, 10, async (id) => {
     const raw = await fullDossier(id);
     if (!raw) return null;
-    const probe = await liveProbe(id, currency);
+    const probe = await liveProbe(id, currency, departFrom, departTo);
     const t = normaliseTour({ ...raw, id }, currency);
     return {
       ...t,
       departuresStart: probe.next ?? t.departuresStart,
-      fromPrice: t.fromPrice ?? (probe.price ? Number(probe.price) : null),
+      fromPrice: t.fromPrice ?? probe.price,
+      durationDays: probe.duration,
     };
   });
   let tours = hydrated.filter(Boolean) as TourSummary[];
@@ -368,17 +435,17 @@ export async function searchTours(input: TourSearchInput): Promise<TourSearchRes
   }
   // Estimate the live catalogue size from the observed live ratio.
   const scanned = index.ids.length || 1;
-  const ratio = index.live.length / scanned;
+  const ratio = eligible.length / scanned;
   const totalCount = index.exhausted
-    ? index.live.length
-    : Math.max(index.live.length, Math.round((index.total || scanned) * ratio));
+    ? eligible.length
+    : Math.max(eligible.length, Math.round((index.total || scanned) * ratio));
   return {
     ...base,
     ok: true,
     status: 200,
     totalCount,
     tours,
-    hasMore: index.live.length > page * pageSize || !index.exhausted,
+    hasMore: eligible.length > page * pageSize || !index.exhausted,
   };
 }
 
