@@ -10,6 +10,12 @@ const searchSchema = z.object({
   pageSize: z.number().int().min(1).max(50).optional(),
   currency: z.string().max(3).optional(),
   sort: z.enum(["NAME", "PRICE", "DEPARTURE"]).optional(),
+  durationMin: z.number().int().min(1).max(120).optional(),
+  durationMax: z.number().int().min(1).max(120).optional(),
+  priceMin: z.number().min(0).max(200000).optional(),
+  priceMax: z.number().min(0).max(200000).optional(),
+  departFrom: z.string().max(10).optional(),
+  departTo: z.string().max(10).optional(),
 });
 
 export const searchTourCatalogue = createServerFn({ method: "POST" })
@@ -103,4 +109,19 @@ export const getTourDeparture = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { getDepartureDetail } = await import("./tours.server");
     return getDepartureDetail(data.departureId, data.currency ?? "USD");
+  });
+
+export const getRelatedTours = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        id: z.string().max(20),
+        currency: z.string().max(3).optional(),
+        limit: z.number().int().min(1).max(6).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { getSimilarTours } = await import("./tours.server");
+    return getSimilarTours(data.id, data.currency ?? "USD", data.limit ?? 3);
   });

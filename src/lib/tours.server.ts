@@ -714,6 +714,48 @@ export async function createTourBooking(input: TourBookingInput) {
   };
 }
 
+/** Related journeys in the same region / travel style, excluding the current one. */
+export async function getSimilarTours(
+  id: string,
+  currency = "USD",
+  limit = 3,
+): Promise<{ ok: boolean; tours: TourSummary[] }> {
+  if (!toursConfigured()) return { ok: false, tours: [] };
+  const raw = await fullDossier(id);
+  if (!raw) return { ok: false, tours: [] };
+  const region = raw.geography?.region?.name;
+  const category = (raw.categories ?? []).map((c) => c.name).filter(Boolean)[0];
+  const attempts = [
+    region ? `geography.region.name=${encodeURIComponent(region)}` : null,
+    category ? `categories.name=${encodeURIComponent(category)}` : null,
+  ].filter(Boolean) as string[];
+  for (const filter of attempts) {
+    const res = await gFetch<{ results?: RawDossier[] }>(
+      `/tour_dossiers?${filter}&max_per_page=${limit + 6}`,
+    );
+    const ids = (res.data?.results ?? [])
+      .map((r) => String(r.id ?? ""))
+      .filter((x) => x && x !== id)
+      .slice(0, limit + 4);
+    const hydrated = await mapLimit(ids, 6, async (rid) => {
+      const probe = await liveProbe(rid, currency);
+      if (!probe.live) return null;
+      const d = await fullDossier(rid);
+      if (!d) return null;
+      const t = normaliseTour({ ...d, id: rid }, currency);
+      return {
+        ...t,
+        departuresStart: probe.next ?? t.departuresStart,
+        fromPrice: t.fromPrice ?? probe.price,
+        durationDays: probe.duration,
+      };
+    });
+    const tours = (hydrated.filter(Boolean) as TourSummary[]).slice(0, limit);
+    if (tours.length) return { ok: true, tours };
+  }
+  return { ok: true, tours: [] };
+}
+
 export async function getDepartureDetail(departureId: string, currency = "USD") {
   if (!toursConfigured()) {
     return { ok: false, status: 503, configured: false, error: "Not configured." };
