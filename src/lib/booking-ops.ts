@@ -295,7 +295,10 @@ export const bookingOps = {
 
   /** Staff-only: move a booking through its operational lifecycle. */
   async setStatus(booking: Booking, status: string, note?: string): Promise<void> {
-    const { error } = await supabase.from("bookings").update({ status }).eq("id", booking.id);
+    const { error } = await supabase.rpc("staff_update_booking", {
+      _booking_id: booking.id,
+      _status: status,
+    });
     if (error) throw new Error(error.message);
     await bookingOps.logEvent({
       booking_id: booking.id,
@@ -343,10 +346,11 @@ export const bookingOps = {
 
     const paid = Math.max(0, Number(booking.amount_paid ?? 0) + signed);
     const total = Number(booking.amount ?? 0);
-    const { error: upErr } = await supabase
-      .from("bookings")
-      .update({ amount_paid: paid, balance_due: Math.max(0, total - paid) })
-      .eq("id", booking.id);
+    const { error: upErr } = await supabase.rpc("staff_update_booking", {
+      _booking_id: booking.id,
+      _amount_paid: paid,
+      _balance_due: Math.max(0, total - paid),
+    });
     if (upErr) throw new Error(upErr.message);
 
     if (input.installmentId) {

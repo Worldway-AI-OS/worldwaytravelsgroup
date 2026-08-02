@@ -851,6 +851,49 @@ export type Database = {
         Args: { _booking_id: string; _user_id: string }
         Returns: boolean
       }
+      staff_update_booking: {
+        Args: {
+          _amount_paid?: number
+          _assigned_to?: string
+          _balance_due?: number
+          _booking_id: string
+          _cancellation_reason?: string
+          _sla_due_at?: string
+          _status?: string
+          _supplier_reference?: string
+          _supplier_status?: string
+        }
+        Returns: {
+          amount: number | null
+          amount_paid: number
+          assigned_to: string | null
+          balance_due: number
+          cancellation_reason: string | null
+          created_at: string
+          currency: string
+          deposit_amount: number | null
+          details: Json
+          id: string
+          product_type: string
+          reference: string
+          sla_due_at: string | null
+          status: string
+          supplier: string | null
+          supplier_reference: string | null
+          supplier_status: string
+          title: string
+          travel_date: string | null
+          trip_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       app_role: "super_admin" | "admin" | "agent" | "b2b" | "b2c"
