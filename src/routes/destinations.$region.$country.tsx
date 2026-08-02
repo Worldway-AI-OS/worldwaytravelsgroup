@@ -8,6 +8,7 @@ import {
   type RegionNode,
 } from "@/lib/destinations";
 import { JourneyGrid, DemoNotice } from "@/components/partners/journey-ui";
+import { DestinationIntelPanel } from "@/components/destinations/destination-intel";
 import type { Journey } from "@/lib/journeys";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { Button } from "@/components/ui/button";
@@ -42,8 +43,67 @@ export const Route = createFileRoute("/destinations/$region/$country")({
         { property: "og:type", content: "website" },
         { property: "og:url", content: url },
         { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:image", content: c.heroImage },
+        { name: "twitter:image", content: c.heroImage },
       ],
       links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "TouristDestination",
+                name: c.name,
+                description,
+                url,
+                image: c.heroImage,
+                containedInPlace: { "@type": "Place", name: loaderData.region.name },
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  {
+                    "@type": "ListItem",
+                    position: 1,
+                    name: "Destinations",
+                    item: "https://worldwaytravelsgroup.com/destinations",
+                  },
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: loaderData.region.name,
+                    item: `https://worldwaytravelsgroup.com/destinations/${loaderData.region.slug}`,
+                  },
+                  { "@type": "ListItem", position: 3, name: c.name, item: url },
+                ],
+              },
+              {
+                "@type": "FAQPage",
+                mainEntity: [
+                  {
+                    "@type": "Question",
+                    name: `When is the best time to travel to ${c.name}?`,
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: `Peak conditions in ${c.name} are ${c.destinations[0]?.bestMonths.join(", ") ?? "year-round"}. Live departure months are shown on each licensed journey.`,
+                    },
+                  },
+                  {
+                    "@type": "Question",
+                    name: `Are journeys in ${c.name} bookable online?`,
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: `Yes. Every journey listed for ${c.name} comes from a licensed operator feed with live departures, pricing and availability.`,
+                    },
+                  },
+                ],
+              },
+            ],
+          }),
+        },
+      ],
     };
   },
   notFoundComponent: Missing,
@@ -128,6 +188,8 @@ function CountryPage() {
         <div className="mt-5">
           <JourneyGrid journeys={journeys} />
         </div>
+
+        <DestinationIntelPanel country={country.name} />
 
         {products.length > 0 && (
           <section className="mt-14">
