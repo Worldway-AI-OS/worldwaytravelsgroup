@@ -2,9 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { PageShell } from "@/components/search-shell";
-import { getTourDossier, getTourDeparture, reserveTourDeparture } from "@/lib/tours.functions";
-import { money } from "@/components/tours-catalogue";
+import {
+  getTourDossier,
+  getTourDeparture,
+  reserveTourDeparture,
+  getRelatedTours,
+} from "@/lib/tours.functions";
+import { money, TourCard, type TourCardData } from "@/components/tours/tour-card";
 import { Field, inputClass } from "@/components/search-form";
+import { recordTourView, useSavedTours } from "@/lib/tour-shortlist";
 
 export const Route = createFileRoute("/tours/journey/$id")({
   head: () => ({
@@ -86,6 +92,10 @@ function TourDetailPage() {
   const [roomCode, setRoomCode] = useState("");
   const [booking, setBooking] = useState(false);
   const [bookingMsg, setBookingMsg] = useState<string | null>(null);
+  const [related, setRelated] = useState<TourCardData[]>([]);
+  const loadRelated = useServerFn(getRelatedTours);
+  const { toggle, isSaved } = useSavedTours();
+  const [travellers, setTravellers] = useState(2);
 
   useEffect(() => {
     let alive = true;
@@ -98,8 +108,17 @@ function TourDetailPage() {
           tour?: Detail;
         };
         if (!alive) return;
-        if (res.ok && res.tour) setTour(res.tour);
-        else setError(res.error ?? "Tour unavailable.");
+        if (res.ok && res.tour) {
+          setTour(res.tour);
+          recordTourView({
+            id: res.tour.id,
+            name: res.tour.name,
+            image: res.tour.image,
+            region: res.tour.region,
+            fromPrice: res.tour.fromPrice,
+            currency: res.tour.currency,
+          });
+        } else setError(res.error ?? "Tour unavailable.");
       } catch (err) {
         if (alive) setError(err instanceof Error ? err.message : "Unexpected error");
       } finally {
@@ -111,6 +130,23 @@ function TourDetailPage() {
     };
   }, [id, load]);
 
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const res = (await loadRelated({ data: { id, currency: "USD", limit: 3 } })) as {
+          tours?: TourCardData[];
+        };
+        if (alive) setRelated(res.tours ?? []);
+      } catch {
+        /* related journeys are progressive enhancement */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [id, loadRelated]);
+
   async function onReserve(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!selected || !tour) return;
@@ -118,6 +154,12 @@ function TourDetailPage() {
     setBooking(true);
     setBookingMsg(null);
     try {
+      const lead = {
+        firstName: String(form.get("firstName") ?? ""),
+        lastName: String(form.get("lastName") ?? ""),
+        email: String(form.get("email") ?? ""),
+        phone: String(form.get("phone") ?? "") || undefined,
+      };
       const res = (await reserve({
         data: {
           departureId: selected.id,
@@ -125,14 +167,15 @@ function TourDetailPage() {
           tourName: tour.name,
           startDate: selected.startDate,
           currency: "USD",
-          travellers: [
-            {
-              firstName: String(form.get("firstName") ?? ""),
-              lastName: String(form.get("lastName") ?? ""),
-              email: String(form.get("email") ?? ""),
-              phone: String(form.get("phone") ?? "") || undefined,
-            },
-          ],
+          travellers: Array.from({ length: travellers }, (_, i) =>
+            i === 0
+              ? lead
+              : {
+                  firstName: `${lead.firstName}`,
+                  lastName: `${lead.lastName}`,
+                  email: lead.email,
+                },
+          ),
         },
       })) as { ok: boolean; error?: string; reference?: string; needsCredentials?: boolean };
       setBookingMsg(
@@ -164,6 +207,24 @@ function TourDetailPage() {
           >
             ← All tours
           </Link>
+          <nav
+            aria-label="Breadcrumb"
+            className="mt-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground"
+          >
+            <Link to="/" className="hover:text-primary">
+              Home
+            </Link>
+            <span className="px-2">/</span>
+            <Link to="/tours" className="hover:text-primary">
+              Tours
+            </Link>
+            {tour?.region ? (
+              <>
+                <span className="px-2">/</span>
+                <span>{tour.region}</span>
+              </>
+            ) : null}
+          </nav>
           <h1 className="mt-5 max-w-3xl font-serif text-4xl leading-tight text-foreground md:text-5xl">
             {tour?.name ?? (loading ? "Loading journey…" : "Journey")}
           </h1>
@@ -179,7 +240,63 @@ function TourDetailPage() {
               <span className="text-primary">from {money(tour.fromPrice, tour.currency)}</span>
             ) : null}
           </div>
+          {tour ? (
+            <button
+              type="button"
+              onClick={() =>
+                toggle({
+                  id: tour.id,
+                  name: tour.name,
+                  image: tour.image,
+                  region: tour.region,
+                  fromPrice: tour.fromPrice,
+                  currency: tour.currency,
+                })
+              }
+              className={`mt-6 rounded-full border px-6 py-2.5 text-[10px] uppercase tracking-[0.28em] transition-colors ${
+                isSaved(tour.id)
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-primary/50 text-primary hover:bg-primary/10"
+              }`}
+            >
+              {isSaved(tour.id) ? "Saved to shortlist" : "Save this journey"}
+            </button>
+          ) : null}
         </div>
+        {tour ? (
+          <script
+            type="application/ld+json"
+            // Structured data for rich results on guided journeys.
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "TouristTrip",
+                name: tour.name,
+                description: tour.description,
+                image: tour.image ?? undefined,
+                touristType: tour.categories,
+                itinerary: {
+                  "@type": "ItemList",
+                  numberOfItems: tour.itinerary.length,
+                  itemListElement: tour.itinerary.slice(0, 30).map((d) => ({
+                    "@type": "ListItem",
+                    position: d.day,
+                    name: d.title,
+                  })),
+                },
+                offers:
+                  tour.fromPrice != null
+                    ? {
+                        "@type": "Offer",
+                        price: tour.fromPrice,
+                        priceCurrency: tour.currency,
+                        availability: "https://schema.org/InStock",
+                      }
+                    : undefined,
+              }),
+            }}
+          />
+        ) : null}
       </section>
 
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[1.6fr_1fr]">
@@ -339,6 +456,27 @@ function TourDetailPage() {
                   </select>
                 </Field>
               ) : null}
+              <Field label="Travellers">
+                <select
+                  className={inputClass}
+                  value={travellers}
+                  onChange={(e) => setTravellers(Number(e.target.value))}
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                    <option key={n} value={n}>
+                      {n} {n === 1 ? "traveller" : "travellers"}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              {selected.price != null ? (
+                <p className="rounded-xl border border-border/60 bg-background/40 p-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  Estimated total ·{" "}
+                  <span className="text-primary">
+                    {money(selected.price * travellers, selected.currency)}
+                  </span>
+                </p>
+              ) : null}
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="First name">
                   <input name="firstName" required className={inputClass} />
@@ -376,6 +514,17 @@ function TourDetailPage() {
           ) : null}
         </aside>
       </div>
+
+      {related.length ? (
+        <section className="mx-auto max-w-6xl px-6 pb-20">
+          <h2 className="mb-6 font-serif text-2xl text-foreground">Similar journeys</h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((t) => (
+              <TourCard key={t.id} tour={t} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </PageShell>
   );
 }
