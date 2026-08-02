@@ -2,9 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { PageShell } from "@/components/search-shell";
-import { getTourDossier, getTourDeparture, reserveTourDeparture } from "@/lib/tours.functions";
-import { money } from "@/components/tours-catalogue";
+import {
+  getTourDossier,
+  getTourDeparture,
+  reserveTourDeparture,
+  getRelatedTours,
+} from "@/lib/tours.functions";
+import { money, TourCard, type TourCardData } from "@/components/tours/tour-card";
 import { Field, inputClass } from "@/components/search-form";
+import { recordTourView, useSavedTours } from "@/lib/tour-shortlist";
 
 export const Route = createFileRoute("/tours/journey/$id")({
   head: () => ({
@@ -86,6 +92,10 @@ function TourDetailPage() {
   const [roomCode, setRoomCode] = useState("");
   const [booking, setBooking] = useState(false);
   const [bookingMsg, setBookingMsg] = useState<string | null>(null);
+  const [related, setRelated] = useState<TourCardData[]>([]);
+  const loadRelated = useServerFn(getRelatedTours);
+  const { toggle, isSaved } = useSavedTours();
+  const [travellers, setTravellers] = useState(2);
 
   useEffect(() => {
     let alive = true;
@@ -98,7 +108,17 @@ function TourDetailPage() {
           tour?: Detail;
         };
         if (!alive) return;
-        if (res.ok && res.tour) setTour(res.tour);
+        if (res.ok && res.tour) {
+          setTour(res.tour);
+          recordTourView({
+            id: res.tour.id,
+            name: res.tour.name,
+            image: res.tour.image,
+            region: res.tour.region,
+            fromPrice: res.tour.fromPrice,
+            currency: res.tour.currency,
+          });
+        }
         else setError(res.error ?? "Tour unavailable.");
       } catch (err) {
         if (alive) setError(err instanceof Error ? err.message : "Unexpected error");
@@ -111,6 +131,23 @@ function TourDetailPage() {
     };
   }, [id, load]);
 
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const res = (await loadRelated({ data: { id, currency: "USD", limit: 3 } })) as {
+          tours?: TourCardData[];
+        };
+        if (alive) setRelated(res.tours ?? []);
+      } catch {
+        /* related journeys are progressive enhancement */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [id, loadRelated]);
+
   async function onReserve(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!selected || !tour) return;
@@ -118,6 +155,12 @@ function TourDetailPage() {
     setBooking(true);
     setBookingMsg(null);
     try {
+      const lead = {
+        firstName: String(form.get("firstName") ?? ""),
+        lastName: String(form.get("lastName") ?? ""),
+        email: String(form.get("email") ?? ""),
+        phone: String(form.get("phone") ?? "") || undefined,
+      };
       const res = (await reserve({
         data: {
           departureId: selected.id,
@@ -125,14 +168,15 @@ function TourDetailPage() {
           tourName: tour.name,
           startDate: selected.startDate,
           currency: "USD",
-          travellers: [
-            {
-              firstName: String(form.get("firstName") ?? ""),
-              lastName: String(form.get("lastName") ?? ""),
-              email: String(form.get("email") ?? ""),
-              phone: String(form.get("phone") ?? "") || undefined,
-            },
-          ],
+          travellers: Array.from({ length: travellers }, (_, i) =>
+            i === 0
+              ? lead
+              : {
+                  firstName: `${lead.firstName}`,
+                  lastName: `${lead.lastName}`,
+                  email: lead.email,
+                },
+          ),
         },
       })) as { ok: boolean; error?: string; reference?: string; needsCredentials?: boolean };
       setBookingMsg(
