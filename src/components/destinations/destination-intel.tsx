@@ -235,7 +235,7 @@ export function DestinationIntelPanel({ country }: { country: string }) {
         </p>
         <Link
           to="/concierge"
-          search={{ q: `Plan a trip to ${country} from our licensed journeys` } as never}
+          search={{ prompt: `Plan a trip to ${country} using our licensed bookable journeys` } as never}
           className="mt-4 inline-block rounded-full border border-primary/50 bg-primary/10 px-6 py-3 text-[10px] uppercase tracking-[0.24em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           Plan {country} with the concierge
