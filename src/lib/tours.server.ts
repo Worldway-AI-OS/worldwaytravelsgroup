@@ -21,6 +21,8 @@ export type TourSummary = {
   currency: string;
   departuresStart: string | null;
   departuresEnd: string | null;
+  /** Trip length in days, resolved from the next live departure. */
+  durationDays?: number | null;
 };
 
 export type TourDay = {
@@ -484,6 +486,7 @@ type RawDeparture = {
   id?: string;
   start_date?: string;
   finish_date?: string;
+  days?: number;
   availability?: { status?: string; total?: number | null };
   rooms?: {
     code?: string;
