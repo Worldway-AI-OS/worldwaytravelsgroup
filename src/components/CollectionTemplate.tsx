@@ -16,6 +16,15 @@ import type { CatalogueFilters, CatalogueProduct, SortKey } from "@/lib/catalogu
 import { queryCatalogue, relatedProducts } from "@/lib/catalogue-engine";
 import { CollectionToolbar } from "@/components/catalogue/collection-toolbar";
 import { QuoteRequestDialog } from "@/components/catalogue/quote-request-dialog";
+import { BookingPanel } from "@/components/catalogue/booking-panel";
+import { locatePlace, siblingCities } from "@/lib/geo-locate";
+import { buildItinerary } from "@/lib/itinerary";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { saveToWishlist, trackCatalogueEvent } from "@/lib/catalogue-client";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
