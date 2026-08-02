@@ -454,6 +454,27 @@ function TourDetailPage() {
                   </select>
                 </Field>
               ) : null}
+              <Field label="Travellers">
+                <select
+                  className={inputClass}
+                  value={travellers}
+                  onChange={(e) => setTravellers(Number(e.target.value))}
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                    <option key={n} value={n}>
+                      {n} {n === 1 ? "traveller" : "travellers"}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              {selected.price != null ? (
+                <p className="rounded-xl border border-border/60 bg-background/40 p-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  Estimated total ·{" "}
+                  <span className="text-primary">
+                    {money(selected.price * travellers, selected.currency)}
+                  </span>
+                </p>
+              ) : null}
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="First name">
                   <input name="firstName" required className={inputClass} />
