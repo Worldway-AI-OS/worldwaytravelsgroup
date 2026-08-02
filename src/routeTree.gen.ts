@@ -117,6 +117,7 @@ import { Route as AdminSuperRouteImport } from './routes/admin.super'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
 import { Route as AdminPartnersRouteImport } from './routes/admin.partners'
+import { Route as AdminOperationsRouteImport } from './routes/admin.operations'
 import { Route as AdminKycRouteImport } from './routes/admin.kyc'
 import { Route as AdminCrmRouteImport } from './routes/admin.crm'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
@@ -138,6 +139,7 @@ import { Route as DestinationsRegionIndexRouteImport } from './routes/destinatio
 import { Route as ToursJourneyIdRouteImport } from './routes/tours.journey.$id'
 import { Route as ToursBrowseHubRouteImport } from './routes/tours.browse.$hub'
 import { Route as DestinationsRegionCountryRouteImport } from './routes/destinations.$region.$country'
+import { Route as AccountBookingIdRouteImport } from './routes/account.booking.$id'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as DestinationsRegionCountryIndexRouteImport } from './routes/destinations.$region.$country.index'
@@ -685,6 +687,11 @@ const AdminPartnersRoute = AdminPartnersRouteImport.update({
   path: '/partners',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminOperationsRoute = AdminOperationsRouteImport.update({
+  id: '/operations',
+  path: '/operations',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminKycRoute = AdminKycRouteImport.update({
   id: '/kyc',
   path: '/kyc',
@@ -793,6 +800,11 @@ const DestinationsRegionCountryRoute =
     path: '/$country',
     getParentRoute: () => DestinationsRegionRoute,
   } as any)
+const AccountBookingIdRoute = AccountBookingIdRouteImport.update({
+  id: '/booking/$id',
+  path: '/booking/$id',
+  getParentRoute: () => AccountRoute,
+} as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
   Char91DotmcpChar93InvokeToolToolRouteImport.update({
     id: '/.mcp/invoke-tool/$tool',
@@ -893,6 +905,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
   '/admin/kyc': typeof AdminKycRoute
+  '/admin/operations': typeof AdminOperationsRoute
   '/admin/partners': typeof AdminPartnersRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -950,6 +963,7 @@ export interface FileRoutesByFullPath {
   '/yachts/': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/account/booking/$id': typeof AccountBookingIdRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
@@ -1005,6 +1019,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
   '/admin/kyc': typeof AdminKycRoute
+  '/admin/operations': typeof AdminOperationsRoute
   '/admin/partners': typeof AdminPartnersRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -1061,6 +1076,7 @@ export interface FileRoutesByTo {
   '/yachts': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/account/booking/$id': typeof AccountBookingIdRoute
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
   '/destinations/$region': typeof DestinationsRegionIndexRoute
@@ -1140,6 +1156,7 @@ export interface FileRoutesById {
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
   '/admin/kyc': typeof AdminKycRoute
+  '/admin/operations': typeof AdminOperationsRoute
   '/admin/partners': typeof AdminPartnersRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -1197,6 +1214,7 @@ export interface FileRoutesById {
   '/yachts/': typeof YachtsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/account/booking/$id': typeof AccountBookingIdRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
@@ -1278,6 +1296,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/crm'
     | '/admin/kyc'
+    | '/admin/operations'
     | '/admin/partners'
     | '/admin/payments'
     | '/admin/settings'
@@ -1335,6 +1354,7 @@ export interface FileRouteTypes {
     | '/yachts/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/account/booking/$id'
     | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
@@ -1390,6 +1410,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/crm'
     | '/admin/kyc'
+    | '/admin/operations'
     | '/admin/partners'
     | '/admin/payments'
     | '/admin/settings'
@@ -1446,6 +1467,7 @@ export interface FileRouteTypes {
     | '/yachts'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/account/booking/$id'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
     | '/destinations/$region'
@@ -1524,6 +1546,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/crm'
     | '/admin/kyc'
+    | '/admin/operations'
     | '/admin/partners'
     | '/admin/payments'
     | '/admin/settings'
@@ -1581,6 +1604,7 @@ export interface FileRouteTypes {
     | '/yachts/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/account/booking/$id'
     | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
@@ -2413,6 +2437,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPartnersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/operations': {
+      id: '/admin/operations'
+      path: '/operations'
+      fullPath: '/admin/operations'
+      preLoaderRoute: typeof AdminOperationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/kyc': {
       id: '/admin/kyc'
       path: '/kyc'
@@ -2560,6 +2591,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DestinationsRegionCountryRouteImport
       parentRoute: typeof DestinationsRegionRoute
     }
+    '/account/booking/$id': {
+      id: '/account/booking/$id'
+      path: '/booking/$id'
+      fullPath: '/account/booking/$id'
+      preLoaderRoute: typeof AccountBookingIdRouteImport
+      parentRoute: typeof AccountRoute
+    }
     '/.mcp/invoke-tool/$tool': {
       id: '/.mcp/invoke-tool/$tool'
       path: '/.mcp/invoke-tool/$tool'
@@ -2606,6 +2644,7 @@ interface AccountRouteChildren {
   AccountTravellersRoute: typeof AccountTravellersRoute
   AccountTripsRoute: typeof AccountTripsRoute
   AccountIndexRoute: typeof AccountIndexRoute
+  AccountBookingIdRoute: typeof AccountBookingIdRoute
 }
 
 const AccountRouteChildren: AccountRouteChildren = {
@@ -2616,6 +2655,7 @@ const AccountRouteChildren: AccountRouteChildren = {
   AccountTravellersRoute: AccountTravellersRoute,
   AccountTripsRoute: AccountTripsRoute,
   AccountIndexRoute: AccountIndexRoute,
+  AccountBookingIdRoute: AccountBookingIdRoute,
 }
 
 const AccountRouteWithChildren =
@@ -2629,6 +2669,7 @@ interface AdminRouteChildren {
   AdminContentRoute: typeof AdminContentRoute
   AdminCrmRoute: typeof AdminCrmRoute
   AdminKycRoute: typeof AdminKycRoute
+  AdminOperationsRoute: typeof AdminOperationsRoute
   AdminPartnersRoute: typeof AdminPartnersRoute
   AdminPaymentsRoute: typeof AdminPaymentsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
@@ -2645,6 +2686,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminContentRoute: AdminContentRoute,
   AdminCrmRoute: AdminCrmRoute,
   AdminKycRoute: AdminKycRoute,
+  AdminOperationsRoute: AdminOperationsRoute,
   AdminPartnersRoute: AdminPartnersRoute,
   AdminPaymentsRoute: AdminPaymentsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
@@ -3053,13 +3095,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
