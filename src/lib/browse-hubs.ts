@@ -283,6 +283,8 @@ export const BROWSE_HUBS: BrowseHub[] = [
       bookFaq,
     ],
     ["wildlife", "safari", "polar-expeditions"],
+    "request",
+    "/contact",
   ),
   hub(
     "walking-and-trekking",
