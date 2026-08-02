@@ -496,6 +496,55 @@ function CollectionDetailInner({ kind, item }: { kind: CollectionKind; item: Cat
                 </>
               )}
 
+              <h3 className="mt-10 font-serif text-2xl">Day-by-day itinerary</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {itinerary.length} days · {item.location}. Every day can be privatised, extended or
+                reshaped by your specialist.
+              </p>
+              <Accordion type="single" collapsible className="mt-4" defaultValue="day-1">
+                {itinerary.map((day) => (
+                  <AccordionItem key={day.day} value={`day-${day.day}`}>
+                    <AccordionTrigger className="text-left">
+                      <span className="flex items-start gap-3">
+                        <span className="mt-0.5 rounded-sm bg-primary/15 px-2 py-0.5 text-[0.65rem] uppercase tracking-widest text-gold">
+                          Day {day.day}
+                        </span>
+                        <span className="font-serif text-base">{day.title}</span>
+                      </span>
+                    </AccordionTrigger>
+                    <AccordionContent className="text-sm text-muted-foreground">
+                      <p>{day.summary}</p>
+                      <p className="mt-3 text-xs uppercase tracking-widest">
+                        Meals: {day.meals} · Stay: {day.stay}
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+
+              {cities.length > 0 && geo.region && geo.country && (
+                <>
+                  <h3 className="mt-10 font-serif text-2xl">Explore {geo.country.name}</h3>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {cities.map((c) => (
+                      <Link
+                        key={c.slug}
+                        to="/destinations/$region/$country/$destination"
+                        params={{
+                          region: geo.region!.slug,
+                          country: geo.country!.slug,
+                          destination: c.slug,
+                        }}
+                        className="rounded-sm border border-border bg-card px-3 py-1.5 text-xs hover:border-gold hover:text-gold"
+                      >
+                        {c.name}
+                        {c.state ? ` · ${c.state}` : ""}
+                      </Link>
+                    ))}
+                  </div>
+                </>
+              )}
+
               <h3 className="mt-10 font-serif text-2xl">Not included</h3>
               <ul className="mt-4 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
                 <li>Personal expenses, spa treatments and premium beverages unless stated</li>
