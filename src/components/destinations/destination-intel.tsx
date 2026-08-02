@@ -26,6 +26,7 @@ export type Intel = {
   styles: Bucket[];
   durations: Bucket[];
   serviceLevels: Bucket[];
+  grades: Bucket[];
   regions: string[];
   priceFrom: number | null;
   priceTo: number | null;
@@ -140,9 +141,10 @@ export function DestinationIntelPanel({ country }: { country: string }) {
         <Stat label="Operator regions" value={data.regions.join(", ") || "—"} />
       </div>
 
-      <div className="mt-8 grid gap-8 md:grid-cols-3">
+      <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
         <Distribution title="Travel styles" buckets={data.styles} />
         <Distribution title="Service levels" buckets={data.serviceLevels} />
+        <Distribution title="Physical grading" buckets={data.grades} />
         <Distribution title="Trip length" buckets={data.durations} />
       </div>
 

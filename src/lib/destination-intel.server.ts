@@ -18,6 +18,7 @@ export type DestinationIntel = {
   styles: Bucket[];
   durations: Bucket[];
   serviceLevels: Bucket[];
+  grades: Bucket[];
   regions: string[];
   priceFrom: number | null;
   priceTo: number | null;
@@ -71,6 +72,7 @@ export async function getDestinationIntel(
   const styles = new Map<string, number>();
   const service = new Map<string, number>();
   const durations = new Map<string, number>();
+  const grades = new Map<string, number>();
   const related = new Map<string, number>();
   const regions = new Set<string>();
   let priceFrom: number | null = null;
@@ -80,6 +82,7 @@ export async function getDestinationIntel(
     if (t.region) regions.add(t.region);
     for (const c of t.categories) {
       if (SERVICE_LEVEL_TERMS.includes(c)) service.set(c, (service.get(c) ?? 0) + 1);
+      else if (/^\d+\s*-\s*/.test(c)) grades.set(c, (grades.get(c) ?? 0) + 1);
       else styles.set(c, (styles.get(c) ?? 0) + 1);
     }
     const band = durationBand(t.durationDays);
@@ -121,6 +124,7 @@ export async function getDestinationIntel(
     featured: tours.slice(0, 6),
     styles: rank(styles, 8),
     serviceLevels: rank(service, 5),
+    grades: rank(grades, 5).sort((a, b) => a.label.localeCompare(b.label)),
     durations: rank(durations, 5),
     regions: [...regions],
     priceFrom,
