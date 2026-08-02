@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { WORLD } from "@/lib/destinations";
 import { allJourneys } from "@/lib/journeys";
 import { collectionItems, collectionsMeta } from "@/lib/collections";
+import { BROWSE_HUBS } from "@/lib/browse-hubs";
 
 const ORIGIN = "https://worldwaytravelsgroup.com";
 
@@ -18,6 +19,8 @@ const STATIC_PATHS = [
   "/concierge",
   "/journeys",
   "/destinations",
+  "/tours",
+  "/tours/browse",
   "/executive",
   "/membership",
   "/flights",
@@ -36,6 +39,9 @@ const STATIC_PATHS = [
 
 function urls(): { loc: string; priority: string }[] {
   const out = STATIC_PATHS.map((p) => ({ loc: ORIGIN + p, priority: p === "/" ? "1.0" : "0.8" }));
+  for (const h of BROWSE_HUBS) {
+    out.push({ loc: `${ORIGIN}/tours/browse/${h.slug}`, priority: "0.8" });
+  }
   for (const key of Object.keys(collectionsMeta)) {
     out.push({ loc: `${ORIGIN}/${key}`, priority: "0.7" });
     for (const item of collectionItems[key as keyof typeof collectionItems] ?? []) {
