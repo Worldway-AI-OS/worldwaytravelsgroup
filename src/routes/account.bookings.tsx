@@ -74,7 +74,15 @@ function Bookings() {
           {rows.map((b) => (
             <Row
               key={b.id}
-              title={b.title}
+              title={
+                <Link
+                  to="/account/booking/$id"
+                  params={{ id: b.id }}
+                  className="text-primary underline-offset-4 hover:underline"
+                >
+                  {b.title}
+                </Link>
+              }
               meta={`${b.product_type} · ref ${b.reference} · ${fmtDate(b.travel_date)}${b.supplier ? ` · ${b.supplier}` : ""}`}
               right={
                 <div className="text-right">

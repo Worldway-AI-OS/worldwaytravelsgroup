@@ -33,6 +33,7 @@ const NAV = [
   { to: "/admin", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
   { to: "/admin/crm", label: "CRM", icon: <Contact2 className="h-4 w-4" /> },
   { to: "/admin/bookings", label: "Bookings", icon: <ClipboardList className="h-4 w-4" /> },
+  { to: "/admin/operations", label: "Booking operations", icon: <ClipboardList className="h-4 w-4" /> },
   { to: "/admin/payments", label: "Payments", icon: <CreditCard className="h-4 w-4" /> },
   { to: "/admin/api", label: "API Management", icon: <KeyRound className="h-4 w-4" /> },
   { to: "/admin/partners", label: "Partner connectors", icon: <PlugZap className="h-4 w-4" /> },
