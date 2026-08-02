@@ -208,6 +208,21 @@ function TourDetailPage() {
           >
             ← All tours
           </Link>
+          <nav aria-label="Breadcrumb" className="mt-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            <Link to="/" className="hover:text-primary">
+              Home
+            </Link>
+            <span className="px-2">/</span>
+            <Link to="/tours" className="hover:text-primary">
+              Tours
+            </Link>
+            {tour?.region ? (
+              <>
+                <span className="px-2">/</span>
+                <span>{tour.region}</span>
+              </>
+            ) : null}
+          </nav>
           <h1 className="mt-5 max-w-3xl font-serif text-4xl leading-tight text-foreground md:text-5xl">
             {tour?.name ?? (loading ? "Loading journey…" : "Journey")}
           </h1>
@@ -223,7 +238,63 @@ function TourDetailPage() {
               <span className="text-primary">from {money(tour.fromPrice, tour.currency)}</span>
             ) : null}
           </div>
+          {tour ? (
+            <button
+              type="button"
+              onClick={() =>
+                toggle({
+                  id: tour.id,
+                  name: tour.name,
+                  image: tour.image,
+                  region: tour.region,
+                  fromPrice: tour.fromPrice,
+                  currency: tour.currency,
+                })
+              }
+              className={`mt-6 rounded-full border px-6 py-2.5 text-[10px] uppercase tracking-[0.28em] transition-colors ${
+                isSaved(tour.id)
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-primary/50 text-primary hover:bg-primary/10"
+              }`}
+            >
+              {isSaved(tour.id) ? "Saved to shortlist" : "Save this journey"}
+            </button>
+          ) : null}
         </div>
+        {tour ? (
+          <script
+            type="application/ld+json"
+            // Structured data for rich results on guided journeys.
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "TouristTrip",
+                name: tour.name,
+                description: tour.description,
+                image: tour.image ?? undefined,
+                touristType: tour.categories,
+                itinerary: {
+                  "@type": "ItemList",
+                  numberOfItems: tour.itinerary.length,
+                  itemListElement: tour.itinerary.slice(0, 30).map((d) => ({
+                    "@type": "ListItem",
+                    position: d.day,
+                    name: d.title,
+                  })),
+                },
+                offers:
+                  tour.fromPrice != null
+                    ? {
+                        "@type": "Offer",
+                        price: tour.fromPrice,
+                        priceCurrency: tour.currency,
+                        availability: "https://schema.org/InStock",
+                      }
+                    : undefined,
+              }),
+            }}
+          />
+        ) : null}
       </section>
 
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[1.6fr_1fr]">
