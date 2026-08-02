@@ -86,6 +86,22 @@ export async function gFetch<T>(
 ): Promise<Res<T>> {
   const key = process.env.TOURS_API_KEY;
   if (!key) return { ok: false, status: 503, error: "Tour supplier API key not configured." };
+  // Retry transient supplier failures (rate limit / gateway) with backoff.
+  let last: Res<T> = { ok: false, status: 502, error: "Supplier request failed" };
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (attempt) await new Promise((r) => setTimeout(r, 250 * attempt * attempt));
+    last = await gFetchOnce<T>(path, init, key);
+    if (last.ok) return last;
+    if (last.status !== 429 && last.status < 500) return last;
+  }
+  return last;
+}
+
+async function gFetchOnce<T>(
+  path: string,
+  init: { method?: "GET" | "POST" | "PATCH"; body?: unknown } | undefined,
+  key: string,
+): Promise<Res<T>> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
   try {
