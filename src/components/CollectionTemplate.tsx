@@ -338,6 +338,63 @@ export function CollectionLanding({ kind }: { kind: CollectionKind }) {
 }
 
 export function CollectionDetail({ kind, item }: { kind: CollectionKind; item: CatalogueProduct }) {
+  return <CollectionDetailInner kind={kind} item={item} />;
+}
+
+function GeoTrail({ geo }: { geo: ReturnType<typeof locatePlace> }) {
+  if (!geo.region) return null;
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+      <Link to="/destinations" className="hover:text-gold">
+        World
+      </Link>
+      <ChevronRight className="h-3 w-3" />
+      <Link
+        to="/destinations/$region"
+        params={{ region: geo.region.slug }}
+        className="hover:text-gold"
+      >
+        {geo.region.name}
+      </Link>
+      {geo.country && (
+        <>
+          <ChevronRight className="h-3 w-3" />
+          <Link
+            to="/destinations/$region/$country"
+            params={{ region: geo.region.slug, country: geo.country.slug }}
+            className="hover:text-gold"
+          >
+            {geo.country.name}
+          </Link>
+        </>
+      )}
+      {geo.state && (
+        <>
+          <ChevronRight className="h-3 w-3" />
+          <span>{geo.state}</span>
+        </>
+      )}
+      {geo.destination && geo.country && (
+        <>
+          <ChevronRight className="h-3 w-3" />
+          <Link
+            to="/destinations/$region/$country/$destination"
+            params={{
+              region: geo.region.slug,
+              country: geo.country.slug,
+              destination: geo.destination.slug,
+            }}
+            className="text-foreground hover:text-gold"
+          >
+            {geo.destination.name}
+          </Link>
+        </>
+      )}
+    </div>
+  );
+}
+
+function CollectionDetailInner({ kind, item }: { kind: CollectionKind; item: CatalogueProduct }) {
   const meta = collectionsMeta[kind];
   const related = useMemo(() => relatedProducts(item), [item]);
   const geo = useMemo(() => locatePlace(item.location, item.country, item.region), [item]);
