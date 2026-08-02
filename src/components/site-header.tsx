@@ -46,6 +46,7 @@ const NAV: NavItem[] = [
     label: "Experiences",
     children: [
       { to: "/tours", label: "Tours" },
+      { to: "/tours/browse", label: "Browse Collections" },
       { to: "/activities", label: "Activities" },
       { to: "/transfers", label: "Transfers" },
       { to: "/buses", label: "Coach & Bus" },
