@@ -4,6 +4,8 @@ import { z } from "zod";
 const searchSchema = z.object({
   q: z.string().max(120).optional(),
   country: z.string().max(80).optional(),
+  region: z.string().max(80).optional(),
+  category: z.string().max(80).optional(),
   page: z.number().int().min(1).max(200).optional(),
   pageSize: z.number().int().min(1).max(50).optional(),
   currency: z.string().max(3).optional(),
@@ -79,6 +81,20 @@ export const getTourConnectorStatus = createServerFn({ method: "GET" }).handler(
   const { toursStatus } = await import("./tours.server");
   return toursStatus();
 });
+
+export const getTourTaxonomy = createServerFn({ method: "GET" }).handler(async () => {
+  const { getTaxonomy } = await import("./tours-taxonomy.server");
+  return getTaxonomy();
+});
+
+export const getTourDealsList = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ limit: z.number().int().min(1).max(24).optional() }).parse(d ?? {}),
+  )
+  .handler(async ({ data }) => {
+    const { getTourDeals } = await import("./tours-taxonomy.server");
+    return getTourDeals(data.limit ?? 12);
+  });
 
 export const getTourDeparture = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>

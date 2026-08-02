@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { searchTourCatalogue } from "@/lib/tours.functions";
 import { Field, inputClass } from "./search-form";
+import { BrowseSection, DealsSection, useTourTaxonomy } from "./tours-browse";
 
 type Tour = {
   id: string;
@@ -61,14 +62,25 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
   const run = useServerFn(searchTourCatalogue);
   const [q, setQ] = useState(initialQuery);
   const [country, setCountry] = useState("");
+  const [region, setRegion] = useState("");
+  const [style, setStyle] = useState("");
+  const [interest, setInterest] = useState("");
   const [sort, setSort] = useState<"NAME" | "PRICE" | "DEPARTURE">("DEPARTURE");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const taxonomy = useTourTaxonomy();
 
   const load = useCallback(
-    async (nextPage: number, term: string, ctry: string, sortKey: string) => {
+    async (
+      nextPage: number,
+      term: string,
+      ctry: string,
+      sortKey: string,
+      reg = "",
+      cat = "",
+    ) => {
       setLoading(true);
       setError(null);
       try {
@@ -76,6 +88,8 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
           data: {
             q: term || undefined,
             country: ctry || undefined,
+            region: reg || undefined,
+            category: cat || undefined,
             page: nextPage,
             pageSize: PAGE_SIZE,
             currency: "USD",
@@ -97,15 +111,31 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
     void load(1, initialQuery, "", "DEPARTURE");
   }, [load, initialQuery]);
 
+  const category = style || interest;
+
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPage(1);
-    void load(1, q, country, sort);
+    void load(1, q, country, sort, region, category);
+  }
+
+  function applyFacet(next: { region?: string; style?: string; interest?: string; country?: string }) {
+    const nextRegion = next.region ?? region;
+    const nextStyle = next.style ?? style;
+    const nextInterest = next.interest ?? interest;
+    const nextCountry = next.country ?? country;
+    setRegion(nextRegion);
+    setStyle(nextStyle);
+    setInterest(nextInterest);
+    setCountry(nextCountry);
+    setPage(1);
+    void load(1, q, nextCountry, sort, nextRegion, nextStyle || nextInterest);
+    if (typeof window !== "undefined") window.scrollTo({ top: 320, behavior: "smooth" });
   }
 
   function goto(next: number) {
     setPage(next);
-    void load(next, q, country, sort);
+    void load(next, q, country, sort, region, category);
     if (typeof window !== "undefined") window.scrollTo({ top: 320, behavior: "smooth" });
   }
 
@@ -165,7 +195,63 @@ export function ToursCatalogue({ initialQuery = "" }: { initialQuery?: string })
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-14">
+      {taxonomy ? (
+        <>
+          <BrowseSection
+            eyebrow="Destinations"
+            title="Browse by region"
+            entries={taxonomy.regions}
+            active={region}
+            onSelect={(v) => applyFacet({ region: v })}
+            limit={12}
+          />
+          <BrowseSection
+            eyebrow="Destinations"
+            title="Browse by country"
+            intro="Every country with live, bookable departures in the operator catalogue."
+            entries={taxonomy.countries}
+            active={country}
+            onSelect={(v) => applyFacet({ country: v })}
+            limit={28}
+          />
+          <BrowseSection
+            eyebrow="Travel style"
+            title="Choose how you travel"
+            entries={taxonomy.travelStyles}
+            active={style}
+            onSelect={(v) => applyFacet({ style: v, interest: "" })}
+            limit={20}
+          />
+          <BrowseSection
+            eyebrow="Interests"
+            title="Explore by interest"
+            entries={taxonomy.interests}
+            active={interest}
+            onSelect={(v) => applyFacet({ interest: v, style: "" })}
+            limit={20}
+          />
+          <BrowseSection
+            eyebrow="Comfort"
+            title="Service level"
+            entries={taxonomy.serviceLevels}
+            active={style}
+            onSelect={(v) => applyFacet({ style: v, interest: "" })}
+            limit={10}
+          />
+          <BrowseSection
+            eyebrow="Activity level"
+            title="Physical grading"
+            entries={taxonomy.physicalGrading}
+            active={style}
+            onSelect={(v) => applyFacet({ style: v, interest: "" })}
+            limit={10}
+          />
+        </>
+      ) : null}
+
+      <DealsSection />
+
+      <section id="tour-results" className="mx-auto max-w-6xl px-6 py-14">
         {notConfigured ? (
           <div className="rounded-2xl border border-primary/30 bg-primary/5 p-8 text-sm text-muted-foreground">
             <div className="mb-2 text-xs uppercase tracking-[0.3em] text-primary">

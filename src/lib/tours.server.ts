@@ -80,7 +80,7 @@ export function toursStatus() {
 
 type Res<T> = { ok: boolean; status: number; error?: string; data?: T };
 
-async function gFetch<T>(
+export async function gFetch<T>(
   path: string,
   init?: { method?: "GET" | "POST" | "PATCH"; body?: unknown },
 ): Promise<Res<T>> {
@@ -196,6 +196,8 @@ export function normaliseTour(raw: RawDossier, currency: string): TourSummary {
 export type TourSearchInput = {
   q?: string;
   country?: string;
+  region?: string;
+  category?: string;
   page?: number;
   pageSize?: number;
   currency?: string;
@@ -288,6 +290,8 @@ export async function searchTours(input: TourSearchInput): Promise<TourSearchRes
   const query = new URLSearchParams();
   if (input.q?.trim()) query.set("name", input.q.trim());
   if (input.country?.trim()) query.set("geography.visited_countries.name", input.country.trim());
+  if (input.region?.trim()) query.set("geography.region.name", input.region.trim());
+  if (input.category?.trim()) query.set("categories.name", input.category.trim());
   if (input.sort === "NAME") query.set("order_by", "name");
   const cacheKey = `${query.toString()}|${currency}`;
 
