@@ -275,7 +275,7 @@ export function ToursCatalogue({ initial = {} }: { initial?: ToursSearchState })
             <div className="text-xs uppercase tracking-[0.3em] text-primary">Tour search</div>
             {result?.ok ? (
               <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                {result.totalCount.toLocaleString()} tours · page {result.page} of {pageCount}
+                {result.totalCount.toLocaleString()} live journeys · {tours.length} shown
               </div>
             ) : null}
           </div>
