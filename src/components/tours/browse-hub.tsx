@@ -13,7 +13,7 @@ export function Breadcrumbs({ trail }: { trail: { label: string; to?: string }[]
         {trail.map((c, i) => (
           <li key={c.label} className="flex items-center gap-2">
             {c.to ? (
-              <Link to={c.to} className="transition-colors hover:text-primary">
+              <Link to={c.to as never} className="transition-colors hover:text-primary">
                 {c.label}
               </Link>
             ) : (
@@ -159,7 +159,7 @@ export function BrowseHubPage({ hub, search }: { hub: BrowseHub; search: ToursSe
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                to={hub.requestHref ?? "/contact"}
+                to={(hub.requestHref ?? "/contact") as never}
                 className="rounded-full border border-primary/50 bg-primary/10 px-7 py-3 text-[10px] uppercase tracking-[0.28em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
               >
                 Open the desk
