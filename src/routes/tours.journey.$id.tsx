@@ -512,6 +512,17 @@ function TourDetailPage() {
           ) : null}
         </aside>
       </div>
+
+      {related.length ? (
+        <section className="mx-auto max-w-6xl px-6 pb-20">
+          <h2 className="mb-6 font-serif text-2xl text-foreground">Similar journeys</h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((t) => (
+              <TourCard key={t.id} tour={t} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </PageShell>
   );
 }
