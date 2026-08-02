@@ -200,11 +200,23 @@ export async function getTourDeals(limit = 12): Promise<{
   if (dealsCache && Date.now() - dealsCache.at < DEALS_TTL)
     return { ok: true, configured: true, deals: dealsCache.deals.slice(0, limit) };
 
-  const res = await gFetch<ListRes<RawPromotion>>("/promotions?max_per_page=50");
+  // The list endpoint returns thin records (id/name only) — each promotion has
+  // to be hydrated before its flags, discount and sale window are visible.
+  const res = await gFetch<ListRes<RawPromotion>>(
+    "/promotions?order_by=-date_created&max_per_page=50",
+  );
   if (!res.ok) return { ok: false, configured: true, deals: [], error: res.error };
 
   const today = new Date().toISOString().slice(0, 10);
-  const active = (res.data?.results ?? [])
+  const hydrated = await mapLimit(
+    (res.data?.results ?? []).slice(0, 40),
+    10,
+    async (p) => {
+      const detail = await gFetch<RawPromotion>(`/promotions/${encodeURIComponent(String(p.id))}`);
+      return detail.ok && detail.data ? detail.data : null;
+    },
+  );
+  const active = (hydrated.filter(Boolean) as RawPromotion[])
     .filter((p) => (p.flags ?? []).includes("ACTIVE"))
     .filter((p) => !p.sale_finish_date || p.sale_finish_date >= today)
     .filter((p) => !p.product_start_date || p.product_start_date >= today)
