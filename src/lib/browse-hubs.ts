@@ -521,6 +521,8 @@ export const BROWSE_HUBS: BrowseHub[] = [
       },
     ],
     ["private-journeys", "luxury-journeys", "private-aviation"],
+    "request",
+    "/contact",
   ),
 ];
 
