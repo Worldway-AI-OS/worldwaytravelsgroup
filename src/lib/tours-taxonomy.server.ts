@@ -72,15 +72,18 @@ async function buildBase(): Promise<TourTaxonomy> {
     listAll<RawCategory>("/tour_categories", 4),
   ]);
 
-  const byType = (type: string): TaxonomyEntry[] =>
+  const byType = (...types: string[]): TaxonomyEntry[] =>
     categories
-      .filter((c) => (c.category_type?.name ?? "") === type && c.name)
+      .filter((c) => types.includes(c.category_type?.name ?? "") && c.name)
       .map((c) => ({
         id: String(c.id ?? c.name),
         name: c.name!,
         description: c.description ?? undefined,
         count: null,
       }))
+      .filter(
+        (e, i, all) => all.findIndex((o) => o.name.toLowerCase() === e.name.toLowerCase()) === i,
+      )
       .sort((a, b) => a.name.localeCompare(b.name));
 
   return {
@@ -93,7 +96,9 @@ async function buildBase(): Promise<TourTaxonomy> {
       .filter((c) => c.name)
       .map((c) => ({ id: String(c.id ?? c.name), name: c.name!, count: null })),
     travelStyles: byType("Travel Style"),
-    interests: byType("Activity"),
+    // Dossiers are only tagged with trip-type and merchandising categories, so
+    // those are the interest facets that actually return bookable product.
+    interests: byType("Trip Type", "Merchandising", "Activity", "Holiday Type"),
     serviceLevels: byType("Service Level"),
     physicalGrading: byType("Physical Grading"),
   };
