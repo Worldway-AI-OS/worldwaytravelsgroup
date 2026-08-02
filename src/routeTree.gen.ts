@@ -133,7 +133,9 @@ import { Route as AccountDocumentsRouteImport } from './routes/account.documents
 import { Route as AccountBookingsRouteImport } from './routes/account.bookings'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as ToursBrowseIndexRouteImport } from './routes/tours.browse.index'
 import { Route as ToursJourneyIdRouteImport } from './routes/tours.journey.$id'
+import { Route as ToursBrowseHubRouteImport } from './routes/tours.browse.$hub'
 import { Route as DestinationsRegionCountryRouteImport } from './routes/destinations.$region.$country'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
@@ -763,9 +765,19 @@ const Char91DotmcpChar93ListToolsRoute =
     path: '/.mcp/list-tools',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ToursBrowseIndexRoute = ToursBrowseIndexRouteImport.update({
+  id: '/browse/',
+  path: '/browse/',
+  getParentRoute: () => ToursRoute,
+} as any)
 const ToursJourneyIdRoute = ToursJourneyIdRouteImport.update({
   id: '/journey/$id',
   path: '/journey/$id',
+  getParentRoute: () => ToursRoute,
+} as any)
+const ToursBrowseHubRoute = ToursBrowseHubRouteImport.update({
+  id: '/browse/$hub',
+  path: '/browse/$hub',
   getParentRoute: () => ToursRoute,
 } as any)
 const DestinationsRegionCountryRoute =
@@ -926,7 +938,9 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/tours/browse/': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
@@ -1034,7 +1048,9 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/tours/browse': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
@@ -1167,7 +1183,9 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
+  '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/tours/browse/': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
   '/destinations/$region/$country/$destination': typeof DestinationsRegionCountryDestinationRoute
 }
@@ -1301,7 +1319,9 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
+    | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/tours/browse/'
     | '/api/public/partner-feed/$partnerId'
     | '/destinations/$region/$country/$destination'
   fileRoutesByTo: FileRoutesByTo
@@ -1409,7 +1429,9 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
+    | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/tours/browse'
     | '/api/public/partner-feed/$partnerId'
     | '/destinations/$region/$country/$destination'
   id:
@@ -1541,7 +1563,9 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/destinations/$region/$country'
+    | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/tours/browse/'
     | '/api/public/partner-feed/$partnerId'
     | '/destinations/$region/$country/$destination'
   fileRoutesById: FileRoutesById
@@ -2480,11 +2504,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tours/browse/': {
+      id: '/tours/browse/'
+      path: '/browse'
+      fullPath: '/tours/browse/'
+      preLoaderRoute: typeof ToursBrowseIndexRouteImport
+      parentRoute: typeof ToursRoute
+    }
     '/tours/journey/$id': {
       id: '/tours/journey/$id'
       path: '/journey/$id'
       fullPath: '/tours/journey/$id'
       preLoaderRoute: typeof ToursJourneyIdRouteImport
+      parentRoute: typeof ToursRoute
+    }
+    '/tours/browse/$hub': {
+      id: '/tours/browse/$hub'
+      path: '/browse/$hub'
+      fullPath: '/tours/browse/$hub'
+      preLoaderRoute: typeof ToursBrowseHubRouteImport
       parentRoute: typeof ToursRoute
     }
     '/destinations/$region/$country': {
@@ -2828,13 +2866,17 @@ const TailorMadeRouteWithChildren = TailorMadeRoute._addFileChildren(
 interface ToursRouteChildren {
   ToursSlugRoute: typeof ToursSlugRoute
   ToursIndexRoute: typeof ToursIndexRoute
+  ToursBrowseHubRoute: typeof ToursBrowseHubRoute
   ToursJourneyIdRoute: typeof ToursJourneyIdRoute
+  ToursBrowseIndexRoute: typeof ToursBrowseIndexRoute
 }
 
 const ToursRouteChildren: ToursRouteChildren = {
   ToursSlugRoute: ToursSlugRoute,
   ToursIndexRoute: ToursIndexRoute,
+  ToursBrowseHubRoute: ToursBrowseHubRoute,
   ToursJourneyIdRoute: ToursJourneyIdRoute,
+  ToursBrowseIndexRoute: ToursBrowseIndexRoute,
 }
 
 const ToursRouteWithChildren = ToursRoute._addFileChildren(ToursRouteChildren)

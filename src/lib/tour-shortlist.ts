@@ -13,6 +13,7 @@ export type TourStub = {
 
 const SAVED_KEY = "wwtg:tours:saved";
 const VIEWED_KEY = "wwtg:tours:viewed";
+const SEARCH_KEY = "wwtg:tours:searches";
 const EVENT = "wwtg:tours:store";
 
 function read(key: string): TourStub[] {
@@ -69,4 +70,54 @@ export function useRecentlyViewed() {
 export function recordTourView(tour: TourStub) {
   const current = read(VIEWED_KEY).filter((t) => t.id !== tour.id);
   write(VIEWED_KEY, [tour, ...current].slice(0, 12));
+}
+
+// ------------------------------------------------------------ saved searches
+
+export type SavedSearch = { id: string; label: string; path: string; at: number };
+
+function readSearches(): SavedSearch[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(SEARCH_KEY);
+    const parsed = raw ? (JSON.parse(raw) as SavedSearch[]) : [];
+    return Array.isArray(parsed) ? parsed.filter((s) => s && s.path) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSearches(value: SavedSearch[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(SEARCH_KEY, JSON.stringify(value.slice(0, 12)));
+    window.dispatchEvent(new CustomEvent(EVENT));
+  } catch {
+    /* progressive enhancement */
+  }
+}
+
+export function useSavedSearches() {
+  const [searches, setSearches] = useState<SavedSearch[]>([]);
+  useEffect(() => {
+    const sync = () => setSearches(readSearches());
+    sync();
+    window.addEventListener(EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const save = useCallback((label: string, path: string) => {
+    const current = readSearches().filter((s) => s.path !== path);
+    writeSearches([{ id: path, label, path, at: Date.now() }, ...current]);
+  }, []);
+
+  const remove = useCallback((path: string) => {
+    writeSearches(readSearches().filter((s) => s.path !== path));
+  }, []);
+
+  return { searches, save, remove };
 }

@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero } from "@/components/search-shell";
 import { ToursCatalogue, type ToursSearchState } from "@/components/tours-catalogue";
+import { HubGrid } from "@/components/tours/browse-hub";
+import { HUB_GROUPS } from "@/lib/browse-hubs";
 
 const url = "https://worldwaytravelsgroup.com/tours";
 const description =
@@ -50,6 +52,22 @@ function Page() {
         image="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=2000&q=80"
       />
       <ToursCatalogue initial={search} />
+      <section className="mx-auto max-w-6xl px-6 py-14">
+        <div className="text-[11px] uppercase tracking-[0.3em] text-primary">Collections</div>
+        <h2 className="mt-3 font-serif text-2xl text-foreground md:text-3xl">
+          Browse by the way you travel
+        </h2>
+        <div className="mt-8 space-y-10">
+          {HUB_GROUPS.map((g) => (
+            <div key={g.title}>
+              <h3 className="mb-4 text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+                {g.title}
+              </h3>
+              <HubGrid slugs={g.slugs} />
+            </div>
+          ))}
+        </div>
+      </section>
     </PageShell>
   );
 }
