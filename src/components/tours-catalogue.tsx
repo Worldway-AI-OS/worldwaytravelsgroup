@@ -111,7 +111,24 @@ function SkeletonCard() {
   );
 }
 
-export function ToursCatalogue({ initial = {} }: { initial?: ToursSearchState }) {
+export type ToursCatalogueProps = {
+  initial?: ToursSearchState;
+  /** Supplier filters locked for this surface (browse hubs). */
+  lock?: { category?: string; q?: string; region?: string; durationMin?: number };
+  /** Route the URL-synced filters are written to. */
+  basePath?: string;
+  /** Hides the taxonomy facet rails and deals rail on scoped hubs. */
+  showFacets?: boolean;
+  label?: string;
+};
+
+export function ToursCatalogue({
+  initial = {},
+  lock,
+  basePath = "/tours",
+  showFacets = true,
+  label = "Tour search",
+}: ToursCatalogueProps) {
   const run = useServerFn(searchTourCatalogue);
   const navigate = useNavigate();
   const [q, setQ] = useState(initial.q ?? "");
@@ -143,11 +160,11 @@ export function ToursCatalogue({ initial = {} }: { initial?: ToursSearchState })
       try {
         const res = (await run({
           data: {
-            q: s.q || undefined,
+            q: s.q || lock?.q || undefined,
             country: s.country || undefined,
-            region: s.region || undefined,
-            category: s.category || undefined,
-            durationMin: d.min,
+            region: s.region || lock?.region || undefined,
+            category: lock?.category || s.category || undefined,
+            durationMin: d.min ?? lock?.durationMin,
             durationMax: d.max,
             priceMin: b.min,
             priceMax: b.max,
@@ -167,7 +184,7 @@ export function ToursCatalogue({ initial = {} }: { initial?: ToursSearchState })
         setLoading(false);
       }
     },
-    [run],
+    [run, lock],
   );
 
   const state = useMemo<Required<ToursSearchState>>(
@@ -189,9 +206,9 @@ export function ToursCatalogue({ initial = {} }: { initial?: ToursSearchState })
     (s: Required<ToursSearchState>) => {
       const search: Record<string, string> = {};
       for (const [k, v] of Object.entries(s)) if (v && v !== "DEPARTURE") search[k] = v;
-      void navigate({ to: "/tours", search, replace: true });
+      void navigate({ to: basePath, search, replace: true } as never);
     },
-    [navigate],
+    [navigate, basePath],
   );
 
   useEffect(() => {
@@ -272,7 +289,7 @@ export function ToursCatalogue({ initial = {} }: { initial?: ToursSearchState })
       <section className="mx-auto -mt-16 max-w-6xl px-6">
         <div className="rounded-2xl border border-border/60 bg-card/80 p-6 shadow-2xl backdrop-blur-xl md:p-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs uppercase tracking-[0.3em] text-primary">Tour search</div>
+            <div className="text-xs uppercase tracking-[0.3em] text-primary">{label}</div>
             {result?.ok ? (
               <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
                 {result.totalCount.toLocaleString()} live journeys · {tours.length} shown
@@ -385,7 +402,7 @@ export function ToursCatalogue({ initial = {} }: { initial?: ToursSearchState })
         </div>
       </section>
 
-      {taxonomy ? (
+      {showFacets && taxonomy ? (
         <>
           <BrowseSection
             eyebrow="Destinations"
@@ -439,7 +456,7 @@ export function ToursCatalogue({ initial = {} }: { initial?: ToursSearchState })
         </>
       ) : null}
 
-      <DealsSection />
+      {showFacets ? <DealsSection /> : null}
 
       <TourStubRow title="Your shortlist" items={saved} />
       <TourStubRow title="Recently viewed" items={viewed} />
