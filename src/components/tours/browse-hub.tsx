@@ -131,12 +131,7 @@ export function BrowseHubPage({ hub, search }: { hub: BrowseHub; search: ToursSe
 
   return (
     <PageShell>
-      <PageHero
-        eyebrow={hub.eyebrow}
-        title={hub.headline}
-        subtitle={hub.intro}
-        image={hub.image}
-      />
+      <PageHero eyebrow={hub.eyebrow} title={hub.headline} subtitle={hub.intro} image={hub.image} />
       <Breadcrumbs
         trail={[
           { label: "Home", to: "/" },

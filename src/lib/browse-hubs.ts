@@ -21,8 +21,7 @@ export type BrowseHub = {
   related: string[];
 };
 
-const img = (id: string) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=2000&q=80`;
+const img = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=2000&q=80`;
 
 function hub(
   slug: string,
