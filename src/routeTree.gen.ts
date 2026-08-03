@@ -48,6 +48,7 @@ import { Route as ExpeditionCruisesRouteImport } from './routes/expedition-cruis
 import { Route as ExecutiveRouteImport } from './routes/executive'
 import { Route as DestinationsRouteImport } from './routes/destinations'
 import { Route as CulturalRouteImport } from './routes/cultural'
+import { Route as CrystalCruisesRouteImport } from './routes/crystal-cruises'
 import { Route as CruisesRouteImport } from './routes/cruises'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -81,6 +82,7 @@ import { Route as FamilyIndexRouteImport } from './routes/family.index'
 import { Route as ExpeditionCruisesIndexRouteImport } from './routes/expedition-cruises.index'
 import { Route as DestinationsIndexRouteImport } from './routes/destinations.index'
 import { Route as CulturalIndexRouteImport } from './routes/cultural.index'
+import { Route as CrystalCruisesIndexRouteImport } from './routes/crystal-cruises.index'
 import { Route as CruisesIndexRouteImport } from './routes/cruises.index'
 import { Route as B2bIndexRouteImport } from './routes/b2b.index'
 import { Route as AgentIndexRouteImport } from './routes/agent.index'
@@ -107,6 +109,8 @@ import { Route as FamilySlugRouteImport } from './routes/family.$slug'
 import { Route as ExpeditionCruisesSlugRouteImport } from './routes/expedition-cruises.$slug'
 import { Route as DestinationsRegionRouteImport } from './routes/destinations.$region'
 import { Route as CulturalSlugRouteImport } from './routes/cultural.$slug'
+import { Route as CrystalCruisesSearchRouteImport } from './routes/crystal-cruises.search'
+import { Route as CrystalCruisesQuoteRouteImport } from './routes/crystal-cruises.quote'
 import { Route as CruisesSlugRouteImport } from './routes/cruises.$slug'
 import { Route as B2bTeamRouteImport } from './routes/b2b.team'
 import { Route as B2bReportsRouteImport } from './routes/b2b.reports'
@@ -119,6 +123,7 @@ import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
 import { Route as AdminPartnersRouteImport } from './routes/admin.partners'
 import { Route as AdminOperationsRouteImport } from './routes/admin.operations'
 import { Route as AdminKycRouteImport } from './routes/admin.kyc'
+import { Route as AdminCrystalRouteImport } from './routes/admin.crystal'
 import { Route as AdminCrmRouteImport } from './routes/admin.crm'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
@@ -136,9 +141,14 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as ToursBrowseIndexRouteImport } from './routes/tours.browse.index'
 import { Route as DestinationsRegionIndexRouteImport } from './routes/destinations.$region.index'
+import { Route as CrystalCruisesShipsIndexRouteImport } from './routes/crystal-cruises.ships.index'
+import { Route as CrystalCruisesDestinationsIndexRouteImport } from './routes/crystal-cruises.destinations.index'
 import { Route as ToursJourneyIdRouteImport } from './routes/tours.journey.$id'
 import { Route as ToursBrowseHubRouteImport } from './routes/tours.browse.$hub'
 import { Route as DestinationsRegionCountryRouteImport } from './routes/destinations.$region.$country'
+import { Route as CrystalCruisesVoyagesCodeRouteImport } from './routes/crystal-cruises.voyages.$code'
+import { Route as CrystalCruisesShipsSlugRouteImport } from './routes/crystal-cruises.ships.$slug'
+import { Route as CrystalCruisesDestinationsSlugRouteImport } from './routes/crystal-cruises.destinations.$slug'
 import { Route as AccountBookingIdRouteImport } from './routes/account.booking.$id'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
@@ -341,6 +351,11 @@ const CulturalRoute = CulturalRouteImport.update({
   path: '/cultural',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CrystalCruisesRoute = CrystalCruisesRouteImport.update({
+  id: '/crystal-cruises',
+  path: '/crystal-cruises',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CruisesRoute = CruisesRouteImport.update({
   id: '/cruises',
   path: '/cruises',
@@ -506,6 +521,11 @@ const CulturalIndexRoute = CulturalIndexRouteImport.update({
   path: '/',
   getParentRoute: () => CulturalRoute,
 } as any)
+const CrystalCruisesIndexRoute = CrystalCruisesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CrystalCruisesRoute,
+} as any)
 const CruisesIndexRoute = CruisesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -637,6 +657,16 @@ const CulturalSlugRoute = CulturalSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => CulturalRoute,
 } as any)
+const CrystalCruisesSearchRoute = CrystalCruisesSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => CrystalCruisesRoute,
+} as any)
+const CrystalCruisesQuoteRoute = CrystalCruisesQuoteRouteImport.update({
+  id: '/quote',
+  path: '/quote',
+  getParentRoute: () => CrystalCruisesRoute,
+} as any)
 const CruisesSlugRoute = CruisesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -695,6 +725,11 @@ const AdminOperationsRoute = AdminOperationsRouteImport.update({
 const AdminKycRoute = AdminKycRouteImport.update({
   id: '/kyc',
   path: '/kyc',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCrystalRoute = AdminCrystalRouteImport.update({
+  id: '/crystal',
+  path: '/crystal',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminCrmRoute = AdminCrmRouteImport.update({
@@ -784,6 +819,18 @@ const DestinationsRegionIndexRoute = DestinationsRegionIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DestinationsRegionRoute,
 } as any)
+const CrystalCruisesShipsIndexRoute =
+  CrystalCruisesShipsIndexRouteImport.update({
+    id: '/ships/',
+    path: '/ships/',
+    getParentRoute: () => CrystalCruisesRoute,
+  } as any)
+const CrystalCruisesDestinationsIndexRoute =
+  CrystalCruisesDestinationsIndexRouteImport.update({
+    id: '/destinations/',
+    path: '/destinations/',
+    getParentRoute: () => CrystalCruisesRoute,
+  } as any)
 const ToursJourneyIdRoute = ToursJourneyIdRouteImport.update({
   id: '/journey/$id',
   path: '/journey/$id',
@@ -799,6 +846,23 @@ const DestinationsRegionCountryRoute =
     id: '/$country',
     path: '/$country',
     getParentRoute: () => DestinationsRegionRoute,
+  } as any)
+const CrystalCruisesVoyagesCodeRoute =
+  CrystalCruisesVoyagesCodeRouteImport.update({
+    id: '/voyages/$code',
+    path: '/voyages/$code',
+    getParentRoute: () => CrystalCruisesRoute,
+  } as any)
+const CrystalCruisesShipsSlugRoute = CrystalCruisesShipsSlugRouteImport.update({
+  id: '/ships/$slug',
+  path: '/ships/$slug',
+  getParentRoute: () => CrystalCruisesRoute,
+} as any)
+const CrystalCruisesDestinationsSlugRoute =
+  CrystalCruisesDestinationsSlugRouteImport.update({
+    id: '/destinations/$slug',
+    path: '/destinations/$slug',
+    getParentRoute: () => CrystalCruisesRoute,
   } as any)
 const AccountBookingIdRoute = AccountBookingIdRouteImport.update({
   id: '/booking/$id',
@@ -850,6 +914,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/cruises': typeof CruisesRouteWithChildren
+  '/crystal-cruises': typeof CrystalCruisesRouteWithChildren
   '/cultural': typeof CulturalRouteWithChildren
   '/destinations': typeof DestinationsRouteWithChildren
   '/executive': typeof ExecutiveRoute
@@ -904,6 +969,7 @@ export interface FileRoutesByFullPath {
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
+  '/admin/crystal': typeof AdminCrystalRoute
   '/admin/kyc': typeof AdminKycRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/partners': typeof AdminPartnersRoute
@@ -916,6 +982,8 @@ export interface FileRoutesByFullPath {
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
+  '/crystal-cruises/quote': typeof CrystalCruisesQuoteRoute
+  '/crystal-cruises/search': typeof CrystalCruisesSearchRoute
   '/cultural/$slug': typeof CulturalSlugRoute
   '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
@@ -942,6 +1010,7 @@ export interface FileRoutesByFullPath {
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
   '/cruises/': typeof CruisesIndexRoute
+  '/crystal-cruises/': typeof CrystalCruisesIndexRoute
   '/cultural/': typeof CulturalIndexRoute
   '/destinations/': typeof DestinationsIndexRoute
   '/expedition-cruises/': typeof ExpeditionCruisesIndexRoute
@@ -964,9 +1033,14 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/account/booking/$id': typeof AccountBookingIdRoute
+  '/crystal-cruises/destinations/$slug': typeof CrystalCruisesDestinationsSlugRoute
+  '/crystal-cruises/ships/$slug': typeof CrystalCruisesShipsSlugRoute
+  '/crystal-cruises/voyages/$code': typeof CrystalCruisesVoyagesCodeRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/crystal-cruises/destinations/': typeof CrystalCruisesDestinationsIndexRoute
+  '/crystal-cruises/ships/': typeof CrystalCruisesShipsIndexRoute
   '/destinations/$region/': typeof DestinationsRegionIndexRoute
   '/tours/browse/': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
@@ -1018,6 +1092,7 @@ export interface FileRoutesByTo {
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
+  '/admin/crystal': typeof AdminCrystalRoute
   '/admin/kyc': typeof AdminKycRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/partners': typeof AdminPartnersRoute
@@ -1030,6 +1105,8 @@ export interface FileRoutesByTo {
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
+  '/crystal-cruises/quote': typeof CrystalCruisesQuoteRoute
+  '/crystal-cruises/search': typeof CrystalCruisesSearchRoute
   '/cultural/$slug': typeof CulturalSlugRoute
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
   '/family/$slug': typeof FamilySlugRoute
@@ -1055,6 +1132,7 @@ export interface FileRoutesByTo {
   '/agent': typeof AgentIndexRoute
   '/b2b': typeof B2bIndexRoute
   '/cruises': typeof CruisesIndexRoute
+  '/crystal-cruises': typeof CrystalCruisesIndexRoute
   '/cultural': typeof CulturalIndexRoute
   '/destinations': typeof DestinationsIndexRoute
   '/expedition-cruises': typeof ExpeditionCruisesIndexRoute
@@ -1077,8 +1155,13 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/account/booking/$id': typeof AccountBookingIdRoute
+  '/crystal-cruises/destinations/$slug': typeof CrystalCruisesDestinationsSlugRoute
+  '/crystal-cruises/ships/$slug': typeof CrystalCruisesShipsSlugRoute
+  '/crystal-cruises/voyages/$code': typeof CrystalCruisesVoyagesCodeRoute
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/crystal-cruises/destinations': typeof CrystalCruisesDestinationsIndexRoute
+  '/crystal-cruises/ships': typeof CrystalCruisesShipsIndexRoute
   '/destinations/$region': typeof DestinationsRegionIndexRoute
   '/tours/browse': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
@@ -1101,6 +1184,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/cruises': typeof CruisesRouteWithChildren
+  '/crystal-cruises': typeof CrystalCruisesRouteWithChildren
   '/cultural': typeof CulturalRouteWithChildren
   '/destinations': typeof DestinationsRouteWithChildren
   '/executive': typeof ExecutiveRoute
@@ -1155,6 +1239,7 @@ export interface FileRoutesById {
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/crm': typeof AdminCrmRoute
+  '/admin/crystal': typeof AdminCrystalRoute
   '/admin/kyc': typeof AdminKycRoute
   '/admin/operations': typeof AdminOperationsRoute
   '/admin/partners': typeof AdminPartnersRoute
@@ -1167,6 +1252,8 @@ export interface FileRoutesById {
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
+  '/crystal-cruises/quote': typeof CrystalCruisesQuoteRoute
+  '/crystal-cruises/search': typeof CrystalCruisesSearchRoute
   '/cultural/$slug': typeof CulturalSlugRoute
   '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
@@ -1193,6 +1280,7 @@ export interface FileRoutesById {
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
   '/cruises/': typeof CruisesIndexRoute
+  '/crystal-cruises/': typeof CrystalCruisesIndexRoute
   '/cultural/': typeof CulturalIndexRoute
   '/destinations/': typeof DestinationsIndexRoute
   '/expedition-cruises/': typeof ExpeditionCruisesIndexRoute
@@ -1215,9 +1303,14 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/account/booking/$id': typeof AccountBookingIdRoute
+  '/crystal-cruises/destinations/$slug': typeof CrystalCruisesDestinationsSlugRoute
+  '/crystal-cruises/ships/$slug': typeof CrystalCruisesShipsSlugRoute
+  '/crystal-cruises/voyages/$code': typeof CrystalCruisesVoyagesCodeRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/crystal-cruises/destinations/': typeof CrystalCruisesDestinationsIndexRoute
+  '/crystal-cruises/ships/': typeof CrystalCruisesShipsIndexRoute
   '/destinations/$region/': typeof DestinationsRegionIndexRoute
   '/tours/browse/': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
@@ -1241,6 +1334,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/cruises'
+    | '/crystal-cruises'
     | '/cultural'
     | '/destinations'
     | '/executive'
@@ -1295,6 +1389,7 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/content'
     | '/admin/crm'
+    | '/admin/crystal'
     | '/admin/kyc'
     | '/admin/operations'
     | '/admin/partners'
@@ -1307,6 +1402,8 @@ export interface FileRouteTypes {
     | '/b2b/reports'
     | '/b2b/team'
     | '/cruises/$slug'
+    | '/crystal-cruises/quote'
+    | '/crystal-cruises/search'
     | '/cultural/$slug'
     | '/destinations/$region'
     | '/expedition-cruises/$slug'
@@ -1333,6 +1430,7 @@ export interface FileRouteTypes {
     | '/agent/'
     | '/b2b/'
     | '/cruises/'
+    | '/crystal-cruises/'
     | '/cultural/'
     | '/destinations/'
     | '/expedition-cruises/'
@@ -1355,9 +1453,14 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/account/booking/$id'
+    | '/crystal-cruises/destinations/$slug'
+    | '/crystal-cruises/ships/$slug'
+    | '/crystal-cruises/voyages/$code'
     | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/crystal-cruises/destinations/'
+    | '/crystal-cruises/ships/'
     | '/destinations/$region/'
     | '/tours/browse/'
     | '/api/public/partner-feed/$partnerId'
@@ -1409,6 +1512,7 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/content'
     | '/admin/crm'
+    | '/admin/crystal'
     | '/admin/kyc'
     | '/admin/operations'
     | '/admin/partners'
@@ -1421,6 +1525,8 @@ export interface FileRouteTypes {
     | '/b2b/reports'
     | '/b2b/team'
     | '/cruises/$slug'
+    | '/crystal-cruises/quote'
+    | '/crystal-cruises/search'
     | '/cultural/$slug'
     | '/expedition-cruises/$slug'
     | '/family/$slug'
@@ -1446,6 +1552,7 @@ export interface FileRouteTypes {
     | '/agent'
     | '/b2b'
     | '/cruises'
+    | '/crystal-cruises'
     | '/cultural'
     | '/destinations'
     | '/expedition-cruises'
@@ -1468,8 +1575,13 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/account/booking/$id'
+    | '/crystal-cruises/destinations/$slug'
+    | '/crystal-cruises/ships/$slug'
+    | '/crystal-cruises/voyages/$code'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/crystal-cruises/destinations'
+    | '/crystal-cruises/ships'
     | '/destinations/$region'
     | '/tours/browse'
     | '/api/public/partner-feed/$partnerId'
@@ -1491,6 +1603,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/cruises'
+    | '/crystal-cruises'
     | '/cultural'
     | '/destinations'
     | '/executive'
@@ -1545,6 +1658,7 @@ export interface FileRouteTypes {
     | '/admin/bookings'
     | '/admin/content'
     | '/admin/crm'
+    | '/admin/crystal'
     | '/admin/kyc'
     | '/admin/operations'
     | '/admin/partners'
@@ -1557,6 +1671,8 @@ export interface FileRouteTypes {
     | '/b2b/reports'
     | '/b2b/team'
     | '/cruises/$slug'
+    | '/crystal-cruises/quote'
+    | '/crystal-cruises/search'
     | '/cultural/$slug'
     | '/destinations/$region'
     | '/expedition-cruises/$slug'
@@ -1583,6 +1699,7 @@ export interface FileRouteTypes {
     | '/agent/'
     | '/b2b/'
     | '/cruises/'
+    | '/crystal-cruises/'
     | '/cultural/'
     | '/destinations/'
     | '/expedition-cruises/'
@@ -1605,9 +1722,14 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/account/booking/$id'
+    | '/crystal-cruises/destinations/$slug'
+    | '/crystal-cruises/ships/$slug'
+    | '/crystal-cruises/voyages/$code'
     | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/crystal-cruises/destinations/'
+    | '/crystal-cruises/ships/'
     | '/destinations/$region/'
     | '/tours/browse/'
     | '/api/public/partner-feed/$partnerId'
@@ -1630,6 +1752,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   CruisesRoute: typeof CruisesRouteWithChildren
+  CrystalCruisesRoute: typeof CrystalCruisesRouteWithChildren
   CulturalRoute: typeof CulturalRouteWithChildren
   DestinationsRoute: typeof DestinationsRouteWithChildren
   ExecutiveRoute: typeof ExecutiveRoute
@@ -1954,6 +2077,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CulturalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/crystal-cruises': {
+      id: '/crystal-cruises'
+      path: '/crystal-cruises'
+      fullPath: '/crystal-cruises'
+      preLoaderRoute: typeof CrystalCruisesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cruises': {
       id: '/cruises'
       path: '/cruises'
@@ -2185,6 +2315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CulturalIndexRouteImport
       parentRoute: typeof CulturalRoute
     }
+    '/crystal-cruises/': {
+      id: '/crystal-cruises/'
+      path: '/'
+      fullPath: '/crystal-cruises/'
+      preLoaderRoute: typeof CrystalCruisesIndexRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
     '/cruises/': {
       id: '/cruises/'
       path: '/'
@@ -2367,6 +2504,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CulturalSlugRouteImport
       parentRoute: typeof CulturalRoute
     }
+    '/crystal-cruises/search': {
+      id: '/crystal-cruises/search'
+      path: '/search'
+      fullPath: '/crystal-cruises/search'
+      preLoaderRoute: typeof CrystalCruisesSearchRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
+    '/crystal-cruises/quote': {
+      id: '/crystal-cruises/quote'
+      path: '/quote'
+      fullPath: '/crystal-cruises/quote'
+      preLoaderRoute: typeof CrystalCruisesQuoteRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
     '/cruises/$slug': {
       id: '/cruises/$slug'
       path: '/$slug'
@@ -2449,6 +2600,13 @@ declare module '@tanstack/react-router' {
       path: '/kyc'
       fullPath: '/admin/kyc'
       preLoaderRoute: typeof AdminKycRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/crystal': {
+      id: '/admin/crystal'
+      path: '/crystal'
+      fullPath: '/admin/crystal'
+      preLoaderRoute: typeof AdminCrystalRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/crm': {
@@ -2570,6 +2728,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DestinationsRegionIndexRouteImport
       parentRoute: typeof DestinationsRegionRoute
     }
+    '/crystal-cruises/ships/': {
+      id: '/crystal-cruises/ships/'
+      path: '/ships'
+      fullPath: '/crystal-cruises/ships/'
+      preLoaderRoute: typeof CrystalCruisesShipsIndexRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
+    '/crystal-cruises/destinations/': {
+      id: '/crystal-cruises/destinations/'
+      path: '/destinations'
+      fullPath: '/crystal-cruises/destinations/'
+      preLoaderRoute: typeof CrystalCruisesDestinationsIndexRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
     '/tours/journey/$id': {
       id: '/tours/journey/$id'
       path: '/journey/$id'
@@ -2590,6 +2762,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/destinations/$region/$country'
       preLoaderRoute: typeof DestinationsRegionCountryRouteImport
       parentRoute: typeof DestinationsRegionRoute
+    }
+    '/crystal-cruises/voyages/$code': {
+      id: '/crystal-cruises/voyages/$code'
+      path: '/voyages/$code'
+      fullPath: '/crystal-cruises/voyages/$code'
+      preLoaderRoute: typeof CrystalCruisesVoyagesCodeRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
+    '/crystal-cruises/ships/$slug': {
+      id: '/crystal-cruises/ships/$slug'
+      path: '/ships/$slug'
+      fullPath: '/crystal-cruises/ships/$slug'
+      preLoaderRoute: typeof CrystalCruisesShipsSlugRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
+    '/crystal-cruises/destinations/$slug': {
+      id: '/crystal-cruises/destinations/$slug'
+      path: '/destinations/$slug'
+      fullPath: '/crystal-cruises/destinations/$slug'
+      preLoaderRoute: typeof CrystalCruisesDestinationsSlugRouteImport
+      parentRoute: typeof CrystalCruisesRoute
     }
     '/account/booking/$id': {
       id: '/account/booking/$id'
@@ -2668,6 +2861,7 @@ interface AdminRouteChildren {
   AdminBookingsRoute: typeof AdminBookingsRoute
   AdminContentRoute: typeof AdminContentRoute
   AdminCrmRoute: typeof AdminCrmRoute
+  AdminCrystalRoute: typeof AdminCrystalRoute
   AdminKycRoute: typeof AdminKycRoute
   AdminOperationsRoute: typeof AdminOperationsRoute
   AdminPartnersRoute: typeof AdminPartnersRoute
@@ -2685,6 +2879,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBookingsRoute: AdminBookingsRoute,
   AdminContentRoute: AdminContentRoute,
   AdminCrmRoute: AdminCrmRoute,
+  AdminCrystalRoute: AdminCrystalRoute,
   AdminKycRoute: AdminKycRoute,
   AdminOperationsRoute: AdminOperationsRoute,
   AdminPartnersRoute: AdminPartnersRoute,
@@ -2737,6 +2932,32 @@ const CruisesRouteChildren: CruisesRouteChildren = {
 
 const CruisesRouteWithChildren =
   CruisesRoute._addFileChildren(CruisesRouteChildren)
+
+interface CrystalCruisesRouteChildren {
+  CrystalCruisesQuoteRoute: typeof CrystalCruisesQuoteRoute
+  CrystalCruisesSearchRoute: typeof CrystalCruisesSearchRoute
+  CrystalCruisesIndexRoute: typeof CrystalCruisesIndexRoute
+  CrystalCruisesDestinationsSlugRoute: typeof CrystalCruisesDestinationsSlugRoute
+  CrystalCruisesShipsSlugRoute: typeof CrystalCruisesShipsSlugRoute
+  CrystalCruisesVoyagesCodeRoute: typeof CrystalCruisesVoyagesCodeRoute
+  CrystalCruisesDestinationsIndexRoute: typeof CrystalCruisesDestinationsIndexRoute
+  CrystalCruisesShipsIndexRoute: typeof CrystalCruisesShipsIndexRoute
+}
+
+const CrystalCruisesRouteChildren: CrystalCruisesRouteChildren = {
+  CrystalCruisesQuoteRoute: CrystalCruisesQuoteRoute,
+  CrystalCruisesSearchRoute: CrystalCruisesSearchRoute,
+  CrystalCruisesIndexRoute: CrystalCruisesIndexRoute,
+  CrystalCruisesDestinationsSlugRoute: CrystalCruisesDestinationsSlugRoute,
+  CrystalCruisesShipsSlugRoute: CrystalCruisesShipsSlugRoute,
+  CrystalCruisesVoyagesCodeRoute: CrystalCruisesVoyagesCodeRoute,
+  CrystalCruisesDestinationsIndexRoute: CrystalCruisesDestinationsIndexRoute,
+  CrystalCruisesShipsIndexRoute: CrystalCruisesShipsIndexRoute,
+}
+
+const CrystalCruisesRouteWithChildren = CrystalCruisesRoute._addFileChildren(
+  CrystalCruisesRouteChildren,
+)
 
 interface CulturalRouteChildren {
   CulturalSlugRoute: typeof CulturalSlugRoute
@@ -3043,6 +3264,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   CruisesRoute: CruisesRouteWithChildren,
+  CrystalCruisesRoute: CrystalCruisesRouteWithChildren,
   CulturalRoute: CulturalRouteWithChildren,
   DestinationsRoute: DestinationsRouteWithChildren,
   ExecutiveRoute: ExecutiveRoute,
