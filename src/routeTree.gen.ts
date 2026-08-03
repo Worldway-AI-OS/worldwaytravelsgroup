@@ -139,6 +139,7 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as ToursBrowseIndexRouteImport } from './routes/tours.browse.index'
 import { Route as DestinationsRegionIndexRouteImport } from './routes/destinations.$region.index'
+import { Route as CrystalCruisesDestinationsIndexRouteImport } from './routes/crystal-cruises.destinations.index'
 import { Route as ToursJourneyIdRouteImport } from './routes/tours.journey.$id'
 import { Route as ToursBrowseHubRouteImport } from './routes/tours.browse.$hub'
 import { Route as DestinationsRegionCountryRouteImport } from './routes/destinations.$region.$country'
@@ -802,6 +803,12 @@ const DestinationsRegionIndexRoute = DestinationsRegionIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DestinationsRegionRoute,
 } as any)
+const CrystalCruisesDestinationsIndexRoute =
+  CrystalCruisesDestinationsIndexRouteImport.update({
+    id: '/destinations/',
+    path: '/destinations/',
+    getParentRoute: () => CrystalCruisesRoute,
+  } as any)
 const ToursJourneyIdRoute = ToursJourneyIdRouteImport.update({
   id: '/journey/$id',
   path: '/journey/$id',
@@ -988,6 +995,7 @@ export interface FileRoutesByFullPath {
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/crystal-cruises/destinations/': typeof CrystalCruisesDestinationsIndexRoute
   '/destinations/$region/': typeof DestinationsRegionIndexRoute
   '/tours/browse/': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
@@ -1102,6 +1110,7 @@ export interface FileRoutesByTo {
   '/account/booking/$id': typeof AccountBookingIdRoute
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/crystal-cruises/destinations': typeof CrystalCruisesDestinationsIndexRoute
   '/destinations/$region': typeof DestinationsRegionIndexRoute
   '/tours/browse': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
@@ -1244,6 +1253,7 @@ export interface FileRoutesById {
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
+  '/crystal-cruises/destinations/': typeof CrystalCruisesDestinationsIndexRoute
   '/destinations/$region/': typeof DestinationsRegionIndexRoute
   '/tours/browse/': typeof ToursBrowseIndexRoute
   '/api/public/partner-feed/$partnerId': typeof ApiPublicPartnerFeedPartnerIdRoute
@@ -1387,6 +1397,7 @@ export interface FileRouteTypes {
     | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/crystal-cruises/destinations/'
     | '/destinations/$region/'
     | '/tours/browse/'
     | '/api/public/partner-feed/$partnerId'
@@ -1501,6 +1512,7 @@ export interface FileRouteTypes {
     | '/account/booking/$id'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/crystal-cruises/destinations'
     | '/destinations/$region'
     | '/tours/browse'
     | '/api/public/partner-feed/$partnerId'
@@ -1642,6 +1654,7 @@ export interface FileRouteTypes {
     | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
+    | '/crystal-cruises/destinations/'
     | '/destinations/$region/'
     | '/tours/browse/'
     | '/api/public/partner-feed/$partnerId'
@@ -2626,6 +2639,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DestinationsRegionIndexRouteImport
       parentRoute: typeof DestinationsRegionRoute
     }
+    '/crystal-cruises/destinations/': {
+      id: '/crystal-cruises/destinations/'
+      path: '/destinations'
+      fullPath: '/crystal-cruises/destinations/'
+      preLoaderRoute: typeof CrystalCruisesDestinationsIndexRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
     '/tours/journey/$id': {
       id: '/tours/journey/$id'
       path: '/journey/$id'
@@ -2797,11 +2817,13 @@ const CruisesRouteWithChildren =
 interface CrystalCruisesRouteChildren {
   CrystalCruisesSearchRoute: typeof CrystalCruisesSearchRoute
   CrystalCruisesIndexRoute: typeof CrystalCruisesIndexRoute
+  CrystalCruisesDestinationsIndexRoute: typeof CrystalCruisesDestinationsIndexRoute
 }
 
 const CrystalCruisesRouteChildren: CrystalCruisesRouteChildren = {
   CrystalCruisesSearchRoute: CrystalCruisesSearchRoute,
   CrystalCruisesIndexRoute: CrystalCruisesIndexRoute,
+  CrystalCruisesDestinationsIndexRoute: CrystalCruisesDestinationsIndexRoute,
 }
 
 const CrystalCruisesRouteWithChildren = CrystalCruisesRoute._addFileChildren(
