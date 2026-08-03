@@ -24,6 +24,7 @@ const NAV: NavItem[] = [
       { to: "/expedition-cruises", label: "Expedition Cruises" },
       { to: "/river-cruises", label: "River Cruises" },
       { to: "/world-cruises", label: "World Cruises" },
+      { to: "/crystal-cruises", label: "Crystal Cruises" },
       { to: "/rail", label: "Luxury Rail" },
       { to: "/yachts", label: "Yacht Charters" },
     ],
