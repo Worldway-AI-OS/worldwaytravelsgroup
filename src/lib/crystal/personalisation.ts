@@ -51,7 +51,11 @@ export const crystalPrefs = {
   compare: () => read<string[]>("compare", []),
   toggleCompare(code: string) {
     const cur = read<string[]>("compare", []);
-    if (cur.includes(code)) write("compare", cur.filter((c) => c !== code));
+    if (cur.includes(code))
+      write(
+        "compare",
+        cur.filter((c) => c !== code),
+      );
     else write("compare", [...cur, code].slice(-4));
   },
   recent: () => read<string[]>("recent", []),
@@ -65,12 +69,20 @@ export const crystalPrefs = {
     write(
       "searches",
       [
-        { id: `${Date.now()}`, label: label || "Saved search", query, savedAt: new Date().toISOString() },
+        {
+          id: `${Date.now()}`,
+          label: label || "Saved search",
+          query,
+          savedAt: new Date().toISOString(),
+        },
         ...cur,
       ].slice(0, 12),
     );
   },
   removeSearch(id: string) {
-    write("searches", read<SavedSearch[]>("searches", []).filter((s) => s.id !== id));
+    write(
+      "searches",
+      read<SavedSearch[]>("searches", []).filter((s) => s.id !== id),
+    );
   },
 };

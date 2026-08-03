@@ -45,7 +45,11 @@ function Facet({
     <div>
       <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">{label}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button size="sm" variant={value ? "outline" : "secondary"} onClick={() => onChange(undefined)}>
+        <Button
+          size="sm"
+          variant={value ? "outline" : "secondary"}
+          onClick={() => onChange(undefined)}
+        >
           Any
         </Button>
         {options.map((o) => (
@@ -125,7 +129,10 @@ export function CruiseFinder({ search }: { search: FinderSearch }) {
   return (
     <div className="mx-auto max-w-7xl px-6 py-10">
       <div className="rounded-2xl border border-border/60 bg-card/40 p-5">
-        <label htmlFor="crystal-nl" className="text-[11px] uppercase tracking-[0.22em] text-primary">
+        <label
+          htmlFor="crystal-nl"
+          className="text-[11px] uppercase tracking-[0.22em] text-primary"
+        >
           Natural language search
         </label>
         <div className="mt-2 flex flex-wrap gap-2">

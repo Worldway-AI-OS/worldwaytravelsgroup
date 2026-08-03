@@ -139,9 +139,8 @@ let lastSyncAt: string | null = null;
 
 export async function crystalStatus(includeHealth: boolean): Promise<CrystalConnectorStatus> {
   const { getConnector } = await import("@/lib/partners/registry");
-  const { missingSecrets, resolveMode, checkHealth } = await import(
-    "@/lib/partners/runtime.server"
-  );
+  const { missingSecrets, resolveMode, checkHealth } =
+    await import("@/lib/partners/runtime.server");
   const { licensedVoyages } = await import("./inventory");
   const cfg = getConnector(CRYSTAL_SUPPLIER_ID);
   if (!cfg) throw new Error("Crystal connector is not registered");
@@ -193,9 +192,8 @@ export interface CrystalSyncOutcome {
 export async function crystalSync(force = false): Promise<CrystalSyncOutcome> {
   const started = Date.now();
   const { getConnector } = await import("@/lib/partners/registry");
-  const { missingSecrets, syncCatalogue, invalidatePartnerCache } = await import(
-    "@/lib/partners/runtime.server"
-  );
+  const { missingSecrets, syncCatalogue, invalidatePartnerCache } =
+    await import("@/lib/partners/runtime.server");
   const { setLicensedVoyages } = await import("./inventory");
   const cfg = getConnector(CRYSTAL_SUPPLIER_ID)!;
   const missing = missingSecrets(cfg);

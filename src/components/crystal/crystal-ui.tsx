@@ -51,13 +51,7 @@ export function Section({
 }
 
 /** Shown wherever commercial data would appear but no licensed feed exists. */
-export function AwaitingInventory({
-  label,
-  hint,
-}: {
-  label: string;
-  hint?: string;
-}) {
+export function AwaitingInventory({ label, hint }: { label: string; hint?: string }) {
   return (
     <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 p-8 text-center">
       <p className="font-serif text-lg text-foreground">{label}</p>

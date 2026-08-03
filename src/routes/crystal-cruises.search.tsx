@@ -50,8 +50,8 @@ function SearchPage() {
           <p className="text-[11px] uppercase tracking-[0.4em] text-primary">Crystal Cruises</p>
           <h1 className="mt-3 font-serif text-3xl md:text-4xl">Cruise finder</h1>
           <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-            Faceted and natural-language search across destination, ship, month, length, suite
-            grade and cruise style.
+            Faceted and natural-language search across destination, ship, month, length, suite grade
+            and cruise style.
           </p>
         </div>
       </div>

@@ -40,10 +40,7 @@ function DestinationsIndex() {
     <>
       <div className="mx-auto max-w-7xl px-6 pt-10">
         <Crumbs
-          items={[
-            { label: "Crystal Cruises", to: "/crystal-cruises" },
-            { label: "Destinations" },
-          ]}
+          items={[{ label: "Crystal Cruises", to: "/crystal-cruises" }, { label: "Destinations" }]}
         />
       </div>
       <Section

@@ -39,7 +39,9 @@ function ShipsIndex() {
   return (
     <>
       <div className="mx-auto max-w-7xl px-6 pt-10">
-        <Crumbs items={[{ label: "Crystal Cruises", to: "/crystal-cruises" }, { label: "Ships" }]} />
+        <Crumbs
+          items={[{ label: "Crystal Cruises", to: "/crystal-cruises" }, { label: "Ships" }]}
+        />
       </div>
       <Section eyebrow="Fleet" title="Crystal ships">
         <div className="grid gap-6 md:grid-cols-2">

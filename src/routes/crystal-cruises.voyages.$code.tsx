@@ -37,7 +37,7 @@ export const Route = createFileRoute("/crystal-cruises/voyages/$code")({
             breadcrumbSchema([
               { name: "Home", url: "https://worldwaytravelsgroup.com/" },
               { name: "Crystal Cruises", url: "https://worldwaytravelsgroup.com/crystal-cruises" },
-              { name: params.code, url }, 
+              { name: params.code, url },
             ]),
           ),
         },
@@ -63,9 +63,7 @@ function VoyagePage() {
   if (!voyage) {
     return (
       <div className="mx-auto max-w-3xl px-6 py-20">
-        <Crumbs
-          items={[{ label: "Crystal Cruises", to: "/crystal-cruises" }, { label: code }]}
-        />
+        <Crumbs items={[{ label: "Crystal Cruises", to: "/crystal-cruises" }, { label: code }]} />
         <h1 className="mt-4 font-serif text-3xl">Voyage {code}</h1>
         <div className="mt-6">
           <AwaitingInventory
@@ -126,9 +124,7 @@ function VoyagePage() {
             <li key={`${d.day}-${d.port}`} className="rounded-xl border border-border/60 p-5">
               <p className="text-[11px] uppercase tracking-[0.2em] text-primary">Day {d.day}</p>
               <h3 className="mt-1 font-serif text-lg">{d.port}</h3>
-              {d.summary ? (
-                <p className="mt-1 text-sm text-muted-foreground">{d.summary}</p>
-              ) : null}
+              {d.summary ? <p className="mt-1 text-sm text-muted-foreground">{d.summary}</p> : null}
               {d.arrive || d.depart ? (
                 <p className="mt-1 text-xs text-muted-foreground">
                   {d.arrive ? `Arrive ${d.arrive}` : ""} {d.depart ? `· Depart ${d.depart}` : ""}

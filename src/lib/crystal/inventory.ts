@@ -99,11 +99,7 @@ function close(a: string, b: string): boolean {
   for (let i = 1; i <= a.length; i++) {
     const cur = [i];
     for (let j = 1; j <= b.length; j++) {
-      cur[j] = Math.min(
-        prev[j] + 1,
-        cur[j - 1] + 1,
-        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
-      );
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     }
     prev = cur;
   }
@@ -249,9 +245,7 @@ export function searchVoyages(filters: CrystalSearchFilters = {}): CrystalSearch
     voyages: rows,
     total: rows.length,
     facets: {
-      destination: bucket(rows, (v) => [
-        { value: v.destinationSlug, label: v.destinationName },
-      ]),
+      destination: bucket(rows, (v) => [{ value: v.destinationSlug, label: v.destinationName }]),
       region: bucket(rows, (v) => [{ value: v.region, label: v.region }]),
       country: bucket(rows, (v) => v.countries.map((c) => ({ value: c, label: c }))),
       port: bucket(rows, (v) => v.itinerary.map((d) => ({ value: d.port, label: d.port }))),
