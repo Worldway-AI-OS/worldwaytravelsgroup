@@ -3,6 +3,7 @@ import { WORLD } from "@/lib/destinations";
 import { allJourneys } from "@/lib/journeys";
 import { collectionItems, collectionsMeta } from "@/lib/collections";
 import { BROWSE_HUBS } from "@/lib/browse-hubs";
+import { CRYSTAL_DESTINATIONS, CRYSTAL_SHIPS } from "@/lib/crystal/content";
 
 const ORIGIN = "https://worldwaytravelsgroup.com";
 
@@ -35,10 +36,21 @@ const STATIC_PATHS = [
   "/b2b",
   "/b2c",
   "/agent",
+  "/crystal-cruises",
+  "/crystal-cruises/search",
+  "/crystal-cruises/destinations",
+  "/crystal-cruises/ships",
+  "/crystal-cruises/quote",
 ];
 
 function urls(): { loc: string; priority: string }[] {
   const out = STATIC_PATHS.map((p) => ({ loc: ORIGIN + p, priority: p === "/" ? "1.0" : "0.8" }));
+  for (const d of CRYSTAL_DESTINATIONS) {
+    out.push({ loc: `${ORIGIN}/crystal-cruises/destinations/${d.slug}`, priority: "0.7" });
+  }
+  for (const s of CRYSTAL_SHIPS) {
+    out.push({ loc: `${ORIGIN}/crystal-cruises/ships/${s.slug}`, priority: "0.7" });
+  }
   for (const h of BROWSE_HUBS) {
     out.push({ loc: `${ORIGIN}/tours/browse/${h.slug}`, priority: "0.8" });
   }
