@@ -138,7 +138,7 @@ function DestinationPage() {
       {d.related.length ? (
         <Section eyebrow="Related" title="Other regions to consider">
           <div className="flex flex-wrap gap-2">
-            {d.related.map((slug) => {
+            {d.related.map((slug: string) => {
               const r = destinationBySlug(slug);
               if (!r) return null;
               return (
