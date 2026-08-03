@@ -109,6 +109,7 @@ import { Route as FamilySlugRouteImport } from './routes/family.$slug'
 import { Route as ExpeditionCruisesSlugRouteImport } from './routes/expedition-cruises.$slug'
 import { Route as DestinationsRegionRouteImport } from './routes/destinations.$region'
 import { Route as CulturalSlugRouteImport } from './routes/cultural.$slug'
+import { Route as CrystalCruisesSearchRouteImport } from './routes/crystal-cruises.search'
 import { Route as CruisesSlugRouteImport } from './routes/cruises.$slug'
 import { Route as B2bTeamRouteImport } from './routes/b2b.team'
 import { Route as B2bReportsRouteImport } from './routes/b2b.reports'
@@ -649,6 +650,11 @@ const CulturalSlugRoute = CulturalSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => CulturalRoute,
 } as any)
+const CrystalCruisesSearchRoute = CrystalCruisesSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => CrystalCruisesRoute,
+} as any)
 const CruisesSlugRoute = CruisesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -929,6 +935,7 @@ export interface FileRoutesByFullPath {
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
+  '/crystal-cruises/search': typeof CrystalCruisesSearchRoute
   '/cultural/$slug': typeof CulturalSlugRoute
   '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
@@ -1044,6 +1051,7 @@ export interface FileRoutesByTo {
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
+  '/crystal-cruises/search': typeof CrystalCruisesSearchRoute
   '/cultural/$slug': typeof CulturalSlugRoute
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
   '/family/$slug': typeof FamilySlugRoute
@@ -1183,6 +1191,7 @@ export interface FileRoutesById {
   '/b2b/reports': typeof B2bReportsRoute
   '/b2b/team': typeof B2bTeamRoute
   '/cruises/$slug': typeof CruisesSlugRoute
+  '/crystal-cruises/search': typeof CrystalCruisesSearchRoute
   '/cultural/$slug': typeof CulturalSlugRoute
   '/destinations/$region': typeof DestinationsRegionRouteWithChildren
   '/expedition-cruises/$slug': typeof ExpeditionCruisesSlugRoute
@@ -1325,6 +1334,7 @@ export interface FileRouteTypes {
     | '/b2b/reports'
     | '/b2b/team'
     | '/cruises/$slug'
+    | '/crystal-cruises/search'
     | '/cultural/$slug'
     | '/destinations/$region'
     | '/expedition-cruises/$slug'
@@ -1440,6 +1450,7 @@ export interface FileRouteTypes {
     | '/b2b/reports'
     | '/b2b/team'
     | '/cruises/$slug'
+    | '/crystal-cruises/search'
     | '/cultural/$slug'
     | '/expedition-cruises/$slug'
     | '/family/$slug'
@@ -1578,6 +1589,7 @@ export interface FileRouteTypes {
     | '/b2b/reports'
     | '/b2b/team'
     | '/cruises/$slug'
+    | '/crystal-cruises/search'
     | '/cultural/$slug'
     | '/destinations/$region'
     | '/expedition-cruises/$slug'
@@ -2404,6 +2416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CulturalSlugRouteImport
       parentRoute: typeof CulturalRoute
     }
+    '/crystal-cruises/search': {
+      id: '/crystal-cruises/search'
+      path: '/search'
+      fullPath: '/crystal-cruises/search'
+      preLoaderRoute: typeof CrystalCruisesSearchRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
     '/cruises/$slug': {
       id: '/cruises/$slug'
       path: '/$slug'
@@ -2776,10 +2795,12 @@ const CruisesRouteWithChildren =
   CruisesRoute._addFileChildren(CruisesRouteChildren)
 
 interface CrystalCruisesRouteChildren {
+  CrystalCruisesSearchRoute: typeof CrystalCruisesSearchRoute
   CrystalCruisesIndexRoute: typeof CrystalCruisesIndexRoute
 }
 
 const CrystalCruisesRouteChildren: CrystalCruisesRouteChildren = {
+  CrystalCruisesSearchRoute: CrystalCruisesSearchRoute,
   CrystalCruisesIndexRoute: CrystalCruisesIndexRoute,
 }
 
