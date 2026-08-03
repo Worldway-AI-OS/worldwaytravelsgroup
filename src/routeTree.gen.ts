@@ -48,6 +48,7 @@ import { Route as ExpeditionCruisesRouteImport } from './routes/expedition-cruis
 import { Route as ExecutiveRouteImport } from './routes/executive'
 import { Route as DestinationsRouteImport } from './routes/destinations'
 import { Route as CulturalRouteImport } from './routes/cultural'
+import { Route as CrystalCruisesRouteImport } from './routes/crystal-cruises'
 import { Route as CruisesRouteImport } from './routes/cruises'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -81,6 +82,7 @@ import { Route as FamilyIndexRouteImport } from './routes/family.index'
 import { Route as ExpeditionCruisesIndexRouteImport } from './routes/expedition-cruises.index'
 import { Route as DestinationsIndexRouteImport } from './routes/destinations.index'
 import { Route as CulturalIndexRouteImport } from './routes/cultural.index'
+import { Route as CrystalCruisesIndexRouteImport } from './routes/crystal-cruises.index'
 import { Route as CruisesIndexRouteImport } from './routes/cruises.index'
 import { Route as B2bIndexRouteImport } from './routes/b2b.index'
 import { Route as AgentIndexRouteImport } from './routes/agent.index'
@@ -341,6 +343,11 @@ const CulturalRoute = CulturalRouteImport.update({
   path: '/cultural',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CrystalCruisesRoute = CrystalCruisesRouteImport.update({
+  id: '/crystal-cruises',
+  path: '/crystal-cruises',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CruisesRoute = CruisesRouteImport.update({
   id: '/cruises',
   path: '/cruises',
@@ -505,6 +512,11 @@ const CulturalIndexRoute = CulturalIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => CulturalRoute,
+} as any)
+const CrystalCruisesIndexRoute = CrystalCruisesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CrystalCruisesRoute,
 } as any)
 const CruisesIndexRoute = CruisesIndexRouteImport.update({
   id: '/',
@@ -850,6 +862,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/cruises': typeof CruisesRouteWithChildren
+  '/crystal-cruises': typeof CrystalCruisesRouteWithChildren
   '/cultural': typeof CulturalRouteWithChildren
   '/destinations': typeof DestinationsRouteWithChildren
   '/executive': typeof ExecutiveRoute
@@ -942,6 +955,7 @@ export interface FileRoutesByFullPath {
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
   '/cruises/': typeof CruisesIndexRoute
+  '/crystal-cruises/': typeof CrystalCruisesIndexRoute
   '/cultural/': typeof CulturalIndexRoute
   '/destinations/': typeof DestinationsIndexRoute
   '/expedition-cruises/': typeof ExpeditionCruisesIndexRoute
@@ -1055,6 +1069,7 @@ export interface FileRoutesByTo {
   '/agent': typeof AgentIndexRoute
   '/b2b': typeof B2bIndexRoute
   '/cruises': typeof CruisesIndexRoute
+  '/crystal-cruises': typeof CrystalCruisesIndexRoute
   '/cultural': typeof CulturalIndexRoute
   '/destinations': typeof DestinationsIndexRoute
   '/expedition-cruises': typeof ExpeditionCruisesIndexRoute
@@ -1101,6 +1116,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/cruises': typeof CruisesRouteWithChildren
+  '/crystal-cruises': typeof CrystalCruisesRouteWithChildren
   '/cultural': typeof CulturalRouteWithChildren
   '/destinations': typeof DestinationsRouteWithChildren
   '/executive': typeof ExecutiveRoute
@@ -1193,6 +1209,7 @@ export interface FileRoutesById {
   '/agent/': typeof AgentIndexRoute
   '/b2b/': typeof B2bIndexRoute
   '/cruises/': typeof CruisesIndexRoute
+  '/crystal-cruises/': typeof CrystalCruisesIndexRoute
   '/cultural/': typeof CulturalIndexRoute
   '/destinations/': typeof DestinationsIndexRoute
   '/expedition-cruises/': typeof ExpeditionCruisesIndexRoute
@@ -1241,6 +1258,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/cruises'
+    | '/crystal-cruises'
     | '/cultural'
     | '/destinations'
     | '/executive'
@@ -1333,6 +1351,7 @@ export interface FileRouteTypes {
     | '/agent/'
     | '/b2b/'
     | '/cruises/'
+    | '/crystal-cruises/'
     | '/cultural/'
     | '/destinations/'
     | '/expedition-cruises/'
@@ -1446,6 +1465,7 @@ export interface FileRouteTypes {
     | '/agent'
     | '/b2b'
     | '/cruises'
+    | '/crystal-cruises'
     | '/cultural'
     | '/destinations'
     | '/expedition-cruises'
@@ -1491,6 +1511,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/cruises'
+    | '/crystal-cruises'
     | '/cultural'
     | '/destinations'
     | '/executive'
@@ -1583,6 +1604,7 @@ export interface FileRouteTypes {
     | '/agent/'
     | '/b2b/'
     | '/cruises/'
+    | '/crystal-cruises/'
     | '/cultural/'
     | '/destinations/'
     | '/expedition-cruises/'
@@ -1630,6 +1652,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   CruisesRoute: typeof CruisesRouteWithChildren
+  CrystalCruisesRoute: typeof CrystalCruisesRouteWithChildren
   CulturalRoute: typeof CulturalRouteWithChildren
   DestinationsRoute: typeof DestinationsRouteWithChildren
   ExecutiveRoute: typeof ExecutiveRoute
@@ -1954,6 +1977,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CulturalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/crystal-cruises': {
+      id: '/crystal-cruises'
+      path: '/crystal-cruises'
+      fullPath: '/crystal-cruises'
+      preLoaderRoute: typeof CrystalCruisesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cruises': {
       id: '/cruises'
       path: '/cruises'
@@ -2184,6 +2214,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/cultural/'
       preLoaderRoute: typeof CulturalIndexRouteImport
       parentRoute: typeof CulturalRoute
+    }
+    '/crystal-cruises/': {
+      id: '/crystal-cruises/'
+      path: '/'
+      fullPath: '/crystal-cruises/'
+      preLoaderRoute: typeof CrystalCruisesIndexRouteImport
+      parentRoute: typeof CrystalCruisesRoute
     }
     '/cruises/': {
       id: '/cruises/'
@@ -2738,6 +2775,18 @@ const CruisesRouteChildren: CruisesRouteChildren = {
 const CruisesRouteWithChildren =
   CruisesRoute._addFileChildren(CruisesRouteChildren)
 
+interface CrystalCruisesRouteChildren {
+  CrystalCruisesIndexRoute: typeof CrystalCruisesIndexRoute
+}
+
+const CrystalCruisesRouteChildren: CrystalCruisesRouteChildren = {
+  CrystalCruisesIndexRoute: CrystalCruisesIndexRoute,
+}
+
+const CrystalCruisesRouteWithChildren = CrystalCruisesRoute._addFileChildren(
+  CrystalCruisesRouteChildren,
+)
+
 interface CulturalRouteChildren {
   CulturalSlugRoute: typeof CulturalSlugRoute
   CulturalIndexRoute: typeof CulturalIndexRoute
@@ -3043,6 +3092,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   CruisesRoute: CruisesRouteWithChildren,
+  CrystalCruisesRoute: CrystalCruisesRouteWithChildren,
   CulturalRoute: CulturalRouteWithChildren,
   DestinationsRoute: DestinationsRouteWithChildren,
   ExecutiveRoute: ExecutiveRoute,
@@ -3095,13 +3145,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
