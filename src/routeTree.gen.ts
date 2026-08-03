@@ -144,6 +144,8 @@ import { Route as CrystalCruisesDestinationsIndexRouteImport } from './routes/cr
 import { Route as ToursJourneyIdRouteImport } from './routes/tours.journey.$id'
 import { Route as ToursBrowseHubRouteImport } from './routes/tours.browse.$hub'
 import { Route as DestinationsRegionCountryRouteImport } from './routes/destinations.$region.$country'
+import { Route as CrystalCruisesVoyagesCodeRouteImport } from './routes/crystal-cruises.voyages.$code'
+import { Route as CrystalCruisesShipsSlugRouteImport } from './routes/crystal-cruises.ships.$slug'
 import { Route as CrystalCruisesDestinationsSlugRouteImport } from './routes/crystal-cruises.destinations.$slug'
 import { Route as AccountBookingIdRouteImport } from './routes/account.booking.$id'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
@@ -833,6 +835,17 @@ const DestinationsRegionCountryRoute =
     path: '/$country',
     getParentRoute: () => DestinationsRegionRoute,
   } as any)
+const CrystalCruisesVoyagesCodeRoute =
+  CrystalCruisesVoyagesCodeRouteImport.update({
+    id: '/voyages/$code',
+    path: '/voyages/$code',
+    getParentRoute: () => CrystalCruisesRoute,
+  } as any)
+const CrystalCruisesShipsSlugRoute = CrystalCruisesShipsSlugRouteImport.update({
+  id: '/ships/$slug',
+  path: '/ships/$slug',
+  getParentRoute: () => CrystalCruisesRoute,
+} as any)
 const CrystalCruisesDestinationsSlugRoute =
   CrystalCruisesDestinationsSlugRouteImport.update({
     id: '/destinations/$slug',
@@ -1007,6 +1020,8 @@ export interface FileRoutesByFullPath {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/account/booking/$id': typeof AccountBookingIdRoute
   '/crystal-cruises/destinations/$slug': typeof CrystalCruisesDestinationsSlugRoute
+  '/crystal-cruises/ships/$slug': typeof CrystalCruisesShipsSlugRoute
+  '/crystal-cruises/voyages/$code': typeof CrystalCruisesVoyagesCodeRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
@@ -1125,6 +1140,8 @@ export interface FileRoutesByTo {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/account/booking/$id': typeof AccountBookingIdRoute
   '/crystal-cruises/destinations/$slug': typeof CrystalCruisesDestinationsSlugRoute
+  '/crystal-cruises/ships/$slug': typeof CrystalCruisesShipsSlugRoute
+  '/crystal-cruises/voyages/$code': typeof CrystalCruisesVoyagesCodeRoute
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
   '/crystal-cruises/destinations': typeof CrystalCruisesDestinationsIndexRoute
@@ -1269,6 +1286,8 @@ export interface FileRoutesById {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/account/booking/$id': typeof AccountBookingIdRoute
   '/crystal-cruises/destinations/$slug': typeof CrystalCruisesDestinationsSlugRoute
+  '/crystal-cruises/ships/$slug': typeof CrystalCruisesShipsSlugRoute
+  '/crystal-cruises/voyages/$code': typeof CrystalCruisesVoyagesCodeRoute
   '/destinations/$region/$country': typeof DestinationsRegionCountryRouteWithChildren
   '/tours/browse/$hub': typeof ToursBrowseHubRoute
   '/tours/journey/$id': typeof ToursJourneyIdRoute
@@ -1415,6 +1434,8 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/account/booking/$id'
     | '/crystal-cruises/destinations/$slug'
+    | '/crystal-cruises/ships/$slug'
+    | '/crystal-cruises/voyages/$code'
     | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
@@ -1533,6 +1554,8 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/account/booking/$id'
     | '/crystal-cruises/destinations/$slug'
+    | '/crystal-cruises/ships/$slug'
+    | '/crystal-cruises/voyages/$code'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
     | '/crystal-cruises/destinations'
@@ -1676,6 +1699,8 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/account/booking/$id'
     | '/crystal-cruises/destinations/$slug'
+    | '/crystal-cruises/ships/$slug'
+    | '/crystal-cruises/voyages/$code'
     | '/destinations/$region/$country'
     | '/tours/browse/$hub'
     | '/tours/journey/$id'
@@ -2700,6 +2725,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DestinationsRegionCountryRouteImport
       parentRoute: typeof DestinationsRegionRoute
     }
+    '/crystal-cruises/voyages/$code': {
+      id: '/crystal-cruises/voyages/$code'
+      path: '/voyages/$code'
+      fullPath: '/crystal-cruises/voyages/$code'
+      preLoaderRoute: typeof CrystalCruisesVoyagesCodeRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
+    '/crystal-cruises/ships/$slug': {
+      id: '/crystal-cruises/ships/$slug'
+      path: '/ships/$slug'
+      fullPath: '/crystal-cruises/ships/$slug'
+      preLoaderRoute: typeof CrystalCruisesShipsSlugRouteImport
+      parentRoute: typeof CrystalCruisesRoute
+    }
     '/crystal-cruises/destinations/$slug': {
       id: '/crystal-cruises/destinations/$slug'
       path: '/destinations/$slug'
@@ -2858,6 +2897,8 @@ interface CrystalCruisesRouteChildren {
   CrystalCruisesSearchRoute: typeof CrystalCruisesSearchRoute
   CrystalCruisesIndexRoute: typeof CrystalCruisesIndexRoute
   CrystalCruisesDestinationsSlugRoute: typeof CrystalCruisesDestinationsSlugRoute
+  CrystalCruisesShipsSlugRoute: typeof CrystalCruisesShipsSlugRoute
+  CrystalCruisesVoyagesCodeRoute: typeof CrystalCruisesVoyagesCodeRoute
   CrystalCruisesDestinationsIndexRoute: typeof CrystalCruisesDestinationsIndexRoute
   CrystalCruisesShipsIndexRoute: typeof CrystalCruisesShipsIndexRoute
 }
@@ -2866,6 +2907,8 @@ const CrystalCruisesRouteChildren: CrystalCruisesRouteChildren = {
   CrystalCruisesSearchRoute: CrystalCruisesSearchRoute,
   CrystalCruisesIndexRoute: CrystalCruisesIndexRoute,
   CrystalCruisesDestinationsSlugRoute: CrystalCruisesDestinationsSlugRoute,
+  CrystalCruisesShipsSlugRoute: CrystalCruisesShipsSlugRoute,
+  CrystalCruisesVoyagesCodeRoute: CrystalCruisesVoyagesCodeRoute,
   CrystalCruisesDestinationsIndexRoute: CrystalCruisesDestinationsIndexRoute,
   CrystalCruisesShipsIndexRoute: CrystalCruisesShipsIndexRoute,
 }
