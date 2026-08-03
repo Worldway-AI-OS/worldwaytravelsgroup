@@ -103,7 +103,7 @@ function ShipPage() {
 
       <Section eyebrow="Specification" title="At a glance">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {s.specs.map((sp) => (
+          {s.specs.map((sp: { label: string; value: string }) => (
             <div key={sp.label} className="rounded-xl border border-border/60 p-5">
               <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
                 {sp.label}
@@ -116,7 +116,7 @@ function ShipPage() {
 
       <Section eyebrow="Accommodation" title="Suite grades">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {s.suites.map((su) => (
+          {s.suites.map((su: (typeof s.suites)[number]) => (
             <div key={su.id} className="rounded-xl border border-border/60 p-5">
               <h3 className="font-serif text-lg">{su.name}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{su.description}</p>
@@ -143,7 +143,7 @@ function ShipPage() {
 
       <Section eyebrow="Decks" title="Deck layout">
         <div className="grid gap-4 sm:grid-cols-3">
-          {s.decks.map((d) => (
+          {s.decks.map((d: { name: string; summary: string }) => (
             <div key={d.name} className="rounded-xl border border-border/60 p-5">
               <h3 className="font-serif text-lg">{d.name}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{d.summary}</p>
