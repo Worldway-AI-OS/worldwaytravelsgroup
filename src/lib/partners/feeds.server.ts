@@ -13,69 +13,94 @@ import type { PartnerConnectorConfig, PartnerFeedConfig } from "./types";
 /** Tolerant XML → JSON. Handles attributes, repeated elements and CDATA.
  *  Sufficient for catalogue feeds; not a validating parser. */
 export function parseXml(xml: string): Record<string, unknown> {
-  const clean = xml
-    .replace(/<\?xml[^>]*\?>/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_m, c: string) => escapeText(c));
-
   let index = 0;
 
-  function escapeText(s: string) {
-    return s.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
   function decode(s: string) {
-    return s
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, '"')
-      .replace(/&apos;/g, "'")
-      .replace(/&amp;/g, "&")
-      .trim();
+    const entities: Record<string, string> = {
+      "&lt;": "<", "&gt;": ">", "&quot;": '"', "&apos;": "'", "&amp;": "&",
+    };
+    return s.replace(/&(lt|gt|quot|apos|amp);/g, (entity) => entities[entity]);
   }
 
-  function parseNode(): { name: string; value: unknown } | null {
-    const open = clean.indexOf("<", index);
-    if (open === -1) return null;
-    const close = clean.indexOf(">", open);
-    if (close === -1) return null;
-    const rawTag = clean.slice(open + 1, close);
-    index = close + 1;
-    if (rawTag.startsWith("/")) return null;
+  // Consume markup at the cursor without rewriting the surrounding XML.
+  // Deleting a matched substring from the entire feed can change token boundaries.
+  function consumeDelimited(start: string, end: string): string | undefined {
+    if (!xml.startsWith(start, index)) return undefined;
+    const from = index + start.length;
+    const close = xml.indexOf(end, from);
+    if (close === -1) throw new Error("Incomplete XML markup");
+    index = close + end.length;
+    return xml.slice(from, close);
+  }
+
+  function skipMetadata(): boolean {
+    return consumeDelimited("<!--", "-->") !== undefined ||
+      consumeDelimited("<?", "?>") !== undefined;
+  }
+
+  function readTag() {
+    let quote = "";
+    for (let end = index + 1; end < xml.length; end++) {
+      const ch = xml[end];
+      if (quote) {
+        if (ch === quote) quote = "";
+      } else if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === ">") {
+        const tag = xml.slice(index + 1, end);
+        index = end + 1;
+        return tag;
+      }
+    }
+    throw new Error("Incomplete XML markup");
+  }
+
+  function parseNode(): { name: string; value: unknown } {
+    const rawTag = readTag().trimEnd();
     const selfClosing = rawTag.endsWith("/");
     const tag = selfClosing ? rawTag.slice(0, -1) : rawTag;
     const nameMatch = /^([\w:.-]+)/.exec(tag);
-    const name = nameMatch ? nameMatch[1] : "node";
-    const attrs: Record<string, unknown> = {};
-    for (const m of tag.slice(name.length).matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g))
-      attrs[m[1]] = decode(m[2]);
-    if (selfClosing) return { name, value: Object.keys(attrs).length ? attrs : "" };
+    if (!nameMatch) throw new Error("Unsupported XML element");
+    const name = nameMatch[1];
+    const children = new Map<string, unknown>();
+    for (const m of tag.slice(name.length).matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))
+      children.set(m[1], decode(m[2] ?? m[3]).trim());
+    if (selfClosing) return { name, value: children.size ? Object.fromEntries(children) : "" };
 
-    const children: Record<string, unknown> = { ...attrs };
     let text = "";
     for (;;) {
-      const next = clean.indexOf("<", index);
-      if (next === -1) break;
-      text += clean.slice(index, next);
-      if (clean.startsWith(`</`, next)) {
-        const end = clean.indexOf(">", next);
-        index = end === -1 ? clean.length : end + 1;
+      const next = xml.indexOf("<", index);
+      if (next === -1) throw new Error("Incomplete XML element");
+      text += decode(xml.slice(index, next));
+      index = next;
+      if (skipMetadata()) continue;
+      const rawText = consumeDelimited("<![CDATA[", "]]>");
+      if (rawText !== undefined) {
+        text += rawText;
+        continue;
+      }
+      if (xml.startsWith("</", index)) {
+        if (readTag().slice(1).trim() !== name) throw new Error("Mismatched XML element");
         break;
       }
       const child = parseNode();
-      if (!child) continue;
-      const existing = children[child.name];
-      if (existing === undefined) children[child.name] = child.value;
-      else if (Array.isArray(existing)) (existing as unknown[]).push(child.value);
-      else children[child.name] = [existing, child.value];
+      const existing = children.get(child.name);
+      if (existing === undefined) children.set(child.name, child.value);
+      else if (Array.isArray(existing)) existing.push(child.value);
+      else children.set(child.name, [existing, child.value]);
     }
-    const trimmed = decode(text);
-    if (Object.keys(children).length === 0) return { name, value: trimmed };
-    if (trimmed) children["#text"] = trimmed;
-    return { name, value: children };
+    const trimmed = text.trim();
+    if (!children.size) return { name, value: trimmed };
+    if (trimmed) children.set("#text", trimmed);
+    return { name, value: Object.fromEntries(children) };
   }
 
+  // Leading blank text is tolerated; only complete elements may enter the feed.
+  for (;;) {
+    index = xml.indexOf("<", index);
+    if (index === -1) return {};
+    if (!skipMetadata()) break;
+  }
   const root = parseNode();
-  if (!root) return {};
   return { [root.name]: root.value };
 }
 
