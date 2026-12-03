@@ -1,4 +1,4 @@
-// Admin/CRM/API management store — localStorage backed (mock).
+// Browser-only fixtures for the demo admin interface. Never store production data here.
 export type Lead = {
   id: string;
   name: string;
@@ -110,24 +110,47 @@ const K = {
   settings: "wwtg:settings",
 };
 
-function r<T>(k: string, fb: T): T {
-  if (typeof window === "undefined") return fb;
+const demoState = new Map<string, unknown>();
+let removedLegacyStorage = false;
+
+// Discard only the old mock admin keys. Never reload legacy credentials.
+function cleanLegacyDemoStorage() {
+  if (typeof window === "undefined" || removedLegacyStorage) return;
   try {
-    const v = localStorage.getItem(k);
-    return v ? (JSON.parse(v) as T) : fb;
+    for (const key of Object.values(K)) window.localStorage.removeItem(key);
+    removedLegacyStorage = true;
   } catch {
-    return fb;
+    // Browser privacy settings can deny storage access. The demo still uses memory only.
   }
 }
-function w(k: string, v: unknown) {
-  if (typeof window !== "undefined") localStorage.setItem(k, JSON.stringify(v));
+
+export function clearAdminDemoState() {
+  cleanLegacyDemoStorage();
+  demoState.clear();
 }
-const uid = (p: string) => `${p}_${Math.random().toString(36).slice(2, 9)}`;
+
+function r<T>(k: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  cleanLegacyDemoStorage();
+  return demoState.has(k) ? structuredClone(demoState.get(k) as T) : fallback;
+}
+function w(k: string, value: unknown) {
+  if (typeof window === "undefined") return;
+  cleanLegacyDemoStorage();
+  demoState.set(k, structuredClone(value));
+}
+
+function demoRandomHex(size = 16) {
+  const bytes = new Uint8Array(size);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+const uid = (prefix: string) => `${prefix}_${demoRandomHex()}`;
 const now = () => new Date().toISOString();
 
 function seed<T>(k: string, factory: () => T[]): T[] {
   const cur = r<T[] | null>(k, null);
-  if (cur && cur.length) return cur;
+  if (cur !== null) return cur;
   const next = factory();
   w(k, next);
   return next;
@@ -271,7 +294,7 @@ const SEED_KEYS = (): ApiKey[] => [
   {
     id: uid("ak"),
     name: "Production — Storefront",
-    key: "wwl_live_" + Math.random().toString(36).slice(2, 30),
+    key: "wwl_demo_live_" + demoRandomHex(32),
     scopes: ["read:catalog", "write:booking", "read:wallet"],
     environment: "production",
     createdAt: now(),
@@ -283,7 +306,7 @@ const SEED_KEYS = (): ApiKey[] => [
   {
     id: uid("ak"),
     name: "Staging — Partner Sandbox",
-    key: "wwl_test_" + Math.random().toString(36).slice(2, 30),
+    key: "wwl_demo_test_" + demoRandomHex(32),
     scopes: ["read:catalog"],
     environment: "staging",
     createdAt: now(),
@@ -294,7 +317,7 @@ const SEED_KEYS = (): ApiKey[] => [
   {
     id: uid("ak"),
     name: "Legacy — B2B Portal",
-    key: "wwl_live_" + Math.random().toString(36).slice(2, 30),
+    key: "wwl_demo_live_" + demoRandomHex(32),
     scopes: ["read:catalog", "write:booking"],
     environment: "production",
     createdAt: now(),
@@ -308,7 +331,7 @@ const SEED_WEBHOOKS = (): Webhook[] => [
     id: uid("wh"),
     url: "https://worldwaytravelsgroup.com/api/public/webhooks/booking",
     events: ["booking.confirmed", "booking.cancelled"],
-    secret: "whsec_" + Math.random().toString(36).slice(2, 20),
+    secret: "whsec_demo_" + demoRandomHex(32),
     status: "active",
     createdAt: now(),
   },
@@ -316,7 +339,7 @@ const SEED_WEBHOOKS = (): Webhook[] => [
     id: uid("wh"),
     url: "https://worldwaytravelsgroup.com/api/public/webhooks/payment",
     events: ["payment.captured", "payment.refunded"],
-    secret: "whsec_" + Math.random().toString(36).slice(2, 20),
+    secret: "whsec_demo_" + demoRandomHex(32),
     status: "active",
     createdAt: now(),
   },
@@ -599,7 +622,7 @@ export const admin = {
     const n: ApiKey = {
       id: uid("ak"),
       name,
-      key: `wwl_${environment === "production" ? "live" : "test"}_${Math.random().toString(36).slice(2, 30)}`,
+      key: `wwl_demo_${environment === "production" ? "live" : "test"}_${demoRandomHex(32)}`,
       scopes,
       environment,
       createdAt: now(),
@@ -625,7 +648,7 @@ export const admin = {
         k.id === id
           ? {
               ...k,
-              key: `wwl_${k.environment === "production" ? "live" : "test"}_${Math.random().toString(36).slice(2, 30)}`,
+              key: `wwl_demo_${k.environment === "production" ? "live" : "test"}_${demoRandomHex(32)}`,
             }
           : k,
       ),
@@ -644,7 +667,7 @@ export const admin = {
       id: uid("wh"),
       url,
       events,
-      secret: `whsec_${Math.random().toString(36).slice(2, 20)}`,
+      secret: `whsec_demo_${demoRandomHex(32)}`,
       status: "active",
       createdAt: now(),
     };
