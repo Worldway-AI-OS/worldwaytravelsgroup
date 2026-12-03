@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
@@ -37,6 +37,11 @@ function extractReply(data: unknown): string {
   return JSON.stringify(data, null, 2);
 }
 
+function createConciergeSessionId(): string {
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  return "wtg-" + Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 function ConciergePage() {
   const runConciergeChat = useServerFn(conciergeChat);
   const { prompt } = Route.useSearch();
@@ -47,10 +52,7 @@ function ConciergePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gate, setGate] = useState(false);
-  const sessionId = useMemo(
-    () => `wtg-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`,
-    [],
-  );
+  const sessionId = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -76,13 +78,20 @@ function ConciergePage() {
     }
     const text = input.trim();
     if (!text) return;
+    let conversationId: string;
+    try {
+      conversationId = sessionId.current ??= createConciergeSessionId();
+    } catch {
+      setError("A secure concierge session could not be started. Please try again.");
+      return;
+    }
     const next: Msg[] = [...messages, { role: "user", content: text }];
     setMessages(next);
     setInput("");
     setLoading(true);
     setError(null);
     try {
-      const res = await runConciergeChat({ data: { message: text, session_id: sessionId } });
+      const res = await runConciergeChat({ data: { message: text, session_id: conversationId } });
       if (!res.ok) setError(res.error ?? "Request failed");
       else setMessages([...next, { role: "assistant", content: extractReply(res.data) || "…" }]);
     } catch (err) {

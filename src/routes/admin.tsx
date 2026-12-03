@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { clearAdminDemoState } from "@/lib/admin-store";
 import { portal, type PortalUser } from "@/lib/portal-store";
 import { PortalShell } from "@/components/portal-shell";
 import { useVerifiedRole } from "@/hooks/use-verified-role";
@@ -64,12 +65,16 @@ function AdminLayout() {
       return;
     }
     setUser(s);
+    return clearAdminDemoState;
   }, [nav, verified]);
 
   if (verified !== "allowed" || !user) return null;
 
   return (
     <PortalShell user={user} label="Admin" nav={NAV} compact>
+      <div role="note" className="mb-4 rounded-md border px-3 py-2 text-sm text-muted-foreground">
+        Demo admin data and credentials are not saved. Do not enter real data or credentials here.
+      </div>
       <Outlet />
     </PortalShell>
   );
